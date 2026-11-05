@@ -25,6 +25,7 @@ export type ThreadActionMenuId =
   | "mark-unread"
   | "share-guest"
   | "continue-elsewhere"
+  | "tot"
   | "copy"
   | "copy-path"
   | "copy-branch"
@@ -130,6 +131,8 @@ export interface ThreadActionMenuState {
   readonly canContinueElsewhere?: boolean;
   /** A No project thread with its own folder, on a server that can promote it. */
   readonly canTurnIntoProject?: boolean;
+  /** Absent for threads that can't become Tots, such as subagents. */
+  readonly tot?: "adopt" | "edit";
 }
 
 /** Local navigation, read markers, and copying remain available to read-only clients. */
@@ -260,6 +263,15 @@ export function buildThreadActionMenuItems(
             icon: "monitor-up",
             // A move waits for nothing: the server refuses one while a turn runs.
             disabled: state.isRunning,
+          },
+        ]
+      : []),
+    ...(state.tot
+      ? [
+          {
+            id: "tot" as const,
+            label: state.tot === "edit" ? "Edit Tot" : "Make this a Tot",
+            icon: "smile",
           },
         ]
       : []),

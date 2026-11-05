@@ -169,6 +169,8 @@ import { canShareWithGuestAtom } from "./chat/guestShareAvailability";
 import { openGuestShareDialog } from "./chat/guestShareDialogState";
 import { threadCanStartHandoff } from "@t3tools/client-runtime/state/peerLinks";
 import { openThreadHandoffDialog, readCanMoveThreads } from "../state/threadHandoff";
+import { openTotDialog } from "./tots/totDialogState";
+import { totMenuState } from "../state/tots";
 import {
   buildThreadRouteParams,
   resolveActiveThreadRouteRef,
@@ -2792,6 +2794,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               canContinueElsewhere:
                 threadCanStartHandoff(thread.handoff) &&
                 readCanMoveThreads(threadRef.environmentId),
+              ...totMenuState(threadRef, thread),
               canTurnIntoProject: canTurnThreadIntoProject(threadRef),
               canRename: !fromSearch,
               supports: {
@@ -2926,6 +2929,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             return;
           case "continue-elsewhere":
             openThreadHandoffDialog(threadRef);
+            return;
+          case "tot":
+            openTotDialog({ kind: "thread", threadRef });
             return;
           case "regenerate-title": {
             if (isRegeneratingTitle) return;
