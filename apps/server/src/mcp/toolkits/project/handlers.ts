@@ -55,6 +55,7 @@ import {
   resolveRuntimeMode,
 } from "../../delegatedTaskModes.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
+import * as TotService from "../../../tots/TotService.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import * as OrchestrationMcp from "../../OrchestratorMcpService.ts";
 import { firstLineTitle } from "../../firstLineTitle.ts";
@@ -680,6 +681,19 @@ const launchesThread = McpToolAccess.startsThreads(
         });
       }
       const launchedFrom = McpInvocationContext.callerThread(scope);
+      // Before launching, so the Tot can't miss anything the new thread does right away.
+      if (caller !== undefined) {
+        const tots = yield* Effect.serviceOption(TotService.TotService);
+        if (Option.isSome(tots)) {
+          yield* tots.value
+            .watchThread({ totThreadId: caller.id, threadId, reason: "launched" })
+            .pipe(
+              Effect.catch((cause) =>
+                Effect.logWarning("Could not watch a thread a Tot launched", { cause }),
+              ),
+            );
+        }
+      }
       const result = yield* ThreadMessageIntake.launchThread({
         commandId,
         threadId,
