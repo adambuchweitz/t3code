@@ -59,6 +59,7 @@ import * as ThreadLaunchService from "../orchestration-v2/ThreadLaunchService.ts
 import * as ManagedProjectFolders from "../project/ManagedProjectFolders.ts";
 import * as Metrics from "../observability/Metrics.ts";
 import * as ProcessRunner from "../processRunner.ts";
+import * as TotWakes from "../tots/TotWakes.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import {
   OrchestratorDispatchError,
@@ -555,6 +556,7 @@ export const layer = Layer.effect(
     // Every outcome write names its own run, so a newer run's watch replaces the task's last one.
     // A steering task would otherwise leave one watch per occurrence on a turn that never ends.
     const outcomeWatches = yield* FiberMap.make<ScheduledTaskId>();
+    const totWakes = yield* TotWakes.TotWakes;
     const managedFolders = yield* ManagedProjectFolders.ManagedProjectFolders;
     const secretRequests = yield* SecretRequests.SecretRequests;
     const scheduler = yield* Scheduler.Scheduler;
@@ -1526,6 +1528,19 @@ export const layer = Layer.effect(
         const messageId = MessageId.make(`scheduled-task-message:${fireKey}`);
         const prompt = webhook?.prompt ?? active.prompt;
         const threadMode = scheduledTaskThreadMode(active);
+        // "Run now" is the user asking, so a Tot's quiet hours, limit and checks don't apply.
+        const wake =
+          active.threadId === null || trigger === "manual"
+            ? { _tag: "run" as const, prompt }
+            : yield* totWakes.admit({
+                threadId: ThreadId.make(active.threadId),
+                heldId: fireKey,
+                scheduledTaskId: active.id,
+                title: active.title,
+                prompt,
+                runCheck: trigger === "scheduled",
+              });
+        const wakePrompt = wake._tag === "run" ? wake.prompt : prompt;
 
         const boundThreadId = active.threadId === null ? null : ThreadId.make(active.threadId);
         // The orchestrator queues a steer-or-start prompt that would not join the running turn as is.
@@ -1545,7 +1560,7 @@ export const layer = Layer.effect(
               threadId,
               messageId,
               scheduledTaskId: active.id,
-              text: prompt,
+              text: wakePrompt,
               attachments: [],
               mode: boundMode,
               ...(threadMode === "fresh_session" ? { freshContext: true } : {}),
@@ -1603,12 +1618,14 @@ export const layer = Layer.effect(
             : yield* Effect.exit(
                 // The stored selection only seeds fresh threads. A bound run
                 // follows the thread's current provider, so it passes none.
-                sendBound(boundThreadId, active.projectId, 2).pipe(
-                  Effect.map((sent) => ({
-                    threadId: boundThreadId,
-                    queued: sent.delivery === "queued",
-                  })),
-                ),
+                wake._tag !== "run"
+                  ? Effect.succeed({ threadId: boundThreadId, queued: false })
+                  : sendBound(boundThreadId, active.projectId, 2).pipe(
+                      Effect.map((sent) => ({
+                        threadId: boundThreadId,
+                        queued: sent.delivery === "queued",
+                      })),
+                    ),
               );
 
         const runSucceeded = result._tag === "Success";
