@@ -50,6 +50,10 @@
     "./server/textGenerationPrompts": "./src/server/textGenerationPrompts.ts",
     "./server/textGenerationUtils": "./src/server/textGenerationUtils.ts",
     "./server/threadTitleContext": "./src/server/threadTitleContext.ts",
+    "./server/totPrompt": {
+      "types": "./src/server/totPrompt.ts",
+      "import": "./src/server/totPrompt.ts"
+    },
     "./server/usage": "./src/server/usage.ts",
     "./server/usageLimits": "./src/server/usageLimits.ts"
   },
