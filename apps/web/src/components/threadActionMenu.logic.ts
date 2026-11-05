@@ -29,6 +29,7 @@ export type ThreadActionMenuId =
   | "share-guest"
   | "move-workspace"
   | "continue-elsewhere"
+  | "tot"
   | "copy"
   | "copy-path"
   | "copy-branch"
@@ -142,6 +143,8 @@ export interface ThreadActionMenuState {
   readonly canTurnIntoProject?: boolean;
   /** Only for the open thread's menu: elsewhere these shortcuts would act on another thread. */
   readonly shortcutLabel?: (command: KeybindingCommand) => string | null;
+  /** Absent for threads that can't become Tots, such as subagents. */
+  readonly tot?: "adopt" | "edit";
 }
 
 /**
@@ -644,6 +647,15 @@ export function buildThreadActionMenuItems(
             icon: "monitor-up",
             // A move waits for nothing: the server refuses one while a turn runs.
             disabled: state.isRunning,
+          },
+        ]
+      : []),
+    ...(state.tot
+      ? [
+          {
+            id: "tot" as const,
+            label: state.tot === "edit" ? "Edit Tot" : "Make this a Tot",
+            icon: "smile",
           },
         ]
       : []),
