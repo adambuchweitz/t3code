@@ -123,6 +123,7 @@ import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter"
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import { joinWaitingSteers, restartSteerPrompt } from "./restartSteerPrompt.ts";
 import * as ProjectStore from "./ProjectStore.ts";
+import { t3TotPrompt } from "@t3tools/provider-core/server/totPrompt";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import { unsentManualContinuationSource } from "@t3tools/shared/orchestrationV2ManualContinuation";
 import * as ProviderSessionManager from "./ProviderSessionManager.ts";
@@ -133,6 +134,7 @@ import {
 } from "@t3tools/provider-core/server/failure";
 import { SNOOZED_WAKE_NOTE } from "./pullRequestWatch.ts";
 import * as RunExecutionService from "./RunExecutionService.ts";
+import * as TotInstructions from "../tots/TotInstructions.ts";
 import * as RuntimePolicy from "./RuntimePolicy.ts";
 import * as TurnItemPositionStore from "./TurnItemPositionStore.ts";
 import {
@@ -580,6 +582,7 @@ export const layer: Layer.Layer<
   | TurnItemPositionStore.TurnItemPositionStoreV2
   | TaskFolders.TaskFolders
   | ThreadWorktreeRestore
+  | TotInstructions.TotInstructions
 > = Layer.effect(
   ProviderTurnStartServiceV2,
   Effect.gen(function* () {
@@ -609,6 +612,7 @@ export const layer: Layer.Layer<
     const backgroundCompactions = yield* BackgroundCompactionService.BackgroundCompactions;
     const serverSettings = yield* ServerSettings.ServerSettingsService;
     const readCaptainInstructions = yield* makeReadCaptainInstructions;
+    const totInstructions = yield* TotInstructions.TotInstructions;
 
     // Build draining callbacks outside startup scope so they cannot retain full thread history.
     const makeRunControls = (input: {
@@ -2665,6 +2669,8 @@ export const layer: Layer.Layer<
         projection.providerTurns,
         projection.attempts,
       );
+      const tot = yield* totInstructions.forThread(projection.thread.id);
+      const turnText = tot === null ? userText : t3TotPrompt({ ...tot, prompt: userText });
       const compactionMessageIds = () => commandMessageIds;
       const restartCancelledWork = pendingRestartCancelledBackgroundWork({
         runs: projection.runs,
@@ -2940,7 +2946,7 @@ export const layer: Layer.Layer<
             return handoffBudget({
               tokenCap,
               modelContextWindow,
-              userText: turnContext === "" ? userText : `${turnContext}\n\n${userText}`,
+              userText: turnContext === "" ? turnText : `${turnContext}\n\n${turnText}`,
               attachments: promptAttachments,
               providerThread: budgetProviderThread,
               nativeContextEstimate:
@@ -4407,9 +4413,9 @@ export const layer: Layer.Layer<
           const prompted = resumesUntold || context !== "" || missedAttachments.length > 0;
           // A resume that must be prompted still needs a request, or the agent has nothing to do.
           // A resume has no text of its own; any other start may have steers joined to it.
-          const ownText = turnInput.resume ? userText : turnInput.message.text;
+          const ownText = turnInput.resume ? turnText : turnInput.message.text;
           const requestText =
-            turnInput.resume && prompted && ownText === "" ? RESUME_PROMPT : ownText;
+            turnInput.resume && prompted && userText === "" ? RESUME_PROMPT : ownText;
           const text = slashCommand ? ownText : withInlineContext(context, requestText);
           let ranBareCommand = false;
           // A command may ignore its arguments, so anything added to the user's words (a file, a
@@ -4689,7 +4695,7 @@ export const layer: Layer.Layer<
         ),
       );
       // Read last, so a steer edited or cancelled during startup is not sent as it was.
-      const alone = { steers: [], promptText: userText, attachments: promptAttachments };
+      const alone = { steers: [], promptText: turnText, attachments: promptAttachments };
       const prompt =
         attempt.reason === "initial" &&
         !manualResume &&
@@ -4698,7 +4704,7 @@ export const layer: Layer.Layer<
           ? yield* joinWaitingSteers({
               run,
               providerMessage,
-              promptText: userText,
+              promptText: turnText,
               attachments: promptAttachments,
               session,
             }).pipe(
