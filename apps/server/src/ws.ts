@@ -3934,6 +3934,7 @@ const layerWsRpc = (
           [WS_METHODS.totsAdopt]: (input) => tots.adopt(input),
           [WS_METHODS.totsUpdate]: (input) => tots.update(input),
           [WS_METHODS.totsRelease]: (input) => tots.release(input),
+          [WS_METHODS.totsAnswerCharterProposal]: (input) => tots.answerCharterProposal(input),
           [WS_METHODS.workflowsSubscribe]: (input) =>
             input.changes === true ? workflows.watch : Workflows.wholeLists(workflows.watch),
           [WS_METHODS.workflowsCounts]: (_input) => workflows.counts,

@@ -509,6 +509,7 @@ import {
 } from "./secretRequest.ts";
 import {
   TotAdoptInput,
+  TotAnswerCharterProposalInput,
   TotError,
   TotListInput,
   TotListResult,
@@ -728,6 +729,7 @@ export const WS_METHODS = {
   totsAdopt: "tots.adopt",
   totsUpdate: "tots.update",
   totsRelease: "tots.release",
+  totsAnswerCharterProposal: "tots.answerCharterProposal",
 
   scheduledTasksSubscribe: "scheduledTasks.subscribe",
   homeWidgetsSubscribe: "homeWidgets.subscribe",
@@ -2698,6 +2700,12 @@ const WsTotsReleaseRpc = Rpc.make(WS_METHODS.totsRelease, {
   error: Schema.Union([TotError, EnvironmentAuthorizationError]),
 });
 
+const WsTotsAnswerCharterProposalRpc = Rpc.make(WS_METHODS.totsAnswerCharterProposal, {
+  payload: TotAnswerCharterProposalInput,
+  success: TotMutationResult,
+  error: Schema.Union([TotError, EnvironmentAuthorizationError]),
+});
+
 const WsScheduledTasksSubscribeRpc = Rpc.make(WS_METHODS.scheduledTasksSubscribe, {
   payload: ScheduledTaskListInput,
   success: ScheduledTaskListResult,
@@ -2920,6 +2928,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsTotsAdoptRpc,
   WsTotsUpdateRpc,
   WsTotsReleaseRpc,
+  WsTotsAnswerCharterProposalRpc,
   WsScheduledTasksSubscribeRpc,
   WsHomeWidgetsSubscribeRpc,
   WsHomeWidgetsDeleteRpc,
