@@ -128,6 +128,9 @@ import {
 } from "../ThreadStatusIndicators";
 import { pickSnoozePreset, resolveSnoozePresets, type SnoozePreset } from "../Sidebar.snooze";
 import { useThreadShell } from "../../state/entities";
+import { useTotIdentity } from "../../state/tots";
+import { TotCharacter } from "../tots/TotCharacter";
+import { TOT_STATE_POSE } from "../tots/tots.logic";
 import { ProjectFavicon, type ProjectFaviconProject } from "../ProjectFavicon";
 import { ThreadSearchMatchExcerpt } from "../ThreadSearchMatch";
 import { makeWorkspaceFileDropHandlers } from "../chat/workspaceFileDrop";
@@ -874,6 +877,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
 
   const isUnread = hasUnseenCompletion({ ...thread, lastVisitedAt });
   const status = resolveSidebarRowStatus({ ...thread, lastVisitedAt });
+  const tot = useTotIdentity({ environmentId: thread.environmentId, threadId: thread.id });
   const lastVisitedDate = lastVisitedAt === undefined ? null : parseTimestampDate(lastVisitedAt);
   const wokeAtDate = props.wokeAt === null ? null : parseTimestampDate(props.wokeAt);
   const isWoke =
@@ -1207,6 +1211,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     (["top", "middle", "bottom"] as const).some((line) =>
       props.layout[line].some((token) => token.id === "title" && token.form === "wrap"),
     );
+  const totFace = tot ? (
+    <TotCharacter character={tot.character} pose={TOT_STATE_POSE[tot.state]} size={18} />
+  ) : null;
   const title = isRenaming ? (
     <ThreadRenameInput
       title={renamingTitle}
@@ -1245,9 +1252,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       )}
       dir={textDirection(thread.title)}
     >
-      {thread.title}
+      {tot?.displayName ?? thread.title}
       {isRegeneratingTitle ? (
-        <ActivityShimmerOverlay className="truncate">{thread.title}</ActivityShimmerOverlay>
+        <ActivityShimmerOverlay className="truncate">
+          {tot?.displayName ?? thread.title}
+        </ActivityShimmerOverlay>
       ) : null}
     </span>
   );
@@ -1614,6 +1623,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       case "title":
         return (
           <>
+            {totFace}
             {title}
             {isRegeneratingTitle ? (
               <span role="status" className="sr-only">
@@ -1784,6 +1794,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               </span>
             )}
             {draftIndicator}
+            {totFace}
             {title}
             {multiline ? titleLineItems : null}
             {pinIndicator}
