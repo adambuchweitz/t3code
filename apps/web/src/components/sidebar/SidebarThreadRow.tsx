@@ -156,6 +156,9 @@ import {
   type SnoozePreset,
 } from "../Sidebar.snooze";
 import { useQuietThreadShell } from "../../state/entities";
+import { useTotIdentity } from "../../state/tots";
+import { TotCharacter } from "../tots/TotCharacter";
+import { TOT_STATE_POSE } from "../tots/tots.logic";
 import { ProjectFavicon, type ProjectFaviconProject } from "../ProjectFavicon";
 import { ThreadSearchMatchExcerpt } from "../ThreadSearchMatch";
 import { makeWorkspaceFileDropHandlers } from "../chat/workspaceFileDrop";
@@ -1224,6 +1227,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     props.wokeAt,
     gt,
   );
+  const tot = useTotIdentity({ environmentId: thread.environmentId, threadId: thread.id });
   const { isUnread, isWoke } = resolvedStatus;
   const captainWorkers = useAtomValue(
     isCaptain ? environmentThreadShells.captainWorkersAtom(threadRef) : NO_CAPTAIN_WORKERS_ATOM,
@@ -1540,6 +1544,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     (["top", "middle", "bottom"] as const).some((line) =>
       layout[line].some((token) => token.id === "title" && token.form === "wrap"),
     );
+  const totFace = tot ? (
+    <TotCharacter character={tot.character} pose={TOT_STATE_POSE[tot.state]} size={18} />
+  ) : null;
   const title = isRenaming ? (
     <ThreadRenameInput
       title={renamingTitle}
@@ -1589,9 +1596,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       )}
       dir={textDirection(thread.title)}
     >
-      {thread.title}
+      {tot?.displayName ?? thread.title}
       {isRegeneratingTitle ? (
-        <ActivityShimmerOverlay className="truncate">{thread.title}</ActivityShimmerOverlay>
+        <ActivityShimmerOverlay className="truncate">
+          {tot?.displayName ?? thread.title}
+        </ActivityShimmerOverlay>
       ) : null}
     </span>
   );
@@ -1920,6 +1929,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       case "title":
         return (
           <>
+            {totFace}
             {title}
             {isRegeneratingTitle ? (
               <span role="status" className="sr-only">
@@ -2205,6 +2215,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             )}
             {outline && shows("projectIcon") ? projectFavicon : null}
             {draftIndicator}
+            {totFace}
             {title}
             {outline ? (
               // The title keeps most of the line: a long machine name truncates first.
