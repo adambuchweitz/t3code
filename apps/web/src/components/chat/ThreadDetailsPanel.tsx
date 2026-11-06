@@ -54,6 +54,8 @@ import {
   THREAD_DETAILS_PANEL_LABEL_CLASS,
 } from "./threadDetailsPanelStyles";
 import { Menu, MenuPopup } from "../ui/menu";
+import { TotDesk } from "../tots/TotDesk";
+import { useTotForThread } from "../../state/tots";
 
 interface ThreadDetailsPanelProps extends Pick<
   ComponentProps<typeof ThreadDetailsCard>,
@@ -133,6 +135,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
     serverConfig !== undefined &&
     project !== null &&
     !isScratchProject(project, serverConfig.scratchWorkspaceRoot);
+  const tot = useTotForThread(props.isServerThread ? activeThreadRef : null);
   const branchToolbarProps = {
     showGitControls: folderIsRepo,
     environmentId: props.environmentId,
@@ -186,7 +189,9 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
         setMenuPosition({ x: event.clientX, y: event.clientY });
       }}
     >
-      {(density) => {
+      {(cardDensity) => {
+        // The Desk fills the card, so its folded thread details always get the whole list.
+        const density = tot ? "full" : cardDensity;
         // Section flags follow the rows that will render, so no empty section steals the divider rule.
         const show = {
           environment: density === "full" && visible.environment,
@@ -326,7 +331,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
             <ThreadDetailsMachineLoad environmentId={props.environmentId} />
           ) : null,
         };
-        return (
+        const details = (
           <>
             <div className="group/details-items">
               <ThreadDetailsBlocks order={order} blocks={blocks} density={density} />
@@ -372,6 +377,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
             </Menu>
           </>
         );
+        return tot ? <TotDesk entry={tot} workspace={details} /> : details;
       }}
     </ThreadDetailsCard>
   );
