@@ -142,6 +142,9 @@ import {
   type ThreadUnavailableReason,
 } from "./thread-route-hydration";
 import { ThreadHeader } from "./ThreadHeader";
+import { TOT_JOB_LABEL, totStateLabel } from "@t3tools/client-runtime/tots/logic";
+import { updateTotDock } from "../tots/totDockState";
+import { useTotIdentity } from "../../state/tots";
 import { resumeThread } from "@t3tools/client-runtime/state/resume-thread";
 import {
   useAndroidWorkspaceBack,
@@ -721,6 +724,7 @@ function ThreadRouteContent(
     selectedEnvironmentConnection,
   } = useThreadSelection();
   useRememberThreadProject(selectedThreadProject);
+  const totIdentity = useTotIdentity(selectedThreadDetailRef);
   const canOperateThread = useEnvironmentScope(
     selectedThread?.environmentId ?? null,
     AuthOrchestrationOperateScope,
@@ -921,6 +925,10 @@ function ThreadRouteContent(
       : selectedThread?.linkOrigin
         ? gt`From ${{ origin: selectedThread.linkOrigin.label }}`
         : null;
+  const totSubtitle =
+    totIdentity === null
+      ? null
+      : `${TOT_JOB_LABEL[totIdentity.job]} · ${totStateLabel(totIdentity.state, totIdentity.voice)}`;
   const gitStatus = useEnvironmentQuery(
     selectedThread !== null && selectedThreadCwd !== null
       ? vcsEnvironment.status({
@@ -1517,12 +1525,17 @@ function ThreadRouteContent(
         header={
           props.inspectorPresentation ? null : (
             <ThreadRouteHeader
-              title={selectedThread.title}
+              title={totIdentity?.displayName ?? selectedThread.title}
               project={selectedThreadProject}
-              statusLabel={threadStatusLabel}
+              statusLabel={totSubtitle ?? threadStatusLabel}
               statusAccent={syncingMessages}
               environmentLabel={selectedEnvironmentConnection?.environmentLabel ?? null}
               originLabel={headerOriginLabel}
+              onOpenTotDesk={
+                totIdentity === null || selectedThreadDetailRef === null
+                  ? undefined
+                  : () => updateTotDock(selectedThreadDetailRef, { deskOpen: true })
+              }
               gitControls={threadGitControlProps}
               hasThreadCwd={selectedThreadCwd !== null}
               cwd={requiresWorktreePath ? selectedThreadWorktreePath : selectedThreadCwd}

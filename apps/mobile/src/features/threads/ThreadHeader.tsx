@@ -37,6 +37,7 @@ export function ThreadHeader(props: {
   readonly onOpenFilesInspector: () => void;
   readonly hasSubagents?: boolean;
   readonly onOpenAgentsInspector?: () => void;
+  readonly onOpenTotDesk?: (() => void) | undefined;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -52,6 +53,13 @@ export function ThreadHeader(props: {
   const filesVisible = props.inspectorMode === "files" && panes.auxiliaryPaneVisible;
   const agentsVisible = props.inspectorMode === "agents" && panes.auxiliaryPaneVisible;
   const actions: AppBarAction[] = [];
+  if (props.onOpenTotDesk) {
+    actions.push({
+      accessibilityLabel: "Open desk",
+      icon: "face.smiling",
+      onPress: props.onOpenTotDesk,
+    });
+  }
   if (props.hasSubagents && props.onOpenAgentsInspector) {
     actions.push({
       accessibilityLabel: gt`Agents`,
