@@ -184,10 +184,10 @@ import {
   toMcpElicitationResponse,
 } from "../../provider/CodexMcpElicitation.ts";
 import {
+  applyCodexSqliteHomeEnvironment,
   codexHomeLaunchArgs,
   materializeCodexShadowHome,
   resolveCodexHomeLayout,
-  withCodexSqliteHome,
 } from "../../provider/Drivers/CodexHomeLayout.ts";
 import {
   boundProviderEventForLogging,
@@ -2574,18 +2574,17 @@ export const createCodexAdapter = Effect.fn("CodexAdapter.createCodexAdapter")(f
     launchArgs: codexHomeLaunchArgs(yield* Path.Path, homeLayout, config.launchArgs),
   } satisfies CodexSettings;
 
-  const mergedEnvironment = withCodexSqliteHome(
-    homeLayout,
-    yield* mergeProviderInstanceEnvironment(environment, hostEnvironment),
-  );
+  const mergedEnvironment = yield* mergeProviderInstanceEnvironment(environment, hostEnvironment);
   return yield* makeCodexAdapter({
     instanceId,
     settings,
     // Managed setup runs its private runtime, so only an existing Codex looks on the vendor PATH.
-    environment:
+    environment: yield* applyCodexSqliteHomeEnvironment(
+      homeLayout,
       config.setupMode === "managed"
         ? mergedEnvironment
         : yield* withVendorCliInstallPath(mergedEnvironment),
+    ),
     clientFactory,
     digest,
     fileSystem,

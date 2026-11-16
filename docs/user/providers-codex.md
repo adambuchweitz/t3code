@@ -30,6 +30,7 @@ CODEX_HOME=~/.codex_personal codex login
 ![Settings → Providers with a Codex instance selected; its Config folder and Account folder fields are highlighted](./images/provider-instance-card.webp)
 
 - Both instances must share the same **Config folder**. Keep the account folder fresh—don't copy your full Codex home into it.
+- Accounts with an account folder, and their terminals, use the shared config folder's SQLite state. Set `CODEX_SQLITE_HOME` in the provider's environment (or the server's) to use another directory; existing SQLite files in an account folder stay put and aren't merged.
 - The second account needs file-based credential storage (`auth.json`); see [OpenAI's credential storage guide](https://learn.chatgpt.com/docs/auth#credential-storage).
 - Use a separate **Config folder** (no account folder) if you want completely isolated sessions.
 

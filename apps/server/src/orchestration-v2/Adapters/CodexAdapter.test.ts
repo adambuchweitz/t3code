@@ -8,6 +8,9 @@ import {
   makeProviderTextDeltaCoalescer,
   type ProviderTextDeltaUpdate,
 } from "./ProviderTextDeltaCoalescer.ts";
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
+import * as NodeServices from "@effect/platform-node/NodeServices";
+import type * as Redacted from "effect/Redacted";
 import {
   CheckpointId,
   EnvironmentId,
@@ -42,6 +45,11 @@ import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
+import * as Layer from "effect/Layer";
+import * as Path from "effect/Path";
+import * as PlatformError from "effect/PlatformError";
+import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
@@ -81,6 +89,7 @@ import {
   makeFakeCodexClient,
   type FakeCodexClientOptions,
 } from "./CodexFakeClient.ts";
+import * as ServerConfig from "../../config.ts";
 
 const layerAdapterTest = Layer.merge(AdapterHarness.testLayer(), ServerSettings.layerTest());
 const isProviderAdapterEventStreamError = Schema.is(
