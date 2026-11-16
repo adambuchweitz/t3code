@@ -84,11 +84,16 @@ The original becomes read-only. Recent messages travel with the thread. Recreate
 - **No project** allows 10,000 entries and 50 MiB. Ignored files, `.env` variants and `node_modules` stay behind. Links, nested repositories, special files and incompatible names can block transfer.
 - Subagent threads stay behind. If one resumes after a usage limit, its result goes to the moved thread. When that machine is off, T3 Code keeps trying for about a week and then says so in the copy left behind. Check the report for leftover work and `t3code/moved/…` branches. If limited by the link, open the destination and choose **Make it a normal thread** to lift those restrictions.
 
+## Follow thread focus from a script
+
+Programs can follow which thread you have open. On a server that is reachable from other
+machines, they need a token. See [thread focus hooks](./hooks.md).
+
 ## Manage or revoke access
 
 In **Settings → Sharing & access** filter to the intended host first. Changes can affect every displayed environment. Revoke unused links and each session for a lost device. **Sign out all other clients** also ends unused pairing links and incoming machine links.
 
-Use `t3 pair --scope orchestration:read` to limit access. Repeat `--scope` for additional permissions. Re-pair to change them. **Account → T3 Connect → Deregister** or `t3 connect unlink` removes the host from Connect. Separately paired devices retain access.
+Use `t3 pair --scope orchestration:read` to limit access. Repeat `--scope` for additional permissions. Re-pair to change them. Thread history under `orchestration:read` includes turn diffs, which compare saved checkpoints and can contain other work from that checkout. **Account → T3 Connect → Deregister** or `t3 connect unlink` removes the host from Connect. Separately paired devices retain access.
 
 For remote-only desktop use, disable **Settings → Environments → Local environment**.
 

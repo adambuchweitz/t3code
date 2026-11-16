@@ -29,6 +29,7 @@ import { useComposerDraftStore } from "../composerDraftStore";
 import { isElectron } from "../env";
 import { useDelayedStatus } from "../hooks/useDelayedStatus";
 import { useSidebarPendingFileDropStore } from "../sidebarPendingFileDropStore";
+import { useThreadFocusReporter } from "../hooks/useThreadFocusReporter";
 import { useThreadPopout } from "../threadPopoutStore";
 import { useAnyEnvironmentHiding, useQuietThreadShell } from "../state/entities";
 import { environmentUnreachableAtom } from "../state/presentation";
@@ -263,6 +264,9 @@ export function ThreadRouteView({
       ? key
       : null;
   if (nextOpenKey !== openKey) setOpenKey(nextOpenKey);
+  useThreadFocusReporter(
+    target.kind === "server" && renderState === "ready" ? serverThreadShell : null,
+  );
   const loadFailure = useThreadLoadFailure(
     unlistedThreadRef,
     renderState,
