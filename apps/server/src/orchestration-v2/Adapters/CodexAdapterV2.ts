@@ -140,6 +140,7 @@ import {
   toMcpElicitationResponse,
 } from "../../provider/CodexMcpElicitation.ts";
 import {
+  applyCodexSqliteHomeEnvironment,
   codexHomeLaunchArgs,
   materializeCodexShadowHome,
   resolveCodexHomeLayout,
@@ -2350,10 +2351,12 @@ export const createCodexAdapterV2 = Effect.fn("CodexAdapterV2.createCodexAdapter
     instanceId,
     settings,
     // Managed setup runs its private runtime, so only an existing Codex looks on the vendor PATH.
-    environment:
+    environment: yield* applyCodexSqliteHomeEnvironment(
+      homeLayout,
       config.setupMode === "managed"
         ? mergedEnvironment
         : yield* withVendorCliInstallPath(mergedEnvironment),
+    ),
     clientFactory,
     digest,
     fileSystem,
