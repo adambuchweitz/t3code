@@ -449,6 +449,8 @@ function fromGitHubApiError(
       );
     case "GitHubApiRequestError":
       return failure(error.message.trim() || "GitHub request failed.", error, "unreachable");
+    case "GitHubApiPermissionError":
+      return failure(error.message, error, "forbidden");
     case "GitHubCliFailedError":
     case "GitHubCliTimeoutError":
     case "GitHubAppSessionError":
