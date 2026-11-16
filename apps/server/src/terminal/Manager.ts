@@ -84,10 +84,7 @@ import {
   mergeProviderInstanceEnvironment,
   withVendorCliInstallPath,
 } from "@t3tools/provider-core/server/instanceEnvironment";
-import {
-  resolveCodexHomeLayout,
-  withCodexSqliteHome,
-} from "../provider/Drivers/CodexHomeLayout.ts";
+import { applyCodexSqliteHomeEnvironment, resolveCodexHomeLayout } from "../provider/Drivers/CodexHomeLayout.ts";
 import { makeClaudeEnvironment } from "../provider/Drivers/ClaudeHome.ts";
 import type { deriveProviderInstanceConfigMap } from "../provider/ProviderInstanceRegistryHydration.ts";
 import * as ServerSettings from "../serverSettings.ts";
@@ -2090,6 +2087,7 @@ export const resolveProviderInstanceTerminalEnvironment = Effect.fn(
   readonly path: Path.Path;
   readonly rawProviderInstanceId: string;
   readonly env: Record<string, string> | undefined;
+  readonly inheritedEnv?: NodeJS.ProcessEnv | undefined;
 }) {
   const providerInstanceId = ProviderInstanceId.make(input.rawProviderInstanceId);
   const settings = yield* input.serverSettings.getSettings.pipe(
@@ -2107,8 +2105,9 @@ export const resolveProviderInstanceTerminalEnvironment = Effect.fn(
     if (Option.isSome(config)) {
       vendorCli = config.value.setupMode !== "managed";
       // The terminal overlays `resolved` on the host env; decide as the driver does, on both.
+      const inheritedEnv = input.inheritedEnv ?? (yield* HostProcess.Environment);
       const effective = yield* mergeProviderInstanceEnvironment(instance.environment, {
-        ...(yield* HostProcess.Environment),
+        ...inheritedEnv,
         ...input.env,
       });
       const environmentHome = effective.CODEX_HOME?.trim();
@@ -2118,13 +2117,9 @@ export const resolveProviderInstanceTerminalEnvironment = Effect.fn(
           ? { ...config.value, homePath: environmentHome }
           : config.value,
       ).pipe(Effect.provideService(Path.Path, input.path));
-      const sqliteHome = withCodexSqliteHome(layout, effective).CODEX_SQLITE_HOME;
       if (layout.effectiveHomePath)
-        resolved = {
-          ...resolved,
-          ...(sqliteHome !== effective.CODEX_SQLITE_HOME ? { CODEX_SQLITE_HOME: sqliteHome } : {}),
-          CODEX_HOME: layout.effectiveHomePath,
-        };
+        resolved = { ...resolved, CODEX_HOME: layout.effectiveHomePath };
+      resolved = yield* applyCodexSqliteHomeEnvironment(layout, resolved, inheritedEnv);
     }
   } else if (instance.driver === "claudeAgent") {
     vendorCli = true;
@@ -2171,6 +2166,7 @@ export const make = Effect.fn("TerminalManager.make")(function* (
   const nativeTelemetry = yield* NativeTelemetryClient.NativeTelemetryClient;
   const serverSettings = yield* ServerSettings.ServerSettingsService;
   const path = yield* Path.Path;
+  const inheritedEnv = yield* HostProcess.Environment;
   const resolveProviderInstanceEnvironment = Effect.fn(
     "terminal.resolveProviderInstanceEnvironment",
   )((rawProviderInstanceId: string, env: Record<string, string> | undefined) =>
@@ -2180,6 +2176,7 @@ export const make = Effect.fn("TerminalManager.make")(function* (
       path,
       rawProviderInstanceId,
       env,
+      inheritedEnv,
     }),
   );
   const browserCommand = yield* writeTerminalBrowserCommand(config).pipe(

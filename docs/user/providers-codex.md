@@ -30,6 +30,7 @@ CODEX_HOME=~/.codex_personal codex login
 ![Settings → Providers with a Codex instance selected; its CODEX_HOME path and Shadow home path fields are highlighted](./images/provider-instance-card.webp)
 
 - Both instances must share the same **CODEX_HOME path**. Keep the shadow directory fresh—don't copy your full Codex home into it.
+- Shadow providers and their terminals use the shared home's SQLite state. Set `CODEX_SQLITE_HOME` in the provider's environment (or the server's) to use another directory; existing SQLite files in a shadow home stay put and aren't merged.
 - The shadow account needs file-based credential storage (`auth.json`); see [OpenAI's credential storage guide](https://learn.chatgpt.com/docs/auth#credential-storage).
 - Use a separate **CODEX_HOME path** (no shadow home) if you want completely isolated sessions.
 

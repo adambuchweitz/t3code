@@ -102,14 +102,46 @@ export function codexHomeLaunchArgs(path: Path.Path, layout: CodexHomeLayout, la
   return launchArgs.length > 0 ? `${override} ${launchArgs}` : override;
 }
 
-export function withCodexSqliteHome(
+export const applyCodexSqliteHomeEnvironment = Effect.fn(
+  "CodexHomeLayout.applyCodexSqliteHomeEnvironment",
+)(function* (
   layout: CodexHomeLayout,
-  environment: NodeJS.ProcessEnv,
-): NodeJS.ProcessEnv {
-  // A root sqlite_home in the shared config.toml still wins over this, for every instance alike.
-  if (layout.mode !== "authOverlay" || environment.CODEX_SQLITE_HOME?.trim()) return environment;
-  return { ...environment, CODEX_SQLITE_HOME: layout.sharedHomePath };
-}
+  env: NodeJS.ProcessEnv,
+  inheritedEnv: NodeJS.ProcessEnv = {},
+) {
+  if (layout.mode !== "authOverlay") return env;
+  const platform = yield* HostProcess.Platform;
+  const home = yield* HostProcess.HomeDirectory;
+  const sqliteHomeKey = (environment: NodeJS.ProcessEnv) =>
+    platform === "win32"
+      ? Object.keys(environment).findLast((key) => key.toUpperCase() === "CODEX_SQLITE_HOME")
+      : "CODEX_SQLITE_HOME";
+  const key = sqliteHomeKey(env) ?? "CODEX_SQLITE_HOME";
+  // Merging provider overrides into a Windows environment can leave differently
+  // cased aliases. Keep only the last override so the child cannot pick the old one.
+  const normalizedEnv =
+    platform === "win32"
+      ? Object.fromEntries(
+          Object.entries(env).filter(
+            ([candidate]) => candidate === key || candidate.toUpperCase() !== "CODEX_SQLITE_HOME",
+          ),
+        )
+      : env;
+  const existingSqliteHome = normalizedEnv[key];
+  if (existingSqliteHome !== undefined && existingSqliteHome.trim().length > 0) {
+    return { ...normalizedEnv, [key]: expandHomePath(existingSqliteHome, home) };
+  }
+  const inheritedKey = sqliteHomeKey(inheritedEnv) ?? "CODEX_SQLITE_HOME";
+  const inheritedSqliteHome = inheritedEnv[inheritedKey];
+  if (
+    !Object.hasOwn(normalizedEnv, key) &&
+    inheritedSqliteHome !== undefined &&
+    inheritedSqliteHome.trim().length > 0
+  ) {
+    return normalizedEnv;
+  }
+  return { ...normalizedEnv, [key]: layout.sharedHomePath };
+});
 
 const CodexShadowHomeContext = {
   sharedHomePath: Schema.String,

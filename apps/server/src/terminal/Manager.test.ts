@@ -2522,6 +2522,69 @@ it.layer(
     ),
   );
 
+  it.effect("defaults Codex shadow sqlite home unless runtime or inherited env overrides it", () =>
+    Effect.gen(function* () {
+      const path = yield* Path.Path;
+      const serverSettings = yield* ServerSettings.ServerSettingsService;
+      const providerInstanceId = "codex_shadow";
+      const baseInput = {
+        deriveProviderInstanceConfigMap,
+        serverSettings,
+        path,
+        rawProviderInstanceId: providerInstanceId,
+      };
+
+      const defaultEnvironment = yield* TerminalManager.resolveProviderInstanceTerminalEnvironment({
+        ...baseInput,
+        env: undefined,
+      });
+      const explicitEnvironment = yield* TerminalManager.resolveProviderInstanceTerminalEnvironment(
+        {
+          ...baseInput,
+          env: { CODEX_SQLITE_HOME: "/explicit/sqlite" },
+        },
+      );
+      const inheritedEnvironment =
+        yield* TerminalManager.resolveProviderInstanceTerminalEnvironment({
+          ...baseInput,
+          env: undefined,
+          inheritedEnv: { CODEX_SQLITE_HOME: "/inherited/sqlite" },
+        });
+      const directEnvironment = yield* TerminalManager.resolveProviderInstanceTerminalEnvironment({
+        deriveProviderInstanceConfigMap,
+        serverSettings,
+        path,
+        rawProviderInstanceId: "codex_direct",
+        env: undefined,
+      });
+
+      expect(defaultEnvironment.env.CODEX_HOME).toBe(path.resolve("/configured/codex-shadow"));
+      expect(defaultEnvironment.env.CODEX_SQLITE_HOME).toBe(path.resolve("/configured/codex"));
+      expect(explicitEnvironment.env.CODEX_SQLITE_HOME).toBe("/explicit/sqlite");
+      expect(inheritedEnvironment.env.CODEX_SQLITE_HOME).toBeUndefined();
+      expect(directEnvironment.env.CODEX_HOME).toBe(path.resolve("/configured/codex"));
+      expect(directEnvironment.env.CODEX_SQLITE_HOME).toBeUndefined();
+    }).pipe(
+      Effect.provide(
+        ServerSettings.layerTest({
+          providerInstances: {
+            [ProviderInstanceId.make("codex_shadow")]: {
+              driver: ProviderDriverKind.make("codex"),
+              config: {
+                homePath: "/configured/codex",
+                shadowHomePath: "/configured/codex-shadow",
+              },
+            },
+            [ProviderInstanceId.make("codex_direct")]: {
+              driver: ProviderDriverKind.make("codex"),
+              config: { homePath: "/configured/codex" },
+            },
+          },
+        }),
+      ),
+    ),
+  );
+
   it.effect(
     "keeps a running terminal when only the order of unset provider variables changes",
     () =>
