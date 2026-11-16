@@ -13,6 +13,7 @@ export function expandHomePath(value: string, home: string): string {
 
 const HOME_PATH_VARIABLES = new Set([
   "CODEX_HOME",
+  "CODEX_SQLITE_HOME",
   "CLAUDE_CONFIG_DIR",
   "COPILOT_HOME",
   "GROK_HOME",
