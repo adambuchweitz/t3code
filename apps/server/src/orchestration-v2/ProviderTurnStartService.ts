@@ -36,6 +36,7 @@ import {
 import { INDEFINITE_SNOOZE_UNTIL } from "@t3tools/contracts/settings";
 import { runRanAfter } from "@t3tools/shared/orchestrationV2ThreadError";
 import { DEFAULT_VARIANT_CHOICE_ID, modelSelectionsEqual } from "@t3tools/shared/model";
+import { t3GitButlerPrompt } from "@t3tools/provider-core/server/orchestrationInstructions";
 import { resolveT3McpToolId } from "@t3tools/shared/t3McpToolPresentation";
 import { projectComposerContextForProvider } from "@t3tools/shared/composerContextReferences";
 import { expandAssistantCitationsForProvider } from "@t3tools/shared/assistantCitations";
@@ -604,6 +605,7 @@ export const layer: Layer.Layer<
     const restoreMissingWorktree = yield* makeRestoreMissingWorktree(
       worktreeRestore.markSetupPending,
     );
+    const gitWorkflow = yield* GitWorkflowService.GitWorkflowService;
     const findRemovedWorktree = yield* makeFindRemovedWorktree();
     const turnItemPositions = yield* TurnItemPositionStore.TurnItemPositionStoreV2;
     const backgroundCompactions = yield* BackgroundCompactionService.BackgroundCompactions;
@@ -2456,6 +2458,27 @@ export const layer: Layer.Layer<
         return undefined;
       });
       let resumeFellBack = false;
+      const projectedUserText = projectComposerContextForProvider({
+        text: providerMessage.text,
+        records: providerMessage.context?.records ?? [],
+      });
+      // The cached Git ref is enough; guidance must not depend on the but CLI being installed.
+      const refName =
+        projection.thread.worktreePath === null &&
+        resolvedRuntimePolicy.cwd !== null &&
+        projectedUserText.trim() !== "" &&
+        !projectedUserText.trimStart().startsWith("/")
+          ? yield* gitWorkflow
+              .localStatus({ cwd: resolvedRuntimePolicy.cwd }, { includeWorkspace: false })
+              .pipe(
+                Effect.map((status) => status.refName),
+                Effect.catch((error) =>
+                  Effect.logWarning("Could not resolve agent workspace instructions", {
+                    errorTag: error._tag,
+                  }).pipe(Effect.as(null)),
+                ),
+              )
+          : null;
       const slashCommand = isSlashCommandMessage(providerMessage);
       const deferInline = defersInlineContext(providerMessage);
       const goalDriver =
@@ -2490,12 +2513,19 @@ export const layer: Layer.Layer<
         manualResume,
         session,
       }).pipe(Effect.provideService(ProjectionStore.ProjectionStoreV2, projectionStore));
+      const messageText = t3GitButlerPrompt({
+        prompt: promptText,
+        cwd: resolvedRuntimePolicy.cwd,
+        worktreePath: projection.thread.worktreePath,
+        refName,
+        gitbutlerBranch: projection.thread.gitbutlerBranch ?? null,
+      });
       // Part of the user text, so every way a turn starts carries it, after the user's own words.
       const plainText = goalCommand || isProviderCommand(providerMessage);
       const askedText =
         run.outputSchema === undefined || plainText
-          ? promptText
-          : `${promptText}\n\n${outputInstructions(run.outputSchema)}`;
+          ? messageText
+          : `${messageText}\n\n${outputInstructions(run.outputSchema)}`;
       // Added here, not to the stored wake: the snooze can start or end while the wake is queued.
       const wakeSource = providerMessage.notification?.source;
       const wokenText =

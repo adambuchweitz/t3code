@@ -3912,6 +3912,9 @@ const layerWsRpc = (
                         workspaceStrategy,
                         ...(input.group === undefined ? {} : { group: input.group }),
                         ...(input.captain === true ? { captain: true } : {}),
+                        ...(input.gitbutlerBranch === undefined
+                          ? {}
+                          : { gitbutlerBranch: input.gitbutlerBranch }),
                         ...(input.initialMessage === undefined
                           ? {}
                           : {
@@ -3980,6 +3983,13 @@ const layerWsRpc = (
                           cause,
                         }),
                       ThreadManagementProviderInstanceDisabledError: (cause) =>
+                        new OrchestrationV2ThreadLaunchError({
+                          commandId: input.commandId,
+                          projectId: input.projectId,
+                          message: cause.message,
+                          cause,
+                        }),
+                      ThreadLaunchGitButlerBaseError: (cause) =>
                         new OrchestrationV2ThreadLaunchError({
                           commandId: input.commandId,
                           projectId: input.projectId,
@@ -5058,7 +5068,7 @@ const layerWsRpc = (
               ),
               Effect.filterOrElse(
                 (created) => created !== null,
-                () => gitWorkflow.createWorktree(input),
+                () => gitWorkflow.createWorktree(input, { startAboveAppliedStack: true }),
               ),
               Effect.tap(() => refreshStatusForCwd(input.cwd)),
             ),
@@ -5110,6 +5120,23 @@ const layerWsRpc = (
               Effect.flatMap((beforeCheckout) => gitWorkflow.switchRef(input, { beforeCheckout })),
               Effect.tap(() => vcsStatusBroadcaster.refreshAfterCheckout(input.cwd)),
             ),
+          [WS_METHODS.vcsGitButlerApply]: (input) =>
+            gitWorkflow.gitButlerApply(input).pipe(Effect.ensuring(refreshStatusForCwd(input.cwd))),
+          [WS_METHODS.vcsGitButlerUnapply]: (input) =>
+            gitWorkflow.gitButlerUnapply(input).pipe(Effect.ensuring(refreshStatusForCwd(input.cwd))),
+          [WS_METHODS.vcsGitButlerCreateBranch]: (input) =>
+            gitWorkflow
+              .gitButlerCreateBranch(input)
+              .pipe(Effect.ensuring(refreshStatusForCwd(input.cwd))),
+          [WS_METHODS.vcsGitButlerBranchChangeRequest]: (input) =>
+            gitWorkflow.gitButlerBranchChangeRequest(input),
+          [WS_METHODS.vcsGitButlerCommitChanges]: (input) =>
+            gitWorkflow.gitButlerCommitChanges(input),
+          [WS_METHODS.vcsGitButlerHolds]: (input) => gitWorkflow.gitButlerHolds(input),
+          [WS_METHODS.vcsGitButlerResolveHolds]: (input) =>
+            gitWorkflow
+              .gitButlerResolveHolds(input)
+              .pipe(Effect.ensuring(refreshStatusForCwd(input.cwd))),
           [WS_METHODS.vcsInit]: (input) =>
             vcsProvisioning
               .initRepository(input)

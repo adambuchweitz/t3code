@@ -28,6 +28,7 @@ export type DiffPanelSelection =
   /** Follows the thread's newest turn, falling back to the branch while it has none. */
   | { kind: "latest-turn" }
   | { kind: "commit"; sha: string; baseRef: string | null }
+  | { kind: "gitbutler-branch"; branch: string }
   | {
       kind: "turn";
       turnId: RunId;
@@ -54,6 +55,7 @@ interface DiffPanelStoreState {
   branchBaseRefByThreadKey: Record<string, string | null>;
   /** A tracked repository the Git scopes read instead of the thread's folder. */
   gitRepositoryPathByThreadKey: Record<string, string>;
+  resetSelection: (ref: ScopedThreadRef) => void;
   /** An explicit checkout opens its own changes. Omit it to stay on the current checkout. */
   selectGitScope: (
     ref: ScopedThreadRef,
@@ -68,6 +70,7 @@ interface DiffPanelStoreState {
     repositoryPath?: string | null,
   ) => void;
   selectToolCall: (ref: ScopedThreadRef, target: ToolCallDiffTarget) => void;
+  selectGitButlerBranch: (ref: ScopedThreadRef, branch: string) => void;
   selectTurn: (ref: ScopedThreadRef, turnId: RunId, filePath?: string) => void;
   selectTurnRepository: (ref: ScopedThreadRef, turnId: RunId, repository: string | null) => void;
   /** Records the checkout the commit came from; null is the thread's folder. */
@@ -143,6 +146,13 @@ export const useDiffPanelStore = create<DiffPanelStoreState>()(
       defaultScope: "branch",
       branchBaseRefByThreadKey: {},
       gitRepositoryPathByThreadKey: {},
+      resetSelection: (ref) =>
+        setThread(ref, (state) => {
+          const threadKey = scopedThreadKey(ref);
+          if (!(threadKey in state.byThreadKey)) return state;
+          const { [threadKey]: _removed, ...byThreadKey } = state.byThreadKey;
+          return { byThreadKey };
+        }),
       selectGitScope: (ref, scope, repositoryPath) =>
         setThread(ref, (state) => withScope(state, ref, scope, repositoryPath)),
       selectDefaultScope: (ref, repositoryPath) =>
@@ -181,6 +191,21 @@ export const useDiffPanelStore = create<DiffPanelStoreState>()(
             [scopedThreadKey(ref)]: { kind: "tool-call", ...target },
           },
         })),
+      selectGitButlerBranch: (ref, branch) =>
+        setThread(ref, (state) => {
+          const threadKey = scopedThreadKey(ref);
+          const previous = state.byThreadKey[threadKey];
+          return {
+            byThreadKey: {
+              ...state.byThreadKey,
+              [threadKey]: { kind: "gitbutler-branch", branch },
+            },
+            branchBaseRefByThreadKey:
+              previous?.kind === "branch"
+                ? { ...state.branchBaseRefByThreadKey, [threadKey]: previous.baseRef }
+                : state.branchBaseRefByThreadKey,
+          };
+        }),
       selectTurn: (ref, turnId, filePath) =>
         setThread(ref, (state) => {
           const threadKey = scopedThreadKey(ref);
@@ -357,10 +382,27 @@ export const useDiffPanelSessionStore = create<DiffPanelSessionStoreState>()((se
 export function selectThreadDiffPanelSelection(
   state: Pick<DiffPanelStoreState, "byThreadKey" | "defaultScope">,
   ref: ScopedThreadRef | null | undefined,
+  defaults?: {
+    readonly gitbutlerBranch?: string | null;
+    readonly appliedBranches?: ReadonlyArray<string>;
+    readonly baseRef?: string | null;
+  },
 ): DiffPanelSelection {
   const fallback = DEFAULT_SELECTIONS[state.defaultScope] ?? DEFAULT_SELECTIONS.branch;
   if (!ref) return fallback;
-  return state.byThreadKey[scopedThreadKey(ref)] ?? fallback;
+  const selected = state.byThreadKey[scopedThreadKey(ref)];
+  if (selected)
+    return selected.kind === "gitbutler-branch" &&
+      defaults?.appliedBranches !== undefined &&
+      !defaults.appliedBranches.includes(selected.branch)
+      ? { kind: "branch", baseRef: defaults.baseRef ?? null }
+      : selected;
+  if (defaults?.gitbutlerBranch && defaults.appliedBranches?.includes(defaults.gitbutlerBranch))
+    return { kind: "gitbutler-branch", branch: defaults.gitbutlerBranch };
+  // Callers compare selections by identity, so the plain default stays the shared object.
+  return fallback.kind === "branch" && defaults?.baseRef
+    ? { kind: "branch", baseRef: defaults.baseRef }
+    : fallback;
 }
 
 export function selectThreadBranchBaseRef(

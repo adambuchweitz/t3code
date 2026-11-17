@@ -1,3 +1,4 @@
+import { t3GitButlerPrompt } from "@t3tools/provider-core/server/orchestrationInstructions";
 #!/usr/bin/env node
 // oxlint-disable effecttsgo/node-builtin-import
 /**
@@ -347,6 +348,9 @@ const McpToolUseWorld = Schema.StructWithRest(
     branch: Schema.optional(Schema.String),
     /** The repository's other worktrees: checkout path by the branch checked out there. */
     worktrees: Schema.optional(Schema.Record(Schema.String, Schema.String)),
+    cwd: Schema.optional(Schema.String),
+    worktreePath: Schema.optional(Schema.NullOr(Schema.String)),
+    gitbutlerBranch: Schema.optional(Schema.NullOr(Schema.String)),
     /** `git status --short` lines. */
     status: Schema.optional(Schema.String),
     /**
@@ -1544,7 +1548,18 @@ export const buildMessages = (sample: Sample) => {
       : withMessageSenderNote({ createdBy: "agent", creationSource: "mcp", linkedSender }, task);
   };
   if (testCase.prompt !== "")
-    push("user", text(role === "delegated-child" ? childPrompt() : prompt));
+    push(
+      "user",
+      text(
+        t3GitButlerPrompt({
+          prompt: role === "delegated-child" ? childPrompt() : prompt,
+          cwd: testCase.setup.world?.cwd ?? base.environment.cwd,
+          refName: testCase.setup.world?.branch ?? "main",
+          worktreePath: testCase.setup.world?.worktreePath ?? null,
+          gitbutlerBranch: testCase.setup.world?.gitbutlerBranch ?? null,
+        }),
+      ),
+    );
   // Claude Code gives a subagent its SubagentStart hooks' context as a reminder after the task.
   if (native && base.subagentContext) {
     push("user", reminder(`SubagentStart hook additional context: ${base.subagentContext}`));

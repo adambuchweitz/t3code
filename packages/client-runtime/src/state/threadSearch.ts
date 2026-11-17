@@ -445,6 +445,7 @@ export type ThreadSearchShell = Pick<
       | "linkedPullRequest"
       | "branchPullRequest"
       | "issues"
+      | "gitbutlerBranch"
     >
   >;
 
@@ -483,7 +484,7 @@ function buildThreadSearchSubject(
   return {
     id: thread.id,
     title: thread.title,
-    branch: thread.branch,
+    branch: thread.gitbutlerBranch ?? thread.branch,
     projectTitle: projectTitle ?? null,
     environmentLabel: environmentLabel ?? null,
     pullRequests: threadSearchPullRequests(thread),

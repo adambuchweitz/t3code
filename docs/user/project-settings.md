@@ -4,6 +4,8 @@ Use the Settings filter to select a machine or project. **All environments** cha
 
 In **Settings → Projects** pin, archive or restore a project (under **Organize** on mobile). Connect every machine with that project first. Archiving keeps threads, files and settings.
 
+**Project sidebar visibility** is saved on this device, but applies to the selected checkouts.
+
 ## Worktree settings
 
 In **Settings → Worktrees**, choose branch naming, submodule depth and the location for new worktrees. If a folder inside another repo can't start a worktree, add the repo root or initialize and commit a separate repo there.

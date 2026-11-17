@@ -193,17 +193,20 @@ export function useReviewDiffData(input: {
   );
   const registry = useContext(RegistryContext);
   const { environmentId, cwd } = input;
-  const ignoreWhitespace = useAtomValue(diffIgnoreWhitespaceAtom);
+  // GitButler branch diffs always show whitespace, as on web.
+  const ignoreWhitespace =
+    useAtomValue(diffIgnoreWhitespaceAtom) && lazySource?.kind !== "gitbutler-branch";
   const scope = JSON.stringify([
     environmentId,
     cwd,
     lazySource?.kind,
     source?.baseRef,
+    lazySource?.headRef,
     ignoreWhitespace,
   ]);
   const readsGroups =
     useEnvironmentServerConfig(environmentId ?? null)?.environment.capabilities.reviewFileGroups ===
-    true;
+      true && lazySource?.kind !== "gitbutler-branch";
   const hideTestFilesPreference = useHideTestFilesPreference();
   const { hideTestFiles } = hideTestFilesPreference;
   const lazyFiles = lazySource?.files;
@@ -232,7 +235,11 @@ export function useReviewDiffData(input: {
               // Newer preview revisions refresh patches read under an older one.
               preview: {
                 cwd,
-                sourceKind: lazySource.kind,
+                ...(lazySource.kind === "gitbutler-branch"
+                  ? lazySource.headRef
+                    ? { gitbutlerBranch: lazySource.headRef }
+                    : {}
+                  : { sourceKind: lazySource.kind }),
                 ...(ignoreWhitespace ? { ignoreWhitespace } : {}),
               },
               request: {
@@ -240,6 +247,9 @@ export function useReviewDiffData(input: {
                 ...(ignoreWhitespace ? { ignoreWhitespace } : {}),
                 ...(lazySource.baseRef ? { baseRef: lazySource.baseRef } : {}),
                 ...(lazySource.mergeBase ? { mergeBase: lazySource.mergeBase } : {}),
+                ...(lazySource.kind === "gitbutler-branch" && lazySource.headRef
+                  ? { gitbutlerBranch: lazySource.headRef }
+                  : {}),
               },
             },
           }),

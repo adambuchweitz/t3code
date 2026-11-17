@@ -1,3 +1,4 @@
+import { isGitButlerWorkspaceRef } from "@t3tools/shared/git";
 import { graphemeSegmenter } from "@t3tools/shared/graphemes";
 
 import {
@@ -5803,6 +5804,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       runtimeMode: command.runtimeMode,
       interactionMode: command.interactionMode,
       branch: command.branch,
+      gitbutlerBranch: command.gitbutlerBranch ?? null,
       worktreePath: command.worktreePath,
       ...(command.toolOverrides === undefined ? {} : { toolOverrides: command.toolOverrides }),
       ...(group === undefined ? {} : { group }),
@@ -7385,6 +7387,16 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
                 ? { snoozedUntil: null, snoozedAt: null, lastSnoozeWakeAt: now }
                 : {}),
             ...(command.branch === undefined ? {} : { branch: command.branch }),
+            gitbutlerBranch:
+              command.gitbutlerBranch !== undefined
+                ? command.gitbutlerBranch
+                : (command.worktreePath !== undefined &&
+                      command.worktreePath !== thread.worktreePath) ||
+                    (command.branch !== undefined &&
+                      command.branch !== thread.branch &&
+                      (command.branch === null || !isGitButlerWorkspaceRef(command.branch)))
+                  ? null
+                  : (thread.gitbutlerBranch ?? null),
             ...(command.worktreePath === undefined ? {} : { worktreePath: command.worktreePath }),
             ...(command.linkedPullRequest === undefined
               ? {}
@@ -13202,6 +13214,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           projectId: otherProjectId,
           branch: null,
           worktreePath: null,
+          gitbutlerBranch: null,
           branchPullRequest: null,
         };
       }
@@ -13224,7 +13237,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         ...(otherProjectId === undefined
           ? {}
           : { lineage: { ...subagentThread.lineage, ownProject: true } }),
-        ...(command.workspaceStrategy === undefined ? {} : { branch: null, worktreePath: null }),
+        ...(command.workspaceStrategy === undefined
+          ? {}
+          : { branch: null, worktreePath: null, gitbutlerBranch: null }),
         ...(otherProjectId !== undefined && command.workspaceStrategy?.type === "existing_worktree"
           ? { worktreePath: command.workspaceStrategy.worktreePath }
           : {}),

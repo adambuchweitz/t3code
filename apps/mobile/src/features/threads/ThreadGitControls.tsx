@@ -1,5 +1,6 @@
 import { mSource, useGT, useMessages, select } from "gt-react-native";
 
+import { resolveVcsRefDisplayName } from "@t3tools/shared/git";
 import * as Dialog from "../../components/ui/Dialog";
 import { useOpenPullRequest } from "../../native/useOpenPullRequest";
 import type { AppBarMenu, AppBarMenuItem } from "../../components/ui/AppBar.types";
@@ -48,6 +49,7 @@ export type ThreadGitMenuProps = {
   readonly environmentId: EnvironmentId | string;
   readonly threadId: ThreadId | string;
   readonly currentBranch: string | null;
+  readonly gitbutlerBranch?: string | null;
   readonly hasThread?: boolean;
   /** The project tracks repositories besides its folder, which then need not be one itself. */
   readonly tracksRepositories?: boolean;
@@ -99,8 +101,15 @@ function useThreadGitControlModel(props: ThreadGitMenuProps) {
   const openPullRequest = useOpenPullRequest({ context: thread ?? undefined });
   const { gitStatus, gitOperationLabel, onPull, onRunAction } = props;
 
-  const currentBranchLabel =
-    resolveCheckoutBranch(gitStatus, props.currentBranch) ?? gt`Detached HEAD`;
+  // Kept out of the `??` below: React Compiler bails on a ternary inside a logical test.
+  const resolvedBranchLabel = resolveVcsRefDisplayName(
+    resolveCheckoutBranch(gitStatus, props.currentBranch),
+    gitStatus?.refName === props.currentBranch || gitStatus?.workspace?._tag === "gitbutler"
+      ? gitStatus.workspace
+      : null,
+    props.gitbutlerBranch,
+  );
+  const currentBranchLabel = resolvedBranchLabel ?? gt`Detached HEAD`;
   const busy = gitOperationLabel !== null;
   const isRepo = gitStatus?.isRepo ?? true;
   const hasPrimaryRemote = gitStatus?.hasPrimaryRemote ?? false;
@@ -116,7 +125,11 @@ function useThreadGitControlModel(props: ThreadGitMenuProps) {
       };
     }
     const action = resolveQuickAction(gitStatus, busy, isDefaultRef, hasPrimaryRemote, messages);
-    return !canWriteSourceControl && (action.kind === "run_pull" || action.kind === "run_action")
+    if (action.kind === "open_commit" && props.hasThread === false) {
+      return { ...action, disabled: true, hint: "Start the thread to choose changes to commit." };
+    }
+    return !canWriteSourceControl &&
+      (action.kind === "run_pull" || action.kind === "run_action" || action.kind === "open_commit")
       ? {
           ...action,
           disabled: true,
@@ -132,6 +145,7 @@ function useThreadGitControlModel(props: ThreadGitMenuProps) {
   const quickActionIcon: QuickActionIcon = (() => {
     if (quickAction.kind === "run_pull") return "arrow.down.circle";
     if (quickAction.kind === "open_pr") return "arrow.up.right.circle";
+    if (quickAction.kind === "open_commit") return "checkmark.circle";
     if (quickAction.kind === "run_action") {
       if (quickAction.action === "commit") return "checkmark.circle";
       if (quickAction.action === "push" || quickAction.action === "commit_push")
@@ -252,6 +266,13 @@ function useThreadGitControlModel(props: ThreadGitMenuProps) {
     }
     if (quickAction.kind === "run_pull") {
       await onPull();
+      return;
+    }
+    if (quickAction.kind === "open_commit") {
+      navigation.navigate("GitCommit", {
+        environmentId: String(environmentId),
+        threadId: String(threadId),
+      });
       return;
     }
     if (quickAction.kind === "run_action" && quickAction.action) {

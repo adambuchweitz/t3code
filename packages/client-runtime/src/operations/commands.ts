@@ -164,6 +164,7 @@ export interface UpdateThreadMetadataInput extends ThreadCommandInput {
   readonly title?: string;
   readonly modelSelection?: ModelSelection;
   readonly branch?: string | null;
+  readonly gitbutlerBranch?: string | null;
   readonly worktreePath?: string | null;
   readonly regenerateTitle?: boolean;
   readonly linkedPullRequest?: ThreadLinkedPullRequest | null;
@@ -206,6 +207,7 @@ interface StartThreadBootstrap {
     readonly runtimeMode: RuntimeMode;
     readonly interactionMode: ProviderInteractionMode;
     readonly branch: string | null;
+    readonly gitbutlerBranch?: string | null;
     readonly worktreePath: string | null;
     readonly createdAt: string;
     /** The group the new thread starts in. */
@@ -914,6 +916,7 @@ export const updateThreadMetadata = Effect.fn("EnvironmentCommands.updateThreadM
     if (
       input.title !== undefined ||
       input.branch !== undefined ||
+      input.gitbutlerBranch !== undefined ||
       input.worktreePath !== undefined ||
       input.regenerateTitle !== undefined ||
       input.linkedPullRequest !== undefined ||
@@ -926,6 +929,7 @@ export const updateThreadMetadata = Effect.fn("EnvironmentCommands.updateThreadM
         threadId: input.threadId,
         ...(input.title === undefined ? {} : { title: input.title }),
         ...(input.branch === undefined ? {} : { branch: input.branch }),
+        ...(input.gitbutlerBranch === undefined ? {} : { gitbutlerBranch: input.gitbutlerBranch }),
         ...(input.worktreePath === undefined ? {} : { worktreePath: input.worktreePath }),
         ...(input.expectedBranch === undefined ? {} : { expectedBranch: input.expectedBranch }),
         ...(input.expectedEmpty === true ? { expectedEmpty: true } : {}),
@@ -1090,6 +1094,7 @@ export const startThreadTurn = Effect.fn("EnvironmentCommands.startThreadTurn")(
       workspaceStrategy,
       ...(bootstrap?.group === undefined ? {} : { group: bootstrap.group }),
       ...(bootstrap?.captain === true ? { captain: true } : {}),
+      ...(bootstrap === undefined ? {} : { gitbutlerBranch: bootstrap.gitbutlerBranch ?? null }),
       initialMessage: {
         messageId: input.message.messageId,
         text: input.message.text,

@@ -1,4 +1,4 @@
-import { GitCommandError } from "@t3tools/contracts/git";
+import { GitButlerPublicationHoldError, GitCommandError } from "@t3tools/contracts/git";
 import {
   SourceControlProviderKind,
   SourceControlProviderError,
@@ -16,6 +16,7 @@ import * as PlatformError from "effect/PlatformError";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import * as ServerConfig from "../config.ts";
+import * as GitButlerWorkspace from "../vcs/GitButlerWorkspace.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
 import type * as SourceControlProvider from "@t3tools/source-control-core/server/SourceControlProvider";
@@ -60,6 +61,7 @@ function processOutput(): GitVcsDriver.ExecuteGitResult {
 function layer(input: {
   readonly provider?: SourceControlProvider.SourceControlProvider["Service"];
   readonly git?: Partial<GitVcsDriver.GitVcsDriver["Service"]>;
+  readonly gitButler?: Partial<GitButlerWorkspace.GitButlerWorkspace["Service"]>;
   readonly fileSystem?: FileSystem.FileSystem;
 }) {
   const provider = input.provider ?? makeProvider();

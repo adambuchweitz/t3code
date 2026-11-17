@@ -12,7 +12,9 @@ import * as ServerConfig from "../config.ts";
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ServerSettings from "../serverSettings.ts";
+import * as GitButlerWorkspace from "../vcs/GitButlerWorkspace.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
+import * as VcsProcess from "../vcs/VcsProcess.ts";
 import * as VcsDriverRegistry from "../vcs/VcsDriverRegistry.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
 import * as KnownWorkspaces from "../workspace/KnownWorkspaces.ts";
@@ -88,6 +90,11 @@ function layer(input: {
     Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
   );
   return ReviewService.layer.pipe(
+    Layer.provide(
+      GitButlerWorkspace.layer.pipe(
+        Layer.provide(Layer.succeed(VcsProcess.VcsProcess, butProcess)),
+      ),
+    ),
     Layer.provide(KnownWorkspaces.layer),
     Layer.provide(
       Layer.effectDiscard(
@@ -141,6 +148,37 @@ function layer(input: {
     Layer.provideMerge(NodeServices.layer),
   );
 }
+
+const gitSource = (
+  kind: "working-tree" | "branch-range",
+  headRef: string | null,
+): ReviewDiffPreviewSource => ({
+  id: kind,
+  kind,
+  title: kind === "working-tree" ? "Uncommitted" : "Changes",
+  baseRef: kind === "working-tree" ? "HEAD" : "origin/main",
+  headRef,
+  diff: "",
+  diffHash: `${kind}-hash`,
+  truncated: false,
+  files: [],
+});
+
+const gitPreview = (cwd: string, headRef: string): ReviewDiffPreviewResult => ({
+  cwd,
+  generatedAt: DateTime.makeUnsafe("2026-01-01T00:00:00.000Z"),
+  sources: [gitSource("working-tree", null), gitSource("branch-range", headRef)],
+});
+
+const butChange = (path: string, body: string, extra: Record<string, unknown> = {}) => ({
+  path,
+  status: "modified",
+  diff: { type: "patch", hunks: [{ diff: `@@ -1,1 +1,2 @@\n${body}\n` }] },
+  ...extra,
+});
+
+const butDiff = (changes: ReadonlyArray<ReturnType<typeof butChange>>) =>
+  JSON.stringify({ changes });
 
 describe("ReviewService", () => {
   it.effect("rejects diff preview cwd outside the configured workspace roots", () =>
@@ -352,4 +390,225 @@ describe("ReviewService", () => {
       }
     }).pipe(Effect.provide(NodeServices.layer)),
   );
+  );
+
+  it.effect("keeps the default review to Git sections on a GitButler checkout", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const workspaceRoot = yield* fs.makeTempDirectoryScoped({ prefix: "t3-review-workspace-" });
+      const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-review-base-" });
+      const butCalls: Array<ReadonlyArray<string>> = [];
+
+      const result = yield* Effect.gen(function* () {
+        const review = yield* ReviewService.ReviewService;
+        return yield* review.getDiffPreview({ cwd: workspaceRoot });
+      }).pipe(
+        Effect.provide(
+          layer({
+            workspaceRoot,
+            baseDir,
+            gitPreview: gitPreview(workspaceRoot, "gitbutler/workspace"),
+            butCalls,
+          }),
+        ),
+      );
+
+      assert.deepStrictEqual(
+        result.sources.map((source) => source.id),
+        ["working-tree", "branch-range"],
+      );
+      assert.deepStrictEqual(butCalls, []);
+    }).pipe(Effect.provide(NodeServices.layer)),
+  );
+
+  it.effect("reviews one applied branch with one `but diff` shared by its file reads", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const workspaceRoot = yield* fs.makeTempDirectoryScoped({ prefix: "t3-review-workspace-" });
+      const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-review-base-" });
+      const butCalls: Array<ReadonlyArray<string>> = [];
+
+      const [preview, filePatches, missing] = yield* Effect.gen(function* () {
+        const review = yield* ReviewService.ReviewService;
+        const preview = yield* review.getDiffPreview({
+          cwd: workspaceRoot,
+          gitbutlerBranch: "feature/api",
+        });
+        const filePatches = yield* Effect.forEach(
+          ["src/api.ts", "src/view.tsx"],
+          (path) =>
+            review.getDiffPreview({
+              cwd: workspaceRoot,
+              gitbutlerBranch: "feature/api",
+              file: { path, previousPath: null, sourceKind: "gitbutler-branch" },
+            }),
+          { concurrency: "unbounded" },
+        );
+        const missing = yield* review
+          .getDiffPreview({ cwd: workspaceRoot, gitbutlerBranch: "gone" })
+          .pipe(Effect.flip);
+        return [preview, filePatches, missing] as const;
+      }).pipe(
+        Effect.provide(
+          layer({
+            workspaceRoot,
+            baseDir,
+            butCalls,
+            but: {
+              "diff feature/api --json": butDiff([
+                butChange("src/api.ts", " kept\n+api"),
+                butChange("src/view.tsx", "-old\n+new"),
+              ]),
+            },
+          }),
+        ),
+      );
+
+      assert.deepStrictEqual(butCalls, [
+        ["diff", "feature/api", "--json"],
+        ["diff", "gone", "--json"],
+      ]);
+      assert.strictEqual(preview.sources.length, 1);
+      const [source] = preview.sources;
+      assert.strictEqual(source?.id, "gitbutler-branch:feature/api");
+      assert.strictEqual(source?.kind, "gitbutler-branch");
+      assert.strictEqual(source?.headRef, "feature/api");
+      assert.strictEqual(source?.baseRef, null);
+      assert.deepStrictEqual(
+        filePatches.map((patch) => patch.sources[0]?.files?.map((file) => file.path)),
+        [["src/api.ts"], ["src/view.tsx"]],
+      );
+      // A branch the CLI cannot diff fails the request instead of rendering as empty.
+      assert.strictEqual(missing._tag, "VcsProcessExitError");
+    }).pipe(Effect.provide(NodeServices.layer)),
+  );
+
+  it.effect("refuses to expand unchanged lines of a GitButler branch diff", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const workspaceRoot = yield* fs.makeTempDirectoryScoped({ prefix: "t3-review-workspace-" });
+      const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-review-base-" });
+      const detectCalls: Array<{ readonly cwd: string }> = [];
+
+      const error = yield* Effect.gen(function* () {
+        const review = yield* ReviewService.ReviewService;
+        return yield* review
+          .getDiffFileContents({
+            cwd: workspaceRoot,
+            sourceKind: "gitbutler-branch",
+            changeType: "change",
+            baseRef: null,
+            headRef: "feature/api",
+            oldPath: "src/api.ts",
+            newPath: "src/api.ts",
+          })
+          .pipe(Effect.flip);
+      }).pipe(
+        Effect.provide(
+          layer({
+            workspaceRoot,
+            baseDir,
+            detectCalls,
+            gitPreview: gitPreview(workspaceRoot, "gitbutler/workspace"),
+          }),
+        ),
+      );
+
+      assert.strictEqual(error._tag, "VcsUnsupportedOperationError");
+      assert.deepStrictEqual(detectCalls, []);
+    }).pipe(Effect.provide(NodeServices.layer)),
+  );
+
+  it.effect("reads one file of one GitButler branch without consulting Git", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const workspaceRoot = yield* fs.makeTempDirectoryScoped({ prefix: "t3-review-workspace-" });
+      const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-review-base-" });
+      const detectCalls: Array<{ readonly cwd: string }> = [];
+
+      const result = yield* Effect.gen(function* () {
+        const review = yield* ReviewService.ReviewService;
+        return yield* review.getDiffPreview({
+          cwd: workspaceRoot,
+          gitbutlerBranch: "feature/api",
+          file: { path: "src/b.ts", previousPath: null, sourceKind: "gitbutler-branch" },
+        });
+      }).pipe(
+        Effect.provide(
+          layer({
+            workspaceRoot,
+            baseDir,
+            detectCalls,
+            but: {
+              "diff feature/api --json": butDiff([
+                butChange("src/a.ts", "+a"),
+                butChange("src/b.ts", "+b"),
+              ]),
+            },
+          }),
+        ),
+      );
+
+      assert.deepStrictEqual(detectCalls, []);
+      assert.strictEqual(result.sources.length, 1);
+      const [source] = result.sources;
+      assert.strictEqual(source?.id, "gitbutler-branch:feature/api");
+      assert.deepStrictEqual(
+        source?.files?.map((file) => file.path),
+        ["src/b.ts"],
+      );
+      assert.notInclude(source?.diff ?? "", "src/a.ts");
+    }).pipe(Effect.provide(NodeServices.layer)),
+  );
+
+  it.effect("caps a large GitButler branch patch but keeps every file's counts", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const workspaceRoot = yield* fs.makeTempDirectoryScoped({ prefix: "t3-review-workspace-" });
+      const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-review-base-" });
+      const largeBody = Array.from(
+        { length: 5_000 },
+        (_, index) => `+line ${index} ${"x".repeat(40)}`,
+      );
+
+      const { result, metadata } = yield* Effect.gen(function* () {
+        const review = yield* ReviewService.ReviewService;
+        return {
+          result: yield* review.getDiffPreview({ cwd: workspaceRoot, gitbutlerBranch: "big" }),
+          metadata: yield* review.getDiffPreview({
+            cwd: workspaceRoot,
+            gitbutlerBranch: "big",
+            metadataOnly: true,
+          }),
+        };
+      }).pipe(
+        Effect.provide(
+          layer({
+            workspaceRoot,
+            baseDir,
+            but: {
+              "diff big --json": butDiff([
+                butChange("big.txt", largeBody.join("\n")),
+                butChange("small.txt", "+small"),
+              ]),
+            },
+          }),
+        ),
+      );
+
+      const [source] = result.sources;
+      assert.strictEqual(source?.truncated, true);
+      assert.isTrue(source?.diff.endsWith("[truncated]"));
+      assert.isBelow(source?.diff.length ?? Infinity, 121_000);
+      assert.deepStrictEqual(source?.files, [
+        { path: "big.txt", previousPath: null, additions: 5_000, deletions: 0 },
+        { path: "small.txt", previousPath: null, additions: 1, deletions: 0 },
+      ]);
+
+      const [metadataSource] = metadata.sources;
+      assert.strictEqual(metadataSource?.diff, "");
+      assert.strictEqual(metadataSource?.truncated, false);
+      assert.strictEqual(metadataSource?.patchesDeferred, true);
+      assert.deepStrictEqual(metadataSource?.files, source?.files);
+    }).pipe(Effect.provide(NodeServices.layer)),
 });

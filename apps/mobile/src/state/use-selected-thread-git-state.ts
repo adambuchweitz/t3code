@@ -40,5 +40,6 @@ export function useSelectedThreadGitState(repository?: GitRepositoryTarget) {
   return {
     gitOperationLabel: vcsActionLabelText(gitActionState, messages),
     selectedThreadBranches,
+    selectedThreadRefs: selectedThreadBranchState.data?.refs ?? [],
   };
 }
