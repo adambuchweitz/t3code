@@ -1,6 +1,7 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { type MessageResolver } from "../i18n/messages";
+import { useClearTheDecks } from "../hooks/useClearTheDecks";
 import { threadPullRequestLinkMode } from "@t3tools/client-runtime/thread-pull-request-compatibility";
 import { visibleThreadPullRequests } from "@t3tools/shared/threadPullRequests";
 
@@ -64,6 +65,7 @@ import {
   ArrowLeftIcon,
   BotIcon,
   BugIcon,
+  BrushCleaningIcon,
   ChartNoAxesColumnIcon,
   GiftIcon,
   CheckIcon,
@@ -428,6 +430,7 @@ function OpenCommandPaletteDialog(props: {
   const gt = useGT();
   const messages = useMessages();
   const router = useRouter();
+  const { enabled: clearTheDecksEnabled, setEnabled: setClearTheDecksEnabled } = useClearTheDecks();
   const navigate = useNavigate();
   const pathname = useLocation({ select: (location) => location.pathname });
   const { openChildSearch, setOpen } = props;
@@ -1529,7 +1532,16 @@ function OpenCommandPaletteDialog(props: {
     if (defaultOption) startNewProject(defaultOption.environmentId, null);
   };
 
-  const actionItems: Array<CommandPaletteActionItem | CommandPaletteSubmenuItem> = [];
+  const actionItems: Array<CommandPaletteActionItem | CommandPaletteSubmenuItem> = [
+    {
+      kind: "action",
+      value: "action:clear-the-decks",
+      searchTerms: ["clear the decks", "snooze", "focus", "toggle"],
+      title: clearTheDecksEnabled ? "Turn off Clear the decks" : "Turn on Clear the decks",
+      icon: <BrushCleaningIcon className={ITEM_ICON_CLASS} />,
+      run: async () => setClearTheDecksEnabled((value) => !value),
+    },
+  ];
 
   if (projects.length > 0) {
     const activeProjectTitle =

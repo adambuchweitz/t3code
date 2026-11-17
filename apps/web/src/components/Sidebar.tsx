@@ -8,6 +8,10 @@ import type { ScopedProjectRef, ScopedThreadRef } from "@t3tools/contracts/envir
 import type { ContextMenuSource } from "@t3tools/contracts/ipc";
 import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
 import {
+  nextClearTheDecksThread,
+  registerClearTheDecksNavigation,
+} from "../clearTheDecksNavigation";
+import {
   dropThreadContext,
   endThreadContextDrag,
   moveThreadContextDrag as moveThreadContextDragGhost,
@@ -3711,11 +3715,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       if (jumpIndex === null) return;
       navigateToRowKey(orderedRowKeys[jumpIndex] ?? null);
     };
+    const unregisterNavigation = registerClearTheDecksNavigation((threadKey) =>
+      nextClearTheDecksThread(threadKey, orderedThreadKeys, threadByKey, new Date().toISOString()),
+    );
     const onCaptureKeyDown = (event: KeyboardEvent) => onWindowKeyDown(event, true);
     const onBubbleKeyDown = (event: KeyboardEvent) => onWindowKeyDown(event, false);
     window.addEventListener("keydown", onCaptureKeyDown, true);
     window.addEventListener("keydown", onBubbleKeyDown);
     return () => {
+      unregisterNavigation();
       window.removeEventListener("keydown", onCaptureKeyDown, true);
       window.removeEventListener("keydown", onBubbleKeyDown);
     };
@@ -3725,6 +3733,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     navigateToDraft,
     navigateToThread,
     orderedRowKeys,
+    orderedThreadKeys,
     routeRowKey,
     shortcutPanelRef,
     threadByKey,

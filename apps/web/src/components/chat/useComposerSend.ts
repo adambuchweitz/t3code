@@ -9,6 +9,9 @@ import {
 } from "@t3tools/shared/composerTrigger";
 import { readWorktreeBaseBranch } from "../../worktreeRepositoryChoiceStore";
 import { armFreshSession, disarmFreshSession, readFreshSessionArm } from "./freshSessionArms";
+import { resolveClearTheDecksSnooze, useClearTheDecks } from "../../hooks/useClearTheDecks";
+import { planClearTheDecksAdvance } from "../../clearTheDecksNavigation";
+import { readEnvironmentSupportsSendAndSnooze } from "../../state/entities";
 import {
   mergeDirectPreviewAnnotation,
   resolveBackgroundDraftWorkspaceOptions,
@@ -420,6 +423,7 @@ export function useComposerSend(input: ComposerSendInput) {
     linkCheckoutPullRequest,
   } = input;
   const linkedEnvironments = useLinkedEnvironments(environmentId);
+  const { enabled: clearTheDecksEnabled, preset: clearTheDecksPreset } = useClearTheDecks();
   const handleNewThread = useNewThreadHandler();
   const navigate = useNavigate();
   const clientSettingsHydrated = useClientSettingsHydrated();
@@ -1674,6 +1678,7 @@ export function useComposerSend(input: ComposerSendInput) {
 
     let backgroundDraftOpened = false;
     let turnStartSucceeded = false;
+    let decksAdvance: { nextThread: ReturnType<typeof planClearTheDecksAdvance> } | null = null;
     if (failure === null && turnAttachmentsResult._tag === "Success") {
       const sendGroup = draftSendGroup(draftThread?.group, environmentId);
       const bootstrap =
@@ -1730,6 +1735,14 @@ export function useComposerSend(input: ComposerSendInput) {
         baseBranchForWorktree === undefined && !sendQueuesBehindSetup && isCurrentRouteThread()
           ? beginWorktreeSetup({ environmentId, threadId: threadIdForSend }, true)
           : undefined;
+      const shouldSnooze = clearTheDecksEnabled && !isLocalDraftThread && bootstrap === undefined;
+      const supportsSendAndSnooze = readEnvironmentSupportsSendAndSnooze(environmentId);
+      const snoozeUntil =
+        shouldSnooze && supportsSendAndSnooze
+          ? resolveClearTheDecksSnooze(clearTheDecksPreset, new Date()).snoozedUntil
+          : undefined;
+      const nextAttentionThread =
+        snoozeUntil === undefined ? null : planClearTheDecksAdvance(routeThreadKey);
       const launch = startThreadTurn({
         environmentId,
         input: {
@@ -1751,6 +1764,7 @@ export function useComposerSend(input: ComposerSendInput) {
           interactionMode: DEFAULT_INTERACTION_MODE,
           dispatchMode: turnDispatchMode,
           ...(freshArm === undefined ? {} : { freshContext: true }),
+          ...(snoozeUntil === undefined ? {} : { snoozeUntil }),
           ...(bootstrap ? { bootstrap } : {}),
           createdAt: messageCreatedAt,
           waitForSession: true,
@@ -1802,6 +1816,16 @@ export function useComposerSend(input: ComposerSendInput) {
             checkoutPullRequestUrl,
           );
         }
+        if (snoozeUntil !== undefined) decksAdvance = { nextThread: nextAttentionThread };
+        if (shouldSnooze && !supportsSendAndSnooze) {
+          toastManager.add(
+            stackedThreadToast({
+              type: "warning",
+              title: "Message sent, thread wasn't snoozed",
+              description: "Update this environment's server to use Clear the decks.",
+            }),
+          );
+        }
         // Like the fresh-session arm, a toggle made during this send belongs to the next message.
         if (keepFullHistory) setKeepFullHistory(routeThreadKey, false);
         if (freshArm !== undefined) disarmFreshSession(routeThreadKey, freshArm);
@@ -1835,7 +1859,10 @@ export function useComposerSend(input: ComposerSendInput) {
               },
             });
           }
-        } else if (currentRouteThreadKeyRef.current === routeThreadKey) {
+        } else if (
+          snoozeUntil === undefined &&
+          currentRouteThreadKeyRef.current === routeThreadKey
+        ) {
           if (submissionIntent === "background") handleNewThreadInActiveProject();
           else advanceToNextThread?.();
         }
@@ -2016,6 +2043,23 @@ export function useComposerSend(input: ComposerSendInput) {
     }
     messageSent.resolve();
     sendInFlightRef.current = false;
+    if (decksAdvance && currentRouteThreadKeyRef.current === routeThreadKey) {
+      if (decksAdvance.nextThread) {
+        void navigate({
+          to: "/$environmentId/$threadId",
+          params: buildThreadRouteParams(decksAdvance.nextThread),
+        });
+      } else {
+        toastManager.add(
+          stackedThreadToast({
+            type: "success",
+            title: "Decks cleared",
+            description: "No more threads need attention in this sidebar.",
+          }),
+        );
+        void navigate({ to: "/" });
+      }
+    }
     setSetupQueueSendThreadKey((current) => (current === activeThreadKey ? null : current));
     if (!turnStartSucceeded) {
       setDockedDraftHeroThreadKey((currentThreadKey) =>
