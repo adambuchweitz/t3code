@@ -37,6 +37,14 @@ On web and desktop, drag from **Settle**, **Un-settle** or **Wake** across sever
 
 ![Dragging down from one thread's Settle button selects the threads below it; releasing settles all of them and the Settled count goes up](./images/drag-to-settle.webp)
 
+### Clear the decks
+
+Work through your threads one at a time on web and desktop. Turn on **Clear the decks** in the sidebar's top-right corner or from the command palette, and pick a snooze duration beside the toggle (default one hour).
+
+- **Send and move on**: Sending in an existing thread starts the work, snoozes the thread, and opens the next thread needing attention. New threads send normally; snoozed threads still return early for approvals, questions, or failures.
+- **Layout**: The sidebar glows and switches to the flat layout with its Snoozed shelf. Turning the mode off restores your layout; snoozed threads keep their wake times.
+- **Older servers**: If a server needs an update, messages send without snoozing and a notice says so.
+
 ## Link a pull request
 
 Open PRs matching the branch link automatically. Right-click a PR link on web or desktop to link or unlink it. By default, seven idle days or a merged or closed PR can settle a thread. Other open linked PRs prevent PR-based settlement. Active work and pending input block automatic settlement.
