@@ -6,6 +6,10 @@ import { attachSidebarTree } from "../lib/sidebarTree";
 import { type EnvironmentId, type ScopedProjectRef } from "@t3tools/contracts";
 import type { EnvironmentServerConfig } from "@t3tools/client-runtime/connection";
 import {
+  nextClearTheDecksThread,
+  registerClearTheDecksNavigation,
+} from "../clearTheDecksNavigation";
+import {
   dropThreadContext,
   endThreadContextDrag,
   moveThreadContextDrag as moveThreadContextDragGhost,
@@ -3431,11 +3435,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       if (jumpIndex === null) return;
       navigateToRowKey(orderedRowKeys[jumpIndex] ?? null);
     };
+    const unregisterNavigation = registerClearTheDecksNavigation((threadKey) =>
+      nextClearTheDecksThread(threadKey, orderedThreadKeys, threadByKey, new Date().toISOString()),
+    );
     const onCaptureKeyDown = (event: KeyboardEvent) => onWindowKeyDown(event, true);
     const onBubbleKeyDown = (event: KeyboardEvent) => onWindowKeyDown(event, false);
     window.addEventListener("keydown", onCaptureKeyDown, true);
     window.addEventListener("keydown", onBubbleKeyDown);
     return () => {
+      unregisterNavigation();
       window.removeEventListener("keydown", onCaptureKeyDown, true);
       window.removeEventListener("keydown", onBubbleKeyDown);
     };
@@ -3445,6 +3453,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     navigateToDraft,
     navigateToThread,
     orderedRowKeys,
+    orderedThreadKeys,
     routeRowKey,
     routeThreadRef,
     threadByKey,
