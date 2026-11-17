@@ -94,13 +94,21 @@ export function compactMenuStatus(
     const fileCount = gitStatus.workingTree.fileCount ?? gitStatus.workingTree.files.length;
     parts.push(
       resolve(
-        msg`${plural(
-          { count: fileCount },
-          {
-            one: part`${{ count: fileCount }} changed`,
-            other: part`${{ count: fileCount }} changed`,
-          },
-        )}`,
+        gitStatus.workspace?._tag === "gitbutler"
+          ? msg`${plural(
+              { count: fileCount },
+              {
+                one: part`${{ count: fileCount }} changed in workspace`,
+                other: part`${{ count: fileCount }} changed in workspace`,
+              },
+            )}`
+          : msg`${plural(
+              { count: fileCount },
+              {
+                one: part`${{ count: fileCount }} changed`,
+                other: part`${{ count: fileCount }} changed`,
+              },
+            )}`,
       ),
     );
   } else if (gitStatus.aheadCount === 0 && gitStatus.behindCount === 0) {

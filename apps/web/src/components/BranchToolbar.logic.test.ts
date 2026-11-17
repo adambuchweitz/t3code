@@ -80,6 +80,29 @@ describe("resolveLocalCheckoutBranchMismatch", () => {
       currentBranch: "feature/current",
     });
   });
+
+  it.each([
+    {
+      effectiveEnvMode: "worktree" as const,
+      activeWorktreePath: "/repo/.t3/worktrees/feature-thread",
+      currentGitBranch: "feature/current",
+    },
+    {
+      effectiveEnvMode: "local" as const,
+      activeWorktreePath: null,
+      currentGitBranch: "gitbutler/workspace",
+    },
+  ])(
+    "ignores dedicated worktrees and shared GitButler checkouts: $currentGitBranch",
+    (checkout) => {
+      expect(
+        resolveLocalCheckoutBranchMismatch({
+          ...checkout,
+          activeThreadBranch: "feature/thread",
+        }),
+      ).toBeNull();
+    },
+  );
 });
 
 describe("dedupeRemoteBranchesWithLocalMatches", () => {

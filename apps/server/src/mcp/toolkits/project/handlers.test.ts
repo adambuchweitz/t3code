@@ -760,6 +760,46 @@ it.effect("a launch binds only an existing checkout that is one of the project's
   }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );
 
+it.effect("a launch into a new worktree refuses a GitButler workspace base with its reason", () =>
+  Effect.gen(function* () {
+    const launched: Array<ThreadLaunch.ThreadLaunchInput> = [];
+    const { projectId, dependencies } = clientLaunchHarness({
+      runtimeModeCeiling: "auto",
+      launched,
+      checkWorktreeBase: ({ projectId, workspaceStrategy }) =>
+        Effect.fail(
+          new ThreadLaunch.ThreadLaunchGitButlerBaseError({
+            projectId,
+            baseRef: workspaceStrategy.type === "worktree" ? workspaceStrategy.baseRef : "",
+          }),
+        ),
+    });
+    const toolkit = yield* ProjectToolkit.pipe(
+      Effect.provide(
+        McpToolAccess.HandlersLayer.layer(ProjectHandlers.layer).pipe(Layer.provide(dependencies)),
+      ),
+    );
+    const refused = (yield* toolkit
+      .handle("t3_thread_launch", {
+        title: "Fix",
+        projectId,
+        workspaceStrategy: {
+          type: "worktree",
+          baseRef: "gitbutler/workspace",
+          startFromOrigin: true,
+        },
+      })
+      .pipe(Stream.unwrap, Stream.runCollect, Effect.provide(dependencies))).at(-1)?.result;
+    expect(refused).toMatchObject({ code: "invalid_request" });
+    const { message } = refused as { message: string };
+    expect(message).toContain("merges every applied branch");
+    expect(message).toContain("No thread was created.");
+    expect(message).not.toContain("does not resolve");
+    expect(message).not.toContain("no usable remote");
+    expect(launched).toEqual([]);
+  }),
+);
+
 it.effect("a launch into a new worktree creates nothing when its base ref has no commit", () =>
   Effect.gen(function* () {
     const launched: Array<ThreadLaunch.ThreadLaunchInput> = [];

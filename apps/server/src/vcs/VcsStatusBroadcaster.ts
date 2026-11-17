@@ -31,7 +31,7 @@ import type {
   VcsStatusSubscriptionInput,
 } from "@t3tools/contracts";
 import { DEFAULT_AUTOMATIC_GIT_FETCH_INTERVAL } from "@t3tools/contracts";
-import { mergeGitStatusParts } from "@t3tools/shared/git";
+import { isGitButlerWorkspaceRef, mergeGitStatusParts } from "@t3tools/shared/git";
 import * as KeyedLock from "@t3tools/shared/KeyedLock";
 import { routineSpan, withoutRoutineSpans } from "@t3tools/shared/observability";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
@@ -800,11 +800,12 @@ export const make = Effect.gen(function* () {
     policyCwds: ReadonlyArray<string>,
   ) {
     const remote = remoteRead?.value;
+    const branch = remoteRead?.branch;
+    // A GitButler workspace has no upstream of its own; `but pull --check` decides instead.
+    const isGitButler = !!branch && isGitButlerWorkspaceRef(branch);
     if (
-      !remoteRead?.branch ||
-      !remote?.hasUpstream ||
-      remote.aheadCount > 0 ||
-      remote.behindCount <= 0
+      !branch ||
+      (!isGitButler && (!remote?.hasUpstream || remote.aheadCount > 0 || remote.behindCount <= 0))
     ) {
       return null;
     }
@@ -813,12 +814,14 @@ export const make = Effect.gen(function* () {
     })).some(Boolean);
     if (!enabled) return null;
 
-    const expectedBranch = remoteRead.branch;
     return yield* Effect.gen(function* () {
       const result = yield* withoutRoutineSpans(
-        workflow.autoPullDefaultBranch(cwd, expectedBranch),
+        isGitButler
+          ? workflow.autoPullCurrentBranch(cwd)
+          : workflow.autoPullDefaultBranch(cwd, branch),
       );
-      if (typeof result === "string" && result !== "checkout-changed") return null;
+      if (result === null || (typeof result === "string" && result !== "checkout-changed"))
+        return null;
       yield* workflow.invalidateStatus(cwd);
       yield* refreshLocalStatusCore(cwd);
       const { remote: refreshedRemote } = yield* readRemoteStatus(cwd, { refreshUpstream: false });

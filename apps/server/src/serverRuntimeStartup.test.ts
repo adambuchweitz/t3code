@@ -26,6 +26,7 @@ import * as TestClock from "effect/testing/TestClock";
 import * as GitVcsDriver from "./vcs/GitVcsDriver.ts";
 import * as GitWorkflowService from "./git/GitWorkflowService.ts";
 import * as GitManager from "./git/GitManager.ts";
+import * as GitButlerWorkspace from "./vcs/GitButlerWorkspace.ts";
 import * as VcsDriverRegistry from "./vcs/VcsDriverRegistry.ts";
 
 import * as BackgroundPolicy from "./background/BackgroundPolicy.ts";
@@ -393,7 +394,8 @@ it.effect("automatic pull only updates enabled, behind, clean default-branch che
     const workflow = GitWorkflowService.layer.pipe(
       Layer.provide([
         git,
-        Layer.mock(GitManager.GitManager)({}),
+        Layer.mock(GitManager.GitManager)({ invalidateStatus: () => Effect.void }),
+        Layer.mock(GitButlerWorkspace.GitButlerWorkspace)({}),
         Layer.mock(VcsDriverRegistry.VcsDriverRegistry)({
           resolve: ({ cwd }) =>
             Effect.succeed({ repository: { rootPath: cwd } } as VcsDriverRegistry.VcsDriverHandle),

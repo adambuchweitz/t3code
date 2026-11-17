@@ -965,7 +965,7 @@ export function createEnvironmentSubscriptionAtomFamily<R, ER, Input, A, E>(
   const live = Atom.family((key: string) => {
     const target = parseEnvironmentRpcKey<Input>(key);
     return runtime
-      .atom(
+      .atom((get) =>
         Stream.suspend(() =>
           followStreamInEnvironment(
             target.environmentId,

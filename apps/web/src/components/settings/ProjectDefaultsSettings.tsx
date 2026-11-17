@@ -447,8 +447,8 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
             title={gt`Automatically pull`}
             description={
               isProjectScope
-                ? gt`Keeps this project's default branch current when the checkout has no local changes or commits.`
-                : gt`Keeps the default branch current when the checkout has no local changes or commits. Projects can override it.`
+                ? gt`Keeps this project's default branch current, or updates applied GitButler branches after a clean conflict check. Skips uncommitted changes.`
+                : gt`Keeps default branches current, or updates applied GitButler branches after a clean conflict check. Skips uncommitted changes. Projects can override it.`
             }
             resetAction={
               settings.defaultAutoPull ? (

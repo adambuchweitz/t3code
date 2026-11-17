@@ -83,7 +83,11 @@ export interface RunVcsStackedActionInput {
   readonly featureBranch?: boolean;
   readonly expectedBranch?: string;
   readonly filePaths?: ReadonlyArray<string>;
+  readonly gitbutlerChangeIds?: ReadonlyArray<string>;
   readonly threadId?: ThreadId;
+  readonly gitbutlerBranch?: string;
+  readonly gitbutlerForcePushApproval?: string;
+  readonly gitbutlerHoldApproval?: string;
   readonly projectId?: ProjectId;
   readonly onProgress?: (event: GitActionProgressEvent) => void;
 }
@@ -532,7 +536,19 @@ export function createVcsActionManager<R, E>(
           ...(input.featureBranch ? { featureBranch: true } : {}),
           ...(input.expectedBranch !== undefined ? { expectedBranch: input.expectedBranch } : {}),
           ...(input.filePaths?.length ? { filePaths: [...input.filePaths] } : {}),
+          ...(input.gitbutlerChangeIds?.length
+            ? { gitbutlerChangeIds: [...input.gitbutlerChangeIds] }
+            : {}),
           ...(input.threadId !== undefined ? { threadId: input.threadId } : {}),
+          ...(input.gitbutlerBranch !== undefined
+            ? { gitbutlerBranch: input.gitbutlerBranch }
+            : {}),
+          ...(input.gitbutlerForcePushApproval !== undefined
+            ? { gitbutlerForcePushApproval: input.gitbutlerForcePushApproval }
+            : {}),
+          ...(input.gitbutlerHoldApproval !== undefined
+            ? { gitbutlerHoldApproval: input.gitbutlerHoldApproval }
+            : {}),
           ...(input.projectId !== undefined ? { projectId: input.projectId } : {}),
         };
         const clearOwnedState = Effect.sync(() => {

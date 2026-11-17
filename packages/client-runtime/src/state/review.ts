@@ -19,6 +19,7 @@ import {
   type QueryAnswerHandler,
 } from "./runtime.ts";
 import type { EnvironmentRegistry } from "../connection/registry.ts";
+import { vcsRefsCacheStateAtom } from "./vcsRefInvalidation.ts";
 
 type ReviewFile = NonNullable<ReviewDiffPreviewInput["file"]>;
 
@@ -125,6 +126,7 @@ export function createReviewEnvironmentAtoms<R, E>(
       }
       return yield* request(WS_METHODS.reviewGetDiffPreview, requestInput);
     }),
+    refreshTrigger: ({ environmentId }) => vcsRefsCacheStateAtom({ environmentId }),
     ...(options.onDiffPreviewAnswer === undefined ? {} : { onAnswer: options.onDiffPreviewAnswer }),
   });
   // A file patch is a slice of the comparison its preview generated. Each newly settled preview
@@ -192,6 +194,7 @@ export function createReviewEnvironmentAtoms<R, E>(
       label: "environment-data:review:branch-commits",
       tag: WS_METHODS.reviewGetBranchCommits,
       staleTimeMs: 5_000,
+      refreshTrigger: ({ environmentId }) => vcsRefsCacheStateAtom({ environmentId }),
     }),
     diffPreview,
     /**
