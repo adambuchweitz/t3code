@@ -4,6 +4,7 @@ import {
   isCodexRejectedAudioInput,
 } from "../provider/CodexManagedErrors.ts";
 import { modelSelectionsEqual } from "@t3tools/shared/model";
+import { t3GitButlerPrompt } from "@t3tools/provider-core/server/orchestrationInstructions";
 import { projectComposerContextForProvider } from "@t3tools/shared/composerContextReferences";
 import { expandAssistantCitationsForProvider } from "@t3tools/shared/assistantCitations";
 import {
@@ -499,6 +500,7 @@ export const layer: Layer.Layer<
     const restoreMissingWorktree = yield* makeRestoreMissingWorktree(
       worktreeRestore.markSetupPending,
     );
+    const gitWorkflow = yield* GitWorkflowService.GitWorkflowService;
     const findRemovedWorktree = yield* makeFindRemovedWorktree();
     const turnItemPositions = yield* TurnItemPositionStore.TurnItemPositionStoreV2;
     const backgroundCompactions = yield* BackgroundCompactionService.BackgroundCompactions;
@@ -1819,6 +1821,27 @@ export const layer: Layer.Layer<
       });
       let effectiveHandoffs = handoffs;
       let resumeFellBack = false;
+      const projectedUserText = projectComposerContextForProvider({
+        text: providerMessage.text,
+        records: providerMessage.context?.records ?? [],
+      });
+      // The cached Git ref is enough; guidance must not depend on the but CLI being installed.
+      const refName =
+        projection.thread.worktreePath === null &&
+        resolvedRuntimePolicy.cwd !== null &&
+        projectedUserText.trim() !== "" &&
+        !projectedUserText.trimStart().startsWith("/")
+          ? yield* gitWorkflow
+              .localStatus({ cwd: resolvedRuntimePolicy.cwd }, { includeWorkspace: false })
+              .pipe(
+                Effect.map((status) => status.refName),
+                Effect.catch((error) =>
+                  Effect.logWarning("Could not resolve agent workspace instructions", {
+                    errorTag: error._tag,
+                  }).pipe(Effect.as(null)),
+                ),
+              )
+          : null;
       const slashCommand = isSlashCommandMessage(providerMessage);
       const goalDriver =
         session.driver === "codex" ||
@@ -1848,11 +1871,18 @@ export const layer: Layer.Layer<
         manualResume,
         session,
       }).pipe(Effect.provideService(ProjectionStore.ProjectionStoreV2, projectionStore));
+      const messageText = t3GitButlerPrompt({
+        prompt: promptText,
+        cwd: resolvedRuntimePolicy.cwd,
+        worktreePath: projection.thread.worktreePath,
+        refName,
+        gitbutlerBranch: projection.thread.gitbutlerBranch ?? null,
+      });
       // Part of the user text, so every way a turn starts carries it, after the user's own words.
       const userText =
         run.outputSchema === undefined || goalCommand || isProviderCommand(providerMessage)
-          ? promptText
-          : `${promptText}\n\n${outputInstructions(run.outputSchema)}`;
+          ? messageText
+          : `${messageText}\n\n${outputInstructions(run.outputSchema)}`;
       // A scheduled side session can leave the last visible answer outside the conversation we resume.
       // An undelivered send stays in the retry handoff until a prompt reaches the provider.
       const earlierRuns = projection.runs.filter((source) => source.ordinal < followUp.ordinal);

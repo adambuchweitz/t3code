@@ -1,3 +1,4 @@
+import * as GitButlerWorkspace from "./vcs/GitButlerWorkspace.ts";
 import { assert, it } from "@effect/vitest";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -369,6 +370,7 @@ const layerStartupDependencies = (options: {
     ServerLifecycleEvents.layer,
     layerGit,
     layerWorkflow,
+    Layer.mock(GitButlerWorkspace.GitButlerWorkspace)({}),
     Keybindings.layer.pipe(Layer.provide(layerCoreBase)),
     BackgroundPolicy.layer.pipe(
       Layer.provide(Layer.effect(HostPowerMonitor.HostPowerMonitor, HostPowerMonitor.make())),

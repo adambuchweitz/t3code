@@ -11,12 +11,14 @@ import * as PlatformError from "effect/PlatformError";
 import { ChildProcessSpawner } from "effect/process";
 
 import {
+  GitButlerPublicationHoldError,
   GitCommandError,
   SourceControlProviderError,
   type SourceControlCloneRepositoryInput,
 } from "@t3tools/contracts";
 
 import * as ServerConfig from "../config.ts";
+import * as GitButlerWorkspace from "../vcs/GitButlerWorkspace.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
 import type * as SourceControlProvider from "@t3tools/source-control-core/server/SourceControlProvider";
@@ -61,6 +63,7 @@ function processOutput(): GitVcsDriver.ExecuteGitResult {
 function layer(input: {
   readonly provider?: SourceControlProvider.SourceControlProvider["Service"];
   readonly git?: Partial<GitVcsDriver.GitVcsDriver["Service"]>;
+  readonly gitButler?: Partial<GitButlerWorkspace.GitButlerWorkspace["Service"]>;
   readonly fileSystem?: FileSystem.FileSystem;
 }) {
   const provider = input.provider ?? makeProvider();
