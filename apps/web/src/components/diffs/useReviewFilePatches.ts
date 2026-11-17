@@ -58,7 +58,9 @@ export function useReviewFilePatches({
   const files = rows.files;
   // One read of many files costs the server about what one file does. An older server reads each
   // file alone.
-  const readsGroups = useEnvironmentSupportsReviewFileGroups(environmentId ?? null);
+  const readsGroups =
+    useEnvironmentSupportsReviewFileGroups(environmentId ?? null) &&
+    source?.kind !== "gitbutler-branch";
   const batchEnd = (start: number) =>
     start + Math.max(FILE_BATCH_SIZE, readsGroups ? reviewFileGroupSize(files.slice(start)) : 0);
   const fitsOneRead = readsGroups && reviewFileGroupSize(files) === files.length;
@@ -85,6 +87,9 @@ export function useReviewFilePatches({
               ...(baseRef ? { baseRef } : {}),
               ...(source.kind === "commit" ? { commitSha: source.id } : {}),
               ...(source.mergeBase ? { mergeBase: source.mergeBase } : {}),
+              ...(source.kind === "gitbutler-branch" && source.headRef
+                ? { gitbutlerBranch: source.headRef }
+                : {}),
               ignoreWhitespace,
             },
           },

@@ -31,6 +31,7 @@ import {
   type QueryAnswerHandler,
 } from "./runtime.ts";
 import type { EnvironmentRegistry } from "../connection/registry.ts";
+import { vcsRefsCacheStateAtom } from "./vcsRefInvalidation.ts";
 
 type ReviewFile = NonNullable<ReviewDiffPreviewInput["file"]>;
 
@@ -241,7 +242,9 @@ export function createReviewEnvironmentAtoms<R, E>(
           Arr.chop(same, (rest) =>
             Arr.splitAtNonEmpty(
               rest,
-              readsGroups ? reviewFileGroupSize(rest.map(({ request }) => request.stat)) : 1,
+              readsGroups && rest[0].request.file.sourceKind !== "gitbutler-branch"
+                ? reviewFileGroupSize(rest.map(({ request }) => request.stat))
+                : 1,
             ),
           ),
         ),
@@ -319,6 +322,7 @@ export function createReviewEnvironmentAtoms<R, E>(
       }
       return yield* request(WS_METHODS.reviewGetDiffPreview, requestInput);
     }),
+    refreshTrigger: ({ environmentId }) => vcsRefsCacheStateAtom({ environmentId }),
     ...(options.onDiffPreviewAnswer === undefined ? {} : { onAnswer: options.onDiffPreviewAnswer }),
   });
   const requestPatch = Effect.fnUntraced(function* (
@@ -408,6 +412,7 @@ export function createReviewEnvironmentAtoms<R, E>(
       label: "environment-data:review:branch-commits",
       tag: WS_METHODS.reviewGetBranchCommits,
       staleTimeMs: 5_000,
+      refreshTrigger: ({ environmentId }) => vcsRefsCacheStateAtom({ environmentId }),
     }),
     diffPreview,
     /**

@@ -1,4 +1,5 @@
 import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { VcsStatusLocalResult, VcsStatusStreamEvent } from "@t3tools/contracts/git";
 import { WS_METHODS } from "@t3tools/contracts/rpc";
 import { describe, it } from "@effect/vitest";
 
@@ -7,6 +8,75 @@ import * as Story from "../testkit/story/Story.ts";
 const { Client, Host, Vcs } = Story;
 
 describe("Spec: VCS Subscriptions, Cached Refs, and Stacked Actions", () => {
+  it.effect("refreshes refs for GitButler stack and publication changes only", () => {
+    const box = Vcs.box("gitbutler-stack-refs");
+    const local: VcsStatusLocalResult = {
+      isRepo: true,
+      hasPrimaryRemote: true,
+      isDefaultRef: false,
+      refName: "gitbutler/workspace",
+      hasWorkingTreeChanges: false,
+      workingTree: { files: [], insertions: 0, deletions: 0 },
+      workspace: {
+        _tag: "gitbutler",
+        stacks: [{ branches: ["first"], assignedChangeCount: 0 }],
+        unassignedChangeCount: 0,
+      },
+    };
+    const events: VcsStatusStreamEvent[] = [
+      { _tag: "snapshot", local, remote: null },
+      {
+        _tag: "localUpdated",
+        local: {
+          ...local,
+          workspace: {
+            _tag: "gitbutler",
+            stacks: [{ branches: ["first"], assignedChangeCount: 3 }],
+            unassignedChangeCount: 1,
+          },
+        },
+      },
+      {
+        _tag: "localUpdated",
+        local: {
+          ...local,
+          workspace: {
+            _tag: "gitbutler",
+            stacks: [{ branches: ["first"], assignedChangeCount: 3 }],
+            publications: { first: "up_to_date" },
+            unassignedChangeCount: 1,
+          },
+        },
+      },
+      {
+        _tag: "localUpdated",
+        local: {
+          ...local,
+          workspace: {
+            _tag: "gitbutler",
+            stacks: [{ branches: ["second"], assignedChangeCount: 0 }],
+            publications: { first: "up_to_date" },
+            unassignedChangeCount: 0,
+          },
+        },
+      },
+    ];
+    return Story.make({ name: "gitbutler-stack-refs", hosts: [box] })(
+      Vcs.open(box, { registry: "microtask", statusStream: true }),
+      Vcs.mountStatus(box, "full", { cwd: "/repo" }),
+      ...events.map((event) => Vcs.pushStatus(box, "full", event)),
+      Vcs.expectStatus(
+        box,
+        "full",
+        { refName: "gitbutler/workspace" },
+        {
+          awaitPredicate: (value) => value.workspace?.stacks[0]?.branches[0] === "second",
+        },
+      ),
+      Vcs.expectRefs(box, { revision: 2, clears: 2 }),
+    );
+  });
+
   it.effect(
     "shares branch subscriptions and switches streams when vcsBranchStatus flips across reconnects",
     () => {
@@ -357,6 +427,15 @@ describe("Spec: VCS Subscriptions, Cached Refs, and Stacked Actions", () => {
         Vcs.run(box, "pull", { cwd: "/repo-worktree" }, { expect: "any" }),
         Vcs.run(box, "refreshStatus", { cwd: "/repo" }),
         Vcs.expectRefs(box, { revision: 8, clears: 8 }),
+        Vcs.run(box, "gitButlerApply", { cwd: "/repo", branch: "feature" }),
+        Vcs.run(
+          box,
+          "gitButlerUnapply",
+          { cwd: "/repo", branch: "feature" },
+          { expect: "failure" },
+        ),
+        Vcs.run(box, "gitButlerCreateBranch", { cwd: "/repo", branch: "feature" }),
+        Vcs.expectRefs(box, { revision: 11, clears: 11 }),
       );
     },
   );

@@ -1,6 +1,12 @@
-import { trimAsciiWhitespace } from "@t3tools/contracts/baseSchemas";
 import { resolveCheckoutBranch } from "@t3tools/client-runtime/checkout-branch";
-import { sanitizeNewRefName } from "@t3tools/shared/git";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import { trimAsciiWhitespace } from "@t3tools/contracts/baseSchemas";
+import {
+  filterBranchPickerRefs,
+  gitButlerPickerSections,
+  isGitButlerWorkspaceRef,
+  sanitizeNewRefName,
+} from "@t3tools/shared/git";
 import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
 import { useGT } from "gt-react-native";
 import { useState } from "react";
@@ -12,6 +18,9 @@ import { ListChoiceRow } from "../../../components/ui/ListChoiceRow";
 import { ListSection } from "../../../components/ui/ListSection";
 import { useEnvironmentQuery } from "../../../state/query";
 import { usePaginatedBranches } from "../../../state/queries";
+import { useEnvironmentScope } from "../../../state/session";
+import { useAtomCommand } from "../../../state/use-atom-command";
+import { threadEnvironment } from "../../../state/threads";
 import { useThreadSelection } from "../../../state/use-thread-selection";
 import { useSelectedThreadGitActions } from "../../../state/use-selected-thread-git-actions";
 import { useSelectedThreadGitState } from "../../../state/use-selected-thread-git-state";
@@ -19,6 +28,8 @@ import { useSelectedThreadWorktree } from "../../../state/use-selected-thread-wo
 import { vcsEnvironment } from "../../../state/vcs";
 import { useRefreshBranchesOnFocus } from "../use-refresh-branches-on-focus";
 import { SheetActionButton } from "./gitSheetComponents";
+import * as Dialog from "../../../components/ui/Dialog";
+import { Button } from "../../../components/ui/Button";
 
 type GitBranchesSheetProps = StaticScreenProps<{
   readonly environmentId: string;
@@ -29,7 +40,7 @@ export function GitBranchesSheet(_props: GitBranchesSheetProps) {
   const gt = useGT();
   const navigation = useNavigation();
   const { selectedThread } = useThreadSelection();
-  const { selectedThreadCwd } = useSelectedThreadWorktree();
+  const { selectedThreadCwd, selectedThreadWorktreePath } = useSelectedThreadWorktree();
   useRefreshBranchesOnFocus(selectedThread?.environmentId, selectedThreadCwd);
   const gitState = useSelectedThreadGitState();
   const gitActions = useSelectedThreadGitActions();
@@ -37,13 +48,31 @@ export function GitBranchesSheet(_props: GitBranchesSheetProps) {
 
   const gitStatus = useEnvironmentQuery(
     selectedThread !== null && selectedThreadCwd !== null
-      ? vcsEnvironment.branch({
+      ? vcsEnvironment.status({
           environmentId: selectedThread.environmentId,
           input: { cwd: selectedThreadCwd },
         })
       : null,
   );
 
+  const gitButlerSections = gitButlerPickerSections(
+    gitState.selectedThreadRefs,
+    gitStatus.data?.workspace,
+  );
+  const canAssociateBranch = useEnvironmentScope(
+    selectedThread?.environmentId ?? null,
+    AuthOrchestrationOperateScope,
+  );
+  const updateMetadata = useAtomCommand(threadEnvironment.updateMetadata);
+  const setAssociation = (gitbutlerBranch: string | null) => {
+    if (!selectedThread || !canAssociateBranch) return;
+    void updateMetadata({
+      environmentId: selectedThread.environmentId,
+      input: { threadId: selectedThread.id, gitbutlerBranch },
+    }).then((result) => {
+      if (result._tag === "Success") navigation.goBack();
+    });
+  };
   const currentWorktreePath = selectedThreadCwd;
   const branchPages = usePaginatedBranches({
     environmentId: selectedThread?.environmentId ?? null,
@@ -53,23 +82,40 @@ export function GitBranchesSheet(_props: GitBranchesSheetProps) {
   });
   // The saved first page shows until the live pages answer, including offline.
   // Servers older than refKind return remote refs too.
-  const availableBranches =
+  const pagedBranches =
     branchPages.data === null
       ? gitState.selectedThreadBranches
       : branchPages.refs.filter((branch) => !branch.isRemote);
+  const currentBranch = resolveCheckoutBranch(
+    gitStatus.data,
+    pagedBranches.find((branch) => branch.current)?.name ?? selectedThread?.branch ?? null,
+  );
+  const isGitButlerWorkspace =
+    selectedThreadWorktreePath === null &&
+    currentBranch !== null &&
+    isGitButlerWorkspaceRef(currentBranch);
+  const availableBranches = isGitButlerWorkspace
+    ? gitButlerSections.unappliedRefs
+    : filterBranchPickerRefs(pagedBranches, {
+        currentRefName: currentBranch,
+        workspace: gitStatus.data?.workspace,
+        isSelectingWorktreeBase: false,
+      });
   // Live ref pages stay waiting for changes, so only an unanswered first page is loading.
   const branchesLoading =
     branchPages.data === null && branchPages.isPending && availableBranches.length === 0;
   const busy = gitState.gitOperationLabel !== null;
-  const currentBranch = resolveCheckoutBranch(
-    gitStatus.data,
-    availableBranches.find((branch) => branch.current)?.name ?? selectedThread?.branch ?? null,
-  );
 
   const [newBranchName, setNewBranchName] = useState("");
   const [worktreeBaseBranchOverride, setWorktreeBaseBranchOverride] = useState<string | null>(null);
+  const worktreeBaseCandidate = currentBranch ?? selectedThread?.branch ?? null;
   const worktreeBaseBranch =
-    worktreeBaseBranchOverride ?? currentBranch ?? selectedThread?.branch ?? "main";
+    worktreeBaseBranchOverride ??
+    (worktreeBaseCandidate === null || isGitButlerWorkspaceRef(worktreeBaseCandidate)
+      ? (gitState.selectedThreadBranches.find(
+          (branch) => branch.isDefault && !isGitButlerWorkspaceRef(branch.name),
+        )?.name ?? "main")
+      : worktreeBaseCandidate);
   const baseBranch = trimAsciiWhitespace(worktreeBaseBranch);
   const [worktreeBranchName, setWorktreeBranchName] = useState("");
 
@@ -82,6 +128,17 @@ export function GitBranchesSheet(_props: GitBranchesSheetProps) {
     }
   }
   const disabledExistingBranches = new Set(disabledExistingBranchNames);
+  const requestUnapply = (branch: string, stack: readonly string[]) => {
+    Dialog.confirm({
+      title: "Unapply this stack?",
+      confirmText: "Unapply stack",
+      destructive: true,
+      message: `Branches: ${stack.join(", ")}\n\nThis removes the whole stack from the working tree for every thread and agent sharing this checkout. You can apply it again later.`,
+      onConfirm: () => {
+        void gitActions.onUnapplyGitButlerBranch(branch);
+      },
+    });
+  };
 
   return (
     <FitSheet
@@ -89,6 +146,49 @@ export function GitBranchesSheet(_props: GitBranchesSheetProps) {
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
+      {isGitButlerWorkspace && gitStatus.data?.workspace?._tag === "gitbutler" ? (
+        <ListSection
+          title="GitButler branches"
+          footer={
+            gitButlerSections.appliedStacks.length <= 1
+              ? "Apply adds branches; unapply removes their stack for everyone. Keep at least one stack applied; use GitButler directly to leave the workspace."
+              : "Apply adds branches; unapply removes their stack for everyone."
+          }
+        >
+          <ListChoiceRow
+            label="Whole GitButler workspace"
+            selected={(selectedThread?.gitbutlerBranch ?? null) === null}
+            disabled={!canAssociateBranch || busy}
+            onPress={() => setAssociation(null)}
+          />
+          {gitButlerSections.appliedStacks.flatMap((stack) =>
+            stack.map((branch) => (
+              <ListChoiceRow
+                key={branch}
+                label={branch}
+                description={stack.length > 1 ? `Applied · stack ${stack.at(-1)}` : "Applied"}
+                selected={(selectedThread?.gitbutlerBranch ?? null) === branch}
+                separated
+                disabled={!canAssociateBranch || busy}
+                onPress={() => setAssociation(branch)}
+                meta={
+                  <Button
+                    label="Unapply"
+                    accessibilityLabel={`Unapply stack containing ${branch}`}
+                    disabled={
+                      !gitActions.canUnapplyGitButlerBranch ||
+                      busy ||
+                      gitButlerSections.appliedStacks.length <= 1
+                    }
+                    onPress={() => requestUnapply(branch, stack)}
+                  />
+                }
+              />
+            )),
+          )}
+        </ListSection>
+      ) : null}
+
       <FormSection title={gt`New branch`}>
         <FormField
           value={newBranchName}
@@ -100,9 +200,13 @@ export function GitBranchesSheet(_props: GitBranchesSheetProps) {
         />
         <SheetActionButton
           icon="plus"
-          label={gt`Create & checkout`}
+          label={isGitButlerWorkspace ? gt`Create & apply` : gt`Create & checkout`}
           tone="primary"
-          disabled={!canChangeThreadBranch || busy || newBranchName.trim().length === 0}
+          disabled={
+            !(isGitButlerWorkspace ? gitActions.canCreateGitButlerBranch : canChangeThreadBranch) ||
+            busy ||
+            newBranchName.trim().length === 0
+          }
           onPress={() => {
             const branch = sanitizeNewRefName(newBranchName);
             if (branch.length === 0) return;
@@ -140,6 +244,7 @@ export function GitBranchesSheet(_props: GitBranchesSheetProps) {
             !canChangeThreadBranch ||
             busy ||
             baseBranch.length === 0 ||
+            isGitButlerWorkspaceRef(baseBranch) ||
             worktreeBranchName.trim().length === 0
           }
           onPress={() => {
@@ -157,12 +262,14 @@ export function GitBranchesSheet(_props: GitBranchesSheetProps) {
       </FormSection>
 
       <ListSection
-        title={gt`Existing branches`}
+        title={isGitButlerWorkspace ? gt`Not applied` : gt`Existing branches`}
         footer={
           branchesLoading
             ? gt`Loading branches...`
             : availableBranches.length === 0
-              ? gt`No local branches found.`
+              ? isGitButlerWorkspace
+                ? gt`No unapplied branches found.`
+                : gt`No local branches found.`
               : undefined
         }
       >
@@ -172,9 +279,11 @@ export function GitBranchesSheet(_props: GitBranchesSheetProps) {
             ? isThisCheckout(branch)
               ? gt`Checked out in this thread`
               : gt`Checked out in another worktree`
-            : branch.isDefault
-              ? gt`Default branch`
-              : gt`Local branch`;
+            : branch.isRemote
+              ? gt`Remote branch · apply to workspace`
+              : branch.isDefault
+                ? gt`Default branch`
+                : gt`Local branch`;
 
           return (
             <ListChoiceRow
@@ -183,7 +292,13 @@ export function GitBranchesSheet(_props: GitBranchesSheetProps) {
               description={subtitle}
               selected={branch.current}
               separated={index > 0}
-              disabled={!canChangeThreadBranch || busy || disabled}
+              disabled={
+                !(isGitButlerWorkspace
+                  ? gitActions.canApplyGitButlerBranch
+                  : canChangeThreadBranch) ||
+                busy ||
+                disabled
+              }
               onPress={() => {
                 void gitActions.onCheckoutSelectedThreadBranch(branch.name).then((result) => {
                   if (result === null || !navigation.isFocused()) return;

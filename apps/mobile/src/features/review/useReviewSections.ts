@@ -13,6 +13,7 @@ import { msg, useMessages } from "gt-react-native";
 import { deriveThreadCheckpointSummaries } from "@t3tools/client-runtime/state/thread-checkpoints";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ReviewDiffPreviewSource } from "@t3tools/contracts/review";
+import { gitButlerAppliedBranches } from "@t3tools/shared/git";
 
 import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";
 import { useCheckpointDiff } from "../../state/queries";
@@ -23,12 +24,14 @@ import { lastReviewGitSectionsAtom, reviewEnvironment } from "../../state/review
 import { reviewTurnDiffText } from "@t3tools/client-runtime/state/thread-repositories";
 import { lastReviewTurnDiffsAtom } from "../../state/reviewTurnDiffs";
 import { environmentSession } from "../../state/session";
+import { vcsEnvironment } from "../../state/vcs";
 import { useSelectedThreadProjection } from "../../state/use-thread-detail";
 import { useSelectedThreadWorktree } from "../../state/use-selected-thread-worktree";
 import { useThreadSelection } from "../../state/use-thread-selection";
 import { vcsEnvironment } from "../../state/vcs";
 import {
   buildReviewSectionItems,
+  getGitButlerBranchSectionId,
   getReadyReviewCheckpoints,
   getReviewSectionIdForCheckpoint,
   resolveReviewSelectedSectionId,
@@ -102,6 +105,40 @@ export function useReviewSections(input: {
   };
   const workingTreePreview = useEnvironmentQuery(statusRevisionedPreview("working-tree"));
   const branchPreview = useEnvironmentQuery(statusRevisionedPreview("branch-range"));
+  const gitButlerBranches = gitButlerAppliedBranches(gitStatus.data?.workspace);
+  const associatedBranch = selectedThread?.projection.thread.gitbutlerBranch ?? null;
+  const requestedSectionId =
+    reviewCache.selectedSectionId ??
+    (associatedBranch ? getGitButlerBranchSectionId(associatedBranch) : null);
+  // Only the selected branch is diffed, so the review never runs `but diff` per branch.
+  const selectedGitButlerBranch =
+    gitButlerBranches.find(
+      (branch) => getGitButlerBranchSectionId(branch) === requestedSectionId,
+    ) ?? null;
+  const gitButlerPreview = useEnvironmentQuery(
+    selectedGitButlerBranch !== null &&
+      canReadFiles &&
+      enabled &&
+      environmentId !== undefined &&
+      selectedThreadCwd !== null
+      ? reviewEnvironment.diffPreview({
+          environmentId,
+          input: { cwd: selectedThreadCwd, gitbutlerBranch: selectedGitButlerBranch },
+        })
+      : null,
+  );
+  // A chosen branch only ends on loaded status or a loaded session without read access.
+  // Reconnects, grant reloads, a missing cwd, and failed status reads say nothing about
+  // whether it is still applied, so it stays selected as a loading section until then.
+  const gitButlerSectionPrefix = getGitButlerBranchSectionId("");
+  const isFileAccessDenied =
+    fileAccessSession.data !== null && fileAccessSession.error === null && !canReadFiles;
+  const awaitedGitButlerBranch =
+    gitStatus.data === null &&
+    !isFileAccessDenied &&
+    reviewCache.selectedSectionId?.startsWith(gitButlerSectionPrefix) === true
+      ? reviewCache.selectedSectionId.slice(gitButlerSectionPrefix.length)
+      : null;
   const lastGitSections = useAtomValue(
     environmentId !== undefined && selectedThreadCwd !== null
       ? lastReviewGitSectionsAtom(environmentId, selectedThreadCwd)
@@ -136,7 +173,24 @@ export function useReviewSections(input: {
   // Section ids and the selection do not depend on the live query, so they are resolved first.
   const cachedSections = buildReviewSectionItems({
     checkpoints: readyCheckpoints,
-    gitSections: canReadFiles || fileAccess.isPending ? gitSections : [],
+    gitSections:
+      canReadFiles || fileAccess.isPending
+        ? [...gitSections, ...(gitButlerPreview.data?.sources ?? [])]
+        : [],
+    gitButlerBranches:
+      awaitedGitButlerBranch !== null
+        ? [awaitedGitButlerBranch]
+        : canReadFiles
+          ? gitButlerBranches
+          : [],
+    loadingGitButlerBranch:
+      awaitedGitButlerBranch !== null
+        ? gitStatus.error === null && fileAccessSession.error === null
+          ? awaitedGitButlerBranch
+          : null
+        : gitButlerPreview.isPending
+          ? selectedGitButlerBranch
+          : null,
     turnDiffById: reviewTurnDiffsBySectionId(readyCheckpoints, lastTurnDiffs),
     gitSectionStates: {
       "working-tree": gitSectionState(fileAccess.isPending, workingTreePreview),
@@ -149,6 +203,7 @@ export function useReviewSections(input: {
     cachedSections,
     reviewCache.selectedSectionId,
     defaultSection,
+    associatedBranch,
   );
 
   const selectedCheckpoint =
@@ -202,6 +257,10 @@ export function useReviewSections(input: {
       activeTurnDiff.refresh();
       return;
     }
+    if (selectedSection?.kind === "gitbutler-branch") {
+      gitButlerPreview.refresh();
+      return;
+    }
     if (environmentId !== undefined && selectedThreadCwd !== null) {
       const refreshedKinds =
         selectedSection?.kind === "working-tree" || selectedSection?.kind === "branch-range"
@@ -234,6 +293,8 @@ export function useReviewSections(input: {
 
   return {
     error:
+      (awaitedGitButlerBranch === null ? null : (gitStatus.error ?? fileAccessSession.error)) ??
+      (selectedGitButlerBranch === null ? null : gitButlerPreview.error) ??
       (selectedSection?.kind === "turn"
         ? activeTurnDiff.error
         : (selectedGitPreview?.error ?? null)) ??
@@ -243,7 +304,9 @@ export function useReviewSections(input: {
     isSelectedSectionPending:
       selectedSection?.kind === "turn"
         ? activeTurnDiff.isPending
-        : (selectedGitPreview?.isPending ?? false),
+        : selectedSection?.kind === "gitbutler-branch"
+          ? gitButlerPreview.isPending
+          : (selectedGitPreview?.isPending ?? false),
     reviewSections,
     selectedSection,
     refreshSelectedSection,

@@ -4,6 +4,7 @@ import {
   type ThreadGroupRow,
 } from "@t3tools/client-runtime/state/thread-groups";
 import { useAtomValue } from "@effect/atom-react";
+import { resolveVcsRefDisplayName } from "@t3tools/shared/git";
 import * as Dialog from "../../components/ui/Dialog";
 import type { ThreadRowProviderInstance } from "./thread-provider-instance";
 import {
@@ -2869,11 +2870,20 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       <Menu
         {...accessibility}
         accessibilityLabel={rowAccessibilityLabel}
-        actions={
-          triageOnly
-            ? menuActions.filter((action) => TRIAGE_MENU_ACTION_IDS.has(action.id ?? ""))
-            : menuActions
-        }
+        actions={(triageOnly
+          ? menuActions.filter((action) => TRIAGE_MENU_ACTION_IDS.has(action.id ?? ""))
+          : menuActions
+        ).map((action) =>
+          action.id === "new-thread-on-branch" && thread.branch
+            ? {
+                ...action,
+                title: getThreadListV2NewBranchMenuTitle(
+                  resolveVcsRefDisplayName(thread.branch, null, thread.gitbutlerBranch) ??
+                    thread.branch,
+                ),
+              }
+            : action,
+        )}
         onPressAction={handleMenuAction}
         shouldOpenOnLongPress
       >

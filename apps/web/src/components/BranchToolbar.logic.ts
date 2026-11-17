@@ -5,7 +5,7 @@ import { gitCommandErrorDetail, thrownErrorMessage } from "@t3tools/client-runti
 import type { ThreadStructureRuntime } from "@t3tools/client-runtime/state/shell";
 import * as Schema from "effect/Schema";
 import { type M, mSource, msg } from "gt-react";
-import { refSearchMatches, sanitizeNewRefName } from "@t3tools/shared/git";
+import { isGitButlerWorkspaceRef, refSearchMatches, sanitizeNewRefName } from "@t3tools/shared/git";
 import { workspaceRelativeFilePath } from "@t3tools/shared/path";
 import { toSortableTimestamp } from "@t3tools/client-runtime/state/thread-sort";
 import type { MessageResolver } from "../i18n/messages";
@@ -330,7 +330,12 @@ export function resolveLocalCheckoutBranchMismatch(input: {
   if (effectiveEnvMode !== "local" || activeWorktreePath !== null) {
     return null;
   }
-  if (!activeThreadBranch || !currentGitBranch || activeThreadBranch === currentGitBranch) {
+  if (
+    !activeThreadBranch ||
+    !currentGitBranch ||
+    isGitButlerWorkspaceRef(currentGitBranch) ||
+    activeThreadBranch === currentGitBranch
+  ) {
     return null;
   }
   return { threadBranch: activeThreadBranch, currentBranch: currentGitBranch };

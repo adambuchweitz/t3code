@@ -186,6 +186,10 @@ interface VcsOpenOptions {
 }
 
 interface VcsCommandInputMap {
+  readonly gitButlerApply: { readonly cwd: string; readonly branch: string };
+  readonly gitButlerUnapply: { readonly cwd: string; readonly branch: string };
+  readonly gitButlerCreateBranch: { readonly cwd: string; readonly branch: string };
+
   readonly pull: { readonly cwd: string };
   readonly refreshStatus: { readonly cwd: string; readonly omitResult?: boolean };
   readonly refreshPicker: { readonly cwd: string };
@@ -483,6 +487,30 @@ export const Vcs = {
                 ),
               );
             }),
+          );
+
+          for (const method of [
+            WS_METHODS.vcsGitButlerApply,
+            WS_METHODS.vcsGitButlerCreateBranch,
+          ]) {
+            fakeHost.setRpcHandler(method, ({ socket, request }) =>
+              Effect.sync(() => socket.sendExitSuccess(request.id, { branch: "feature" })),
+            );
+          }
+          fakeHost.setRpcHandler(WS_METHODS.vcsGitButlerUnapply, ({ socket, request }) =>
+            Effect.sync(() =>
+              socket.sendExitFail(
+                request.id,
+                encodeGitCommandError(
+                  new GitCommandError({
+                    operation: "unapply",
+                    command: "but unapply",
+                    cwd: "/repo",
+                    detail: "unapply failed",
+                  }),
+                ),
+              ),
+            ),
           );
 
           if (pullFails === true) {
@@ -973,6 +1001,27 @@ export const Vcs = {
       const environmentId = box.environmentId;
       const expected = options?.expect ?? "success";
       switch (command) {
+        case "gitButlerApply":
+          return runCommand(
+            registry,
+            vcs.gitButlerApply,
+            { environmentId, input: input as VcsCommandInputMap["gitButlerApply"] },
+            expected,
+          );
+        case "gitButlerUnapply":
+          return runCommand(
+            registry,
+            vcs.gitButlerUnapply,
+            { environmentId, input: input as VcsCommandInputMap["gitButlerUnapply"] },
+            expected,
+          );
+        case "gitButlerCreateBranch":
+          return runCommand(
+            registry,
+            vcs.gitButlerCreateBranch,
+            { environmentId, input: input as VcsCommandInputMap["gitButlerCreateBranch"] },
+            expected,
+          );
         case "pull":
           return runCommand(
             registry,

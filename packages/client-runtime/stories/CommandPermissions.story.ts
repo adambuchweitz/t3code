@@ -54,6 +54,11 @@ describe("Spec: Command Permissions and Scope Enforcement", () => {
       const target = Commands.host("target", { label: "Target Host" });
       const other = Commands.host("other", { label: "Other Host" });
       const staticCases = [
+        { method: WS_METHODS.vcsGitButlerApply, scope: AuthSourceControlWriteScope },
+        { method: WS_METHODS.vcsGitButlerUnapply, scope: AuthSourceControlWriteScope },
+        { method: WS_METHODS.vcsGitButlerCreateBranch, scope: AuthSourceControlWriteScope },
+        { method: WS_METHODS.vcsGitButlerResolveHolds, scope: AuthSourceControlWriteScope },
+
         { method: WS_METHODS.serverRefreshProviders, scope: AuthOrchestrationReadScope },
         { method: WS_METHODS.serverReclaimDatabaseSpace, scope: AuthEnvironmentMaintainScope },
         { method: WS_METHODS.providerMcpSignInStart, scope: AuthProvidersManageScope },

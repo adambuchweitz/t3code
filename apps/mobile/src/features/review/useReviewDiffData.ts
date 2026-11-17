@@ -192,10 +192,16 @@ export function useReviewDiffData(input: {
   );
   const registry = useContext(RegistryContext);
   const { environmentId, cwd } = input;
-  const scope = JSON.stringify([environmentId, cwd, lazySource?.kind, source?.baseRef]);
+  const scope = JSON.stringify([
+    environmentId,
+    cwd,
+    lazySource?.kind,
+    source?.baseRef,
+    lazySource?.headRef,
+  ]);
   const readsGroups =
     useEnvironmentServerConfig(environmentId ?? null)?.environment.capabilities.reviewFileGroups ===
-    true;
+      true && lazySource?.kind !== "gitbutler-branch";
   const hideTestFilesPreference = useHideTestFilesPreference();
   const { hideTestFiles } = hideTestFilesPreference;
   const lazyFiles = lazySource?.files;
@@ -222,11 +228,17 @@ export function useReviewDiffData(input: {
             input: {
               cacheKey: scope,
               // Newer preview revisions refresh patches read under an older one.
-              preview: { cwd, sourceKind: lazySource.kind },
+              preview:
+                lazySource.kind === "gitbutler-branch"
+                  ? { cwd, ...(lazySource.headRef ? { gitbutlerBranch: lazySource.headRef } : {}) }
+                  : { cwd, sourceKind: lazySource.kind },
               request: {
                 cwd,
                 ...(lazySource.baseRef ? { baseRef: lazySource.baseRef } : {}),
                 ...(lazySource.mergeBase ? { mergeBase: lazySource.mergeBase } : {}),
+                ...(lazySource.kind === "gitbutler-branch" && lazySource.headRef
+                  ? { gitbutlerBranch: lazySource.headRef }
+                  : {}),
               },
             },
           }),
