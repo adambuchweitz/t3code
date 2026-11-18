@@ -1199,12 +1199,17 @@ function CheckoutGitActionsControl({
         )
       : null,
   );
-  const changesSummary = resolveChangesSummary({
-    status: gitStatus,
-    linkedBranch: linkedGitButlerBranch,
-    branchPreview: branchChangesQuery,
-    combinedPreview: changesPreview.data?.sources.find((source) => source.kind === "branch-range"),
-  });
+  const changesSummary = resolveChangesSummary(
+    {
+      status: gitStatus,
+      linkedBranch: linkedGitButlerBranch,
+      branchPreview: branchChangesQuery,
+      combinedPreview: changesPreview.data?.sources.find(
+        (source) => source.kind === "branch-range",
+      ),
+    },
+    messages,
+  );
   const changesTotals = changesSummary.totals ?? { insertions: 0, deletions: 0 };
   const changesBreakdown = changesSummary.totals?.breakdown ?? null;
   const changesBaseLabel =
@@ -1461,7 +1466,7 @@ function CheckoutGitActionsControl({
       }
 
       const error = squashAtomCommandFailure(result);
-      const confirmation = gitButlerPublishConfirmation(error);
+      const confirmation = gitButlerPublishConfirmation(error, m);
       if (confirmation) {
         setPendingPublish({
           scopeKey: publishScopeKey,
@@ -1550,8 +1555,8 @@ function CheckoutGitActionsControl({
     toastManager.add(
       stackedThreadToast({
         type: "error",
-        title: "Could not update held commits",
-        description: error instanceof Error ? error.message : "An error occurred.",
+        title: gt("Could not update held commits"),
+        description: error instanceof Error ? error.message : gt("An error occurred."),
         ...(threadToastData !== undefined ? { data: threadToastData } : {}),
       }),
     );
@@ -1569,7 +1574,7 @@ function CheckoutGitActionsControl({
     }
     setPendingPublish({
       scopeKey: publishScopeKey,
-      ...gitButlerHoldReview(result.value.holds),
+      ...gitButlerHoldReview(result.value.holds, m),
       publish: null,
     });
   };
@@ -1828,7 +1833,9 @@ function CheckoutGitActionsControl({
       {isGitButler && (
         <MenuItem disabled={!canWriteSourceControl || isGitActionRunning} onClick={pullLatest}>
           <CloudDownloadIcon />
-          <MenuItemLabel>Pull latest target</MenuItemLabel>
+          <MenuItemLabel>
+            <T>Pull latest target</T>
+          </MenuItemLabel>
         </MenuItem>
       )}
       {canPublishRepository ? (
@@ -2370,7 +2377,7 @@ function CheckoutGitActionsControl({
           </DialogHeader>
           <DialogFooter variant="bare">
             <Button variant="outline" size="sm" onClick={() => setPendingPublish(null)}>
-              Cancel
+              <T>Cancel</T>
             </Button>
             {pendingPublish && pendingPublish.resolutions.length > 0 ? (
               <Button
@@ -2379,7 +2386,7 @@ function CheckoutGitActionsControl({
                 onClick={() => void endPendingHolds()}
                 disabled={!canWriteSourceControl}
               >
-                {GIT_BUTLER_END_HOLD_LABEL}
+                {messages(GIT_BUTLER_END_HOLD_LABEL)}
               </Button>
             ) : null}
             {pendingPublish?.publish ? (
