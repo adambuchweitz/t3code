@@ -72,7 +72,11 @@ describe("buildReviewSectionItems", () => {
     });
 
     expect(sections).toMatchObject([
-      { id: "turn:3", subtitle: "1 file in checkpoint comparison · api, web", unlistedRepositories: ["web"] },
+      {
+        id: "turn:3",
+        subtitle: "1 file in checkpoint comparison · api, web",
+        unlistedRepositories: ["web"],
+      },
       {
         id: "turn:2",
         subtitle: "3 files in checkpoint comparison · api, web",
