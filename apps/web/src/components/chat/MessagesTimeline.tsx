@@ -490,6 +490,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
   const previewEndInset = canvas?.previewEndInset;
   const contentInsetEndAdjustment =
     previewEndInset == null ? composerInsetEnd : Math.max(composerInsetEnd, previewEndInset);
+  const messages = useMessages();
   const listIdentityKey = displayThreadKey ?? routeThreadKey;
   // LegendList keys its WeakMap size cache by keyExtractor; a per-mount instance lets
   // unmounted timelines and their detached DOM be collected.
@@ -774,12 +775,17 @@ const ConversationTimeline = memo(function ConversationTimeline({
   });
   const rows = useStableRows(
     tot
-      ? foldTotWakes(rawRows, {
-          voice: tot.voice,
-          becameTotAt: tot.createdAt,
-          expandedFoldIds: expandedTotWakeFoldIds,
-          expandAll: findActive || revealedMessageId !== null,
-        })
+      ? foldTotWakes(
+          rawRows,
+          {
+            voice: tot.voice,
+            becameTotAt: tot.createdAt,
+            expandedFoldIds: expandedTotWakeFoldIds,
+            expandAll: findActive || revealedMessageId !== null,
+            turnDiffSummaries,
+          },
+          messages,
+        )
       : rawRows,
     listIdentityKey,
   );
