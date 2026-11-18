@@ -7850,6 +7850,30 @@
   "7c785ec68fc205f5": "正在保存…",
   "374caa799474ba78": "保存更改",
   "e075244ca816ebf6": "保存操作",
+  "51bc0e376d49308f": "1 hour",
+  "10b54225235a2d61": "Clear the decks: Snooze for 1 hour, then open the next attention thread.",
+  "238756a8f29ee481": "Send, snooze for 1 hour, and open the next attention thread.",
+  "36d217bc90e41d5b": "3 hours",
+  "70a44f3950ddd1b1": "Clear the decks: Snooze for 3 hours, then open the next attention thread.",
+  "133a6f888da1da69": "Send, snooze for 3 hours, and open the next attention thread.",
+  "b47a90e426c63007": "Tomorrow morning",
+  "44e9168aff6d6736": "Clear the decks: Snooze until tomorrow morning, then open the next attention thread.",
+  "a81020c9abfb2beb": "Send, snooze until tomorrow morning, and open the next attention thread.",
+  "251e69f74413c273": [
+    [
+      "label"
+    ],
+    " and snooze"
+  ],
+  "07b60eb82abc9913": "Message sent, thread wasn't snoozed",
+  "3cbd6807f0921277": "Update this environment's server to use Clear the decks.",
+  "2699f69fb2267acc": "Decks cleared",
+  "7096dfa18f1ef9b7": "No more threads need attention in this sidebar.",
+  "1b799d96ef6655af": "Clear decks",
+  "68c005393748fd61": "Snooze after sending",
+  "61db16cb495dbcf2": "1 hour",
+  "4b5305204005e4ff": "3 hours",
+  "c47638d6150c8c2f": "Tomorrow morning",
   "8775bd380b7c0af6": ["授予 ", ["appName"], " 访问 ", ["owner"], " 的权限"],
   "2705d52ee06ccf36": [
     "该处尚未安装此应用，因此对 ",
