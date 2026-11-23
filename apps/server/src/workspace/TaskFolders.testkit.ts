@@ -1,4 +1,5 @@
 import {
+  type GitCommandError,
   type ManagedPolicyDocument,
   type OrchestrationV2ThreadShell,
   ProjectId,
@@ -45,6 +46,8 @@ export interface TaskFoldersTestState {
   onForget?: Effect.Effect<void, TaskFolderError>;
   /** Folders of other registered projects. */
   otherProjectRoots?: ReadonlyArray<string>;
+  /** Runs before a repository's GitButler start is resolved. */
+  beforePin?: (cwd: string) => Effect.Effect<void, GitCommandError>;
 }
 
 /** The real service, workflow, and stores over real Git, with hooks for concurrency tests. */
@@ -61,6 +64,10 @@ export const layerTaskFoldersWithGit = (
         createWorktree: (input, options) =>
           (state.onCreateWorktree?.(input.cwd) ?? Effect.void).pipe(
             Effect.andThen(workflow.createWorktree(input, options)),
+          ),
+        pinAppliedStackWorktreeBase: (input) =>
+          (state.beforePin?.(input.cwd) ?? Effect.void).pipe(
+            Effect.andThen(workflow.pinAppliedStackWorktreeBase(input)),
           ),
         listLocalBranchNames: (cwd) =>
           workflow
