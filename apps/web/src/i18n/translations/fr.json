@@ -10380,6 +10380,8 @@
   "6000c9d9d237a5f1": "Saisissez un chemin d’espace de travail",
   "0cd7bc65f49511c7": "Plan enregistré dans l’espace de travail",
   "63dd1b5421a581ed": "Impossible d’enregistrer le plan",
+  "8fdec6527218b337": "{branch} (not applied)",
+  "1b5992a2f424252e": "GitButler workspace",
   "a5f71ece2dcb7510": "Une erreur s’est produite lors de l’enregistrement.",
   "aa777039f667dfd0": "Plan",
   "edc383735f7efaa6": "Actions du plan",

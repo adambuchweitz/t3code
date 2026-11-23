@@ -10309,6 +10309,8 @@
   "6000c9d9d237a5f1": "Introduce una ruta del espacio de trabajo",
   "0cd7bc65f49511c7": "Plan guardado en el espacio de trabajo",
   "63dd1b5421a581ed": "No se pudo guardar el plan",
+  "8fdec6527218b337": "{branch} (not applied)",
+  "1b5992a2f424252e": "GitButler workspace",
   "a5f71ece2dcb7510": "Se produjo un error al guardar.",
   "aa777039f667dfd0": "Plan",
   "edc383735f7efaa6": "Acciones del plan",
