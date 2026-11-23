@@ -1,4 +1,5 @@
 import { ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { GitCommandError } from "@t3tools/contracts/git";
 import type { ManagedPolicyDocument } from "@t3tools/contracts/managedPolicy";
 import type { OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
 import type { ProjectTrackedFolder } from "@t3tools/contracts/project";
@@ -48,6 +49,8 @@ export interface TaskFoldersTestState {
   onForget?: Effect.Effect<void, TaskFolderError>;
   /** Folders of other registered projects. */
   otherProjectRoots?: ReadonlyArray<string>;
+  /** Runs before a repository's GitButler start is resolved. */
+  beforePin?: (cwd: string) => Effect.Effect<void, GitCommandError>;
 }
 
 /** The real service, workflow, and stores over real Git, with hooks for concurrency tests. */
@@ -69,6 +72,10 @@ export const layerTaskFoldersWithGit = (
                 ...(state.refreshIndexBeforeReturning ? { refreshIndexBeforeReturning: true } : {}),
               }),
             ),
+          ),
+        pinAppliedStackWorktreeBase: (input) =>
+          (state.beforePin?.(input.cwd) ?? Effect.void).pipe(
+            Effect.andThen(workflow.pinAppliedStackWorktreeBase(input)),
           ),
         listLocalBranchNames: (cwd) =>
           workflow
