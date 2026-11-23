@@ -13,12 +13,12 @@ import {
   isTemporaryWorktreeBranch,
   normalizeGitRemoteUrl,
   parseGitRemoteRepository,
-  resolveVcsRefDisplayName,
   parseOriginUrlFromGitConfig,
   resolveAutoFeatureBranchName,
   sanitizeFeatureBranchName,
   WORKTREE_BRANCH_PREFIX,
 } from "./git.ts";
+import { resolveVcsRefDisplayName } from "./gitCopy.ts";
 
 describe("normalizeGitRemoteUrl", () => {
   it.each([
