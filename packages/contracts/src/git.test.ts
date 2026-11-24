@@ -2,7 +2,10 @@ import { describe, expect, it } from "vite-plus/test";
 import * as Schema from "effect/Schema";
 
 import {
+  GitButlerForcePushConfirmationError,
+  GitButlerPublicationHoldError,
   GitCommandError,
+  GitManagerServiceError,
   GitPreparePullRequestThreadResult,
   GitRunStackedActionInput,
   VcsCreateWorktreeInput,
@@ -21,6 +24,8 @@ const encodeListRefsInput = Schema.encodeUnknownSync(VcsListRefsInput);
 const decodeListRefsInput = Schema.decodeUnknownSync(VcsListRefsInput);
 const decodeWorktreeHandoffInput = Schema.decodeUnknownSync(WorktreeMcpHandoffInput);
 const decodeGitCommandError = Schema.decodeUnknownSync(Schema.toCodecJson(GitCommandError));
+const encodeGitManagerError = Schema.encodeUnknownSync(GitManagerServiceError);
+const decodeGitManagerError = Schema.decodeUnknownSync(GitManagerServiceError);
 const decodePreparePullRequestThreadResult = Schema.decodeUnknownSync(
   GitPreparePullRequestThreadResult,
 );
@@ -135,6 +140,14 @@ describe("Git ref names", () => {
 
       const listInput = { cwd: "/repo", query: name };
       expect(decodeListRefsInput(encodeListRefsInput(listInput))).toEqual(listInput);
+
+      const ask = { cwd: "/repo", branch: name, approval: "approval", staleApproval: false };
+      for (const error of [
+        new GitButlerForcePushConfirmationError({ ...ask, targets: [] }),
+        new GitButlerPublicationHoldError({ ...ask, holds: [] }),
+      ]) {
+        expect(decodeGitManagerError(encodeGitManagerError(error))).toMatchObject({ branch: name });
+      }
     },
   );
 
