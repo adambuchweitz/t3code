@@ -87,6 +87,7 @@ function makeLayer(input: {
           getThreadRecords: (id: ThreadId) =>
             Effect.succeed({
               thread: {
+                activeProviderThreadId: providerThreadId,
                 lineage:
                   deepParent(id) !== null
                     ? {
@@ -151,6 +152,77 @@ describe("McpAppRequests", () => {
       }),
     readResource: () => Effect.succeed({ contents: [] }),
   };
+
+  it.effect("previews the open Pen canvas and refuses a capture after the document changes", () => {
+    const uri = "file:///project/design.pen";
+    const artboards = [{ id: "board-1", name: "Overview" }];
+    const commands: string[] = [];
+    let activeUri = uri;
+    return Effect.gen(function* () {
+      const requests = yield* McpAppRequests.McpAppRequests;
+      assert.deepEqual(yield* requests.penArtboards({ kind: "list", threadId }), {
+        kind: "artboards",
+        uri,
+        artboards,
+      });
+      const capture = { kind: "capture", threadId, uri, artboardId: "board-1" } as const;
+      assert.deepEqual(yield* requests.penArtboards(capture), {
+        kind: "image",
+        mimeType: "image/png",
+        data: "aW1hZ2U=",
+      });
+      activeUri = "file:///project/other.pen";
+      assert.equal(
+        yield* requests.penArtboards(capture).pipe(
+          Effect.flip,
+          Effect.map((error) => error.reason),
+        ),
+        "document-changed",
+      );
+      assert.equal(commands.filter((command) => command.startsWith("TakeScreenshot")).length, 1);
+    }).pipe(
+      Effect.provide(
+        makeLayer({
+          item: null,
+          mcpApps: {
+            ...mcpApps,
+            listTools: () =>
+              Effect.succeed(
+                ["get_app_state", "execute"].map((name) => ({ name, inputSchema: {} })),
+              ),
+            callTool: (call) =>
+              Effect.sync(() => {
+                assert.equal(call.server, "pencil");
+                if (call.tool === "get_app_state") {
+                  return {
+                    content: [
+                      {
+                        type: "text",
+                        text: "- Currently active canvas editor URI: `" + activeUri + "`",
+                      },
+                    ],
+                  };
+                }
+                assert.equal(call.tool, "execute");
+                assert.equal(call.arguments.uri, uri);
+                const command = String(call.arguments.input);
+                commands.push(command);
+                return {
+                  content: command.startsWith("TakeScreenshot")
+                    ? [{ type: "image", mimeType: "image/png", data: "aW1hZ2U=" }]
+                    : [
+                        {
+                          type: "text",
+                          text: "OK\n\n## Print output\n" + JSON.stringify(artboards),
+                        },
+                      ],
+                };
+              }),
+          },
+        }),
+      ),
+    );
+  });
 
   it.effect("calls tools on the app's own server and reports their read-only hint", () =>
     Effect.gen(function* () {

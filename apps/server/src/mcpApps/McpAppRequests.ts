@@ -1,5 +1,8 @@
 import {
   McpAppRequestError,
+  PenArtboardImage,
+  PenArtboardsError,
+  PenArtboardsResult,
   type McpAppCallToolInput,
   type McpAppCallToolResult,
   type McpAppReadResourceInput,
@@ -8,6 +11,9 @@ import {
   type McpAppToolInfoInput,
   type McpAppUpdateModelContextInput,
   type OrchestrationV2AppThread,
+  type PenArtboardsRequest,
+  type PenArtboardsResponse,
+  type ProviderThreadId,
   type ThreadId,
   type TurnItemId,
 } from "@t3tools/contracts";
@@ -42,11 +48,29 @@ export class McpAppRequests extends Context.Service<
     readonly updateModelContext: (
       input: McpAppUpdateModelContextInput,
     ) => Effect.Effect<void, McpAppRequestError>;
+    readonly penArtboards: (
+      input: PenArtboardsRequest,
+    ) => Effect.Effect<PenArtboardsResponse, PenArtboardsError>;
   }
 >()("t3/mcpApps/McpAppRequests") {}
 
 const encodeJson = Schema.encodeSync(Schema.fromJsonString(Schema.Unknown));
 const utf8 = new TextEncoder();
+const PEN_SERVER = "pencil";
+const PEN_LIST_ARTBOARDS = `Print(JSON.stringify(Get((node, ctx) =>
+  node.type === "frame" && !node.reusable && (ctx.depth === 0 || ctx.parentCtx?.node.type === "page")
+    ? { id: node.id, name: (node.name?.trim() || "Untitled artboard").slice(0, 256) }
+    : undefined, { depth: 2 }).slice(0, 200)))`;
+const decodePenArtboards = Schema.decodeUnknownEffect(PenArtboardsResult);
+const decodePenArtboardImage = Schema.decodeUnknownEffect(PenArtboardImage);
+const decodeJson = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown));
+
+function penText(result: McpAppCallToolResult) {
+  return result.content.find(
+    (block): block is { type: "text"; text: string } =>
+      Predicate.isObject(block) && block.type === "text" && typeof block.text === "string",
+  )?.text;
+}
 
 const readOnlyHint = (tool: ProviderAdapter.ProviderAdapterV2McpTool) =>
   Predicate.isObject(tool.annotations) && tool.annotations.readOnlyHint === true;
@@ -86,29 +110,37 @@ const make = Effect.gen(function* () {
     return { app, providerThreadId: item.providerThreadId };
   });
 
+  const resolveRuntime = Effect.fn("McpAppRequests.resolveRuntime")(function* (
+    threadId: ThreadId,
+    providerThreadId?: ProviderThreadId,
+  ) {
+    const projection = yield* threadManagement
+      .getThreadRecords(threadId, ["providerThreads"])
+      .pipe(Effect.mapError((cause) => fail(threadId, "request-failed", cause)));
+    const providerThread = projection.providerThreads.find(
+      (candidate) =>
+        candidate.id === (providerThreadId ?? projection.thread.activeProviderThreadId),
+    );
+    if (providerThread?.providerSessionId == null) {
+      return yield* fail(threadId, "session-stopped");
+    }
+    const runtime = Option.getOrUndefined(
+      yield* providerSessions
+        .get(providerThread.providerSessionId)
+        .pipe(Effect.mapError((cause) => fail(threadId, "request-failed", cause))),
+    );
+    if (runtime === undefined) return yield* fail(threadId, "session-stopped");
+    const mcpApps: ProviderAdapter.ProviderAdapterV2McpApps | undefined = runtime.mcpApps;
+    if (mcpApps === undefined) return yield* fail(threadId, "provider-unsupported");
+    return { providerThread, mcpApps };
+  });
+
   const resolve = Effect.fn("McpAppRequests.resolve")(function* (input: {
     readonly threadId: ThreadId;
     readonly itemId: TurnItemId;
   }) {
     const { app, providerThreadId } = yield* resolveApp(input);
-    const projection = yield* threadManagement
-      .getThreadRecords(input.threadId, ["providerThreads"])
-      .pipe(Effect.mapError((cause) => fail(input.threadId, "request-failed", cause)));
-    const providerThread = projection.providerThreads.find(
-      (candidate) => candidate.id === providerThreadId,
-    );
-    if (providerThread?.providerSessionId == null) {
-      return yield* fail(input.threadId, "session-stopped");
-    }
-    const runtime = Option.getOrUndefined(
-      yield* providerSessions
-        .get(providerThread.providerSessionId)
-        .pipe(Effect.mapError((cause) => fail(input.threadId, "request-failed", cause))),
-    );
-    if (runtime === undefined) return yield* fail(input.threadId, "session-stopped");
-    const mcpApps: ProviderAdapter.ProviderAdapterV2McpApps | undefined = runtime.mcpApps;
-    if (mcpApps === undefined) return yield* fail(input.threadId, "provider-unsupported");
-    return { app, providerThread, mcpApps };
+    return { app, ...(yield* resolveRuntime(input.threadId, providerThreadId)) };
   });
 
   const findTool = Effect.fn("McpAppRequests.findTool")(function* (
@@ -219,7 +251,86 @@ const make = Effect.gen(function* () {
       .pipe(Effect.mapError((cause) => fail(input.threadId, "request-failed", cause)));
   });
 
-  return McpAppRequests.of({ callTool, toolInfo, readResource, updateModelContext });
+  const penArtboards = Effect.fn("McpAppRequests.penArtboards")(function* (
+    input: PenArtboardsRequest,
+  ) {
+    const { providerThread, mcpApps } = yield* resolveRuntime(input.threadId).pipe(
+      Effect.mapError(
+        (cause) =>
+          new PenArtboardsError({
+            reason:
+              cause.reason === "session-stopped" || cause.reason === "provider-unsupported"
+                ? cause.reason
+                : "request-failed",
+            cause,
+          }),
+      ),
+    );
+    const requestFailed = (cause: unknown) =>
+      new PenArtboardsError({ reason: "request-failed", cause });
+    const invalidResponse = (cause: unknown) =>
+      new PenArtboardsError({ reason: "invalid-response", cause });
+    const tools = yield* mcpApps
+      .listTools({ providerThread, server: PEN_SERVER })
+      .pipe(Effect.mapError(requestFailed));
+    if (!["get_app_state", "execute"].every((name) => tools.some((tool) => tool.name === name))) {
+      return yield* new PenArtboardsError({ reason: "pen-unavailable" });
+    }
+    const state = yield* mcpApps
+      .callTool({
+        providerThread,
+        server: PEN_SERVER,
+        tool: "get_app_state",
+        arguments: {},
+      })
+      .pipe(Effect.mapError(requestFailed));
+    const uri = /^- Currently active canvas editor URI: `(file:\/\/[^\r\n`]+\.pen)`\s*$/im.exec(
+      penText(state) ?? "",
+    )?.[1];
+    if (state.isError || uri === undefined || uri.length > 4096) {
+      return yield* new PenArtboardsError({ reason: "no-document" });
+    }
+    if (input.kind === "capture" && uri !== input.uri) {
+      return yield* new PenArtboardsError({ reason: "document-changed" });
+    }
+    const result = yield* mcpApps
+      .callTool({
+        providerThread,
+        server: PEN_SERVER,
+        tool: "execute",
+        arguments: {
+          uri,
+          description:
+            input.kind === "list" ? "List open Pen artboards" : "Preview open Pen artboard",
+          input:
+            input.kind === "list"
+              ? PEN_LIST_ARTBOARDS
+              : `TakeScreenshot(${encodeJson([input.artboardId])})`,
+        },
+      })
+      .pipe(Effect.mapError(requestFailed));
+    if (result.isError) return yield* new PenArtboardsError({ reason: "request-failed" });
+    if (input.kind === "capture") {
+      const image = result.content.find(
+        (block) => Predicate.isObject(block) && block.type === "image",
+      );
+      return yield* decodePenArtboardImage(
+        Predicate.isObject(image)
+          ? { kind: "image", mimeType: image.mimeType, data: image.data }
+          : null,
+      ).pipe(Effect.mapError(invalidResponse));
+    }
+    const output = penText(result)?.split("## Print output\n")[1]?.trim();
+    if (output === undefined || output.length > 256 * 1024) {
+      return yield* new PenArtboardsError({ reason: "invalid-response" });
+    }
+    const artboards = yield* decodeJson(output).pipe(Effect.mapError(invalidResponse));
+    return yield* decodePenArtboards({ kind: "artboards", uri, artboards }).pipe(
+      Effect.mapError(invalidResponse),
+    );
+  });
+
+  return McpAppRequests.of({ callTool, toolInfo, readResource, updateModelContext, penArtboards });
 });
 
 export const layer = Layer.effect(McpAppRequests, make);
