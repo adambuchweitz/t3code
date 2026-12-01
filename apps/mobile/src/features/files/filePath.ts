@@ -7,6 +7,7 @@ import {
 } from "@t3tools/shared/fileLinks";
 import {
   isWorkspaceAudioPreviewPath,
+  isWorkspacePenPreviewPath,
   isWorkspaceVideoPreviewPath,
 } from "@t3tools/shared/filePreview";
 
@@ -148,6 +149,7 @@ export function needsWorkspaceFileContents(input: {
     !isAudioPreviewFile(path) &&
     (input.activeMode === "source" ||
       isMarkdownPreviewFile(path) ||
+      isWorkspacePenPreviewPath(path) ||
       filePreviewDelimiter({ name: path }) !== null)
   );
 }

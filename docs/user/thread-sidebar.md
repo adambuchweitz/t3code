@@ -57,3 +57,16 @@ On web or desktop send `/side <question>` or `/btw <question>`, or select reply 
 ![The right panel, highlighted, open beside a thread. Its + button opens a new tab: Browser, Terminal, Files, Diff, Pull request, Linked items, Device, or Side chat](./images/right-panel.webp)
 
 Side chats and [subagents](./subagents.md) open beside the thread. Cmd/Ctrl-click to open in the main view. Change the default in **Settings → Chat**. For a separate desktop window enable **Settings → Labs → Thread pop-out windows** and choose **Pop out into window** from the thread menu.
+
+## Preview Pen artboards
+
+Open a saved `.pen` file from **Files** to browse its artboards without running
+Pen. Switch to **Source** to view the file contents. The preview shows static
+layers, so designs that use external libraries, linked images, or scripts may
+look different from the open canvas.
+
+Open a design in the Pen desktop app and enable its MCP integration for Codex or
+Claude in the thread's environment. In T3 Code on web or desktop, open the
+thread's right panel and choose **+ → Pen**. Select **Refresh** to load the
+open design, then choose an artboard. Refresh again to see edits made in Pen.
+If the thread's agent has stopped, resume it before refreshing.
