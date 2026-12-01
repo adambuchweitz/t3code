@@ -56,6 +56,7 @@ import {
   Files,
   Globe2,
   MessagesSquare,
+  PanelsTopLeft,
   Plus,
   TerminalSquare,
   Volume2Icon,
@@ -174,6 +175,7 @@ export interface RightPanelTabsProps {
   onAddPullRequest: () => void;
   onAddPullRequests: () => void;
   onAddDevice: () => void;
+  onAddPen?: (() => void) | undefined;
   /** Absent where side chats are not offered. */
   onAddSideChat?: (() => void) | undefined;
   browserAvailable: boolean;
@@ -356,6 +358,7 @@ function RightPanelEmptyState(props: {
   onAddPullRequest: () => void;
   onAddPullRequests: () => void;
   onAddDevice: () => void;
+  onAddPen?: (() => void) | undefined;
   /** Absent where side chats are not offered. */
   onAddSideChat?: (() => void) | undefined;
   browserAvailable: boolean;
@@ -430,6 +433,18 @@ function RightPanelEmptyState(props: {
       disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.device),
       onClick: props.onAddDevice,
     },
+    ...(props.onAddPen
+      ? [
+          {
+            label: msg("Pen"),
+            icon: PanelsTopLeft,
+            shortcut: "A",
+            available: true,
+            disabledReason: "",
+            onClick: props.onAddPen,
+          },
+        ]
+      : []),
     ...(props.onAddSideChat
       ? [
           {
@@ -617,6 +632,8 @@ function surfaceTitle(
       return resolve(msg("Diff"));
     case "files":
       return resolve(msg("Files"));
+    case "pen":
+      return resolve(msg("Pen"));
     case "file":
       return surface.relativePath.slice(
         Math.max(surface.relativePath.lastIndexOf("/"), surface.relativePath.lastIndexOf("\\")) + 1,
@@ -710,6 +727,8 @@ function SurfaceIcon({
       return <FileDiff className="size-3 shrink-0" />;
     case "files":
       return <Files className="size-3 shrink-0" />;
+    case "pen":
+      return <PanelsTopLeft className="size-3 shrink-0" />;
     case "file":
       return (
         <PierreEntryIcon
@@ -1324,6 +1343,18 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
       disabledReason: messages(SURFACE_DISABLED_REASONS.device),
       onClick: props.onAddDevice,
     },
+    ...(props.onAddPen
+      ? [
+          {
+            label: msg("Pen"),
+            icon: PanelsTopLeft,
+            shortcut: "A",
+            available: true,
+            disabledReason: "",
+            onClick: props.onAddPen,
+          },
+        ]
+      : []),
     ...(props.onAddSideChat
       ? [
           {
@@ -1829,6 +1860,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
             onAddPullRequest={props.onAddPullRequest}
             onAddPullRequests={props.onAddPullRequests}
             onAddDevice={props.onAddDevice}
+            onAddPen={props.onAddPen}
             onAddSideChat={props.onAddSideChat}
             browserAvailable={props.browserAvailable}
             terminalAvailable={props.terminalAvailable}

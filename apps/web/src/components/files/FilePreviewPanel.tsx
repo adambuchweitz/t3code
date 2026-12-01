@@ -20,6 +20,7 @@ import {
   isWorkspaceAudioPreviewPath,
   isWorkspaceImagePreviewPath,
   isWorkspaceFontPreviewPath,
+  isWorkspacePenPreviewPath,
   isWorkspaceVideoPreviewPath,
   officePreviewKind,
   binaryPreviewKind,
@@ -178,6 +179,7 @@ interface FilePreviewPanelProps {
 const MermaidFilePreview = lazy(() =>
   import("./MermaidFilePreview").then((module) => ({ default: module.MermaidFilePreview })),
 );
+const PenFilePreview = lazy(() => import("./PenFilePreview"));
 
 const FILE_EXPLORER_STORAGE_KEY = "t3code.fileExplorerOpen";
 const RENDER_MARKDOWN_STORAGE_KEY = "t3code.renderMarkdown";
@@ -1244,7 +1246,7 @@ function RenderedMarkdownSurface({
 }
 
 function renderedToggleLabel(
-  mode: "markdown" | "mermaid" | "html" | "table",
+  mode: "markdown" | "mermaid" | "html" | "table" | "pen",
   rendered: boolean,
   resolve: MessageResolver,
 ): string {
@@ -1253,6 +1255,8 @@ function renderedToggleLabel(
   if (mode === "markdown")
     return rendered ? resolve(msg("Show markdown source")) : resolve(msg("Show rendered markdown"));
   if (mode === "table") return rendered ? resolve(msg("Show source")) : resolve(msg("Show table"));
+  if (mode === "pen")
+    return rendered ? resolve(msg("Show source")) : resolve(msg("Show Pen artboards"));
   return rendered ? resolve(msg("Show HTML source")) : resolve(msg("Show rendered page"));
 }
 
@@ -1399,6 +1403,12 @@ function FilePreviewPanelContent({
   const breadcrumbRef = useRef<HTMLDivElement>(null);
   const isMarkdown = previewPath ? isMarkdownPreviewFile(previewPath) : false;
   const isMermaid = previewPath !== null && /\.(mmd|mermaid)$/i.test(previewPath);
+  const isPen = previewPath !== null && isWorkspacePenPreviewPath(previewPath);
+  const [renderPenPreferred, setRenderPenPreferred] = useLocalStorage(
+    "t3code.renderPen",
+    true,
+    Schema.Boolean,
+  );
   const [renderMermaidPreferred, setRenderMermaidPreferred] = useLocalStorage(
     "t3code.renderMermaid",
     true,
@@ -1412,17 +1422,20 @@ function FilePreviewPanelContent({
   const markdownRenderable = isMarkdown && (file.data?.byteLength ?? 0) <= FULL_TEXT_MAX_BYTES;
   const renderMarkdown = markdownRenderable && renderMarkdownPreferred && revealHandled;
   const renderMermaid = isMermaid && renderMermaidPreferred && revealHandled;
+  const renderPen = isPen && renderPenPreferred && revealHandled;
   const renderBrowserFile = isPdf || (isHtml && renderBrowserFilePreferred && revealHandled);
   const renderTable = tableDelimiter !== null && renderTablePreferred && revealHandled;
-  const renderedMode = isMermaid
-    ? ("mermaid" as const)
-    : isMarkdown
-      ? ("markdown" as const)
-      : tableDelimiter
-        ? ("table" as const)
-        : isHtml
-          ? ("html" as const)
-          : null;
+  const renderedMode = isPen
+    ? ("pen" as const)
+    : isMermaid
+      ? ("mermaid" as const)
+      : isMarkdown
+        ? ("markdown" as const)
+        : tableDelimiter
+          ? ("table" as const)
+          : isHtml
+            ? ("html" as const)
+            : null;
   const canToggleRendered =
     previewPath !== null &&
     attachment === undefined &&
@@ -1434,6 +1447,7 @@ function FilePreviewPanelContent({
     file.data !== null &&
     !(isMarkdown && renderMarkdown) &&
     !renderMermaid &&
+    !renderPen &&
     !(tableDelimiter && renderTable) &&
     !renderBrowserFile &&
     !isDocument;
@@ -1448,6 +1462,7 @@ function FilePreviewPanelContent({
     !isDocument &&
     !renderBrowserFile &&
     !renderMermaid &&
+    !renderPen &&
     !(isMarkdown && renderMarkdown) &&
     !(tableDelimiter && renderTable);
   const copyableContents =
@@ -1467,6 +1482,7 @@ function FilePreviewPanelContent({
     !renderBrowserFile &&
     !isDocument &&
     !renderMermaid &&
+    !renderPen &&
     file.data?.truncated === true;
   const copyLargeText = useRef<(() => Promise<string>) | null>(null);
   const { copyToClipboard, isCopied } = useCopyToClipboard({
@@ -1515,20 +1531,24 @@ function FilePreviewPanelContent({
     if (!path || path.endsWith("/")) return;
     requestWorkspaceFocus({ area: "panel", selector: "[data-file-content-focus]" });
   };
-  const rendered = isMermaid
-    ? renderMermaid
-    : isMarkdown
-      ? renderMarkdown
-      : tableDelimiter
-        ? renderTable
-        : renderBrowserFile;
-  const setRenderedPreferred = isMermaid
-    ? setRenderMermaidPreferred
-    : isMarkdown
-      ? setRenderMarkdownPreferred
-      : tableDelimiter
-        ? setRenderTablePreferred
-        : setRenderBrowserFilePreferred;
+  const rendered = isPen
+    ? renderPen
+    : isMermaid
+      ? renderMermaid
+      : isMarkdown
+        ? renderMarkdown
+        : tableDelimiter
+          ? renderTable
+          : renderBrowserFile;
+  const setRenderedPreferred = isPen
+    ? setRenderPenPreferred
+    : isMermaid
+      ? setRenderMermaidPreferred
+      : isMarkdown
+        ? setRenderMarkdownPreferred
+        : tableDelimiter
+          ? setRenderTablePreferred
+          : setRenderBrowserFilePreferred;
   const canOpenInBrowser =
     canOperatePreview &&
     previewPath !== null &&
@@ -1918,7 +1938,14 @@ function FilePreviewPanelContent({
               <Spinner size="lg" />
             </div>
           ) : relativePath && file.data ? (
-            renderMermaid ? (
+            renderPen ? (
+              <Suspense fallback={<FileSurfaceLoading />}>
+                <PenFilePreview
+                  key={relativePath}
+                  contents={file.data.truncated ? null : file.data.contents}
+                />
+              </Suspense>
+            ) : renderMermaid ? (
               <Suspense fallback={<FileSurfaceLoading />}>
                 <MermaidFilePreview text={file.data.contents} />
               </Suspense>

@@ -2231,6 +2231,9 @@ importers:
       hast-util-sanitize:
         specifier: ^5.0.2
         version: 5.0.2
+      jsonc-parser:
+        specifier: 3.3.1
+        version: 3.3.1
       mdast-util-directive:
         specifier: 'catalog:'
         version: 3.1.0(supports-color@8.1.1)

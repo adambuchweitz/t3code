@@ -1,5 +1,6 @@
 import type { FilesystemEntryMetadata } from "@t3tools/contracts";
 import { filePreviewDelimiter } from "@t3tools/shared/delimitedPreview";
+import { isWorkspacePenPreviewPath } from "@t3tools/shared/filePreview";
 import { joinPath, resolvePathLinkTarget } from "@t3tools/shared/fileLinks";
 import {
   isWorkspaceAudioPreviewPath,
@@ -135,6 +136,7 @@ export function needsWorkspaceFileContents(input: {
     !isAudioPreviewFile(path) &&
     (input.activeMode === "source" ||
       isMarkdownPreviewFile(path) ||
+      isWorkspacePenPreviewPath(path) ||
       filePreviewDelimiter({ name: path }) !== null)
   );
 }

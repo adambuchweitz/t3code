@@ -26,6 +26,7 @@ const RIGHT_PANEL_KINDS = [
   "file",
   "preview",
   "device",
+  "pen",
   "terminal",
   "pull-request",
   "pull-requests",
@@ -57,6 +58,7 @@ export type RightPanelSurface =
       splitDirection?: "horizontal" | "vertical";
     }
   | { id: "diff"; kind: "diff" }
+  | { id: "pen"; kind: "pen" }
   | {
       id: "files";
       kind: "files";
@@ -301,6 +303,8 @@ const singletonSurface = (
       return { id: "pull-requests", kind };
     case "device":
       return { id: "device", kind };
+    case "pen":
+      return { id: "pen", kind };
   }
 };
 

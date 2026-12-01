@@ -69,6 +69,16 @@ describe("needsWorkspaceFileContents", () => {
     expect(needsWorkspaceFileContents({ ...input, metadataKind: undefined })).toBe(true);
     expect(needsWorkspaceFileContents({ ...input, metadataKind: "directory" })).toBe(false);
   });
+
+  it("reads the saved Pen source in artboard preview mode", () => {
+    expect(
+      needsWorkspaceFileContents({
+        relativePath: "artboard.PEN",
+        metadataKind: undefined,
+        activeMode: "preview",
+      }),
+    ).toBe(true);
+  });
 });
 
 describe("workspace preview classifiers", () => {

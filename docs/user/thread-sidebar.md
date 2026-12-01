@@ -94,3 +94,16 @@ Ask a quick side question about a thread without polluting its history. A side c
 - **Find later**: Listed under **Side chats** in thread details (web/desktop) or above the composer (mobile); hidden from the main sidebar.
 - **Bring results back**: Click **Add to chat** in the side chat, or `@`-mention its title in the parent composer (not readable by external OpenCode servers).
 - **Lifecycle**: Closing an unused side chat deletes it. Deleting or archiving the parent thread deletes or archives its side chats.
+
+## Preview Pen artboards
+
+Open a saved `.pen` file from **Files** to browse its artboards without running
+Pen. Switch to **Source** to view the file contents. The preview shows static
+layers, so designs that use external libraries, linked images, or scripts may
+look different from the open canvas.
+
+Open a design in the Pen desktop app and enable its MCP integration for Codex or
+Claude in the thread's environment. In T3 Code on web or desktop, open the
+thread's right panel and choose **+ → Pen**. Select **Refresh** to load the
+open design, then choose an artboard. Refresh again to see edits made in Pen.
+If the thread's agent has stopped, resume it before refreshing.
