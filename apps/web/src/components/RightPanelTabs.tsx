@@ -50,6 +50,7 @@ import {
   Files,
   Globe2,
   MessagesSquare,
+  PanelsTopLeft,
   Plus,
   TerminalSquare,
   Volume2Icon,
@@ -181,6 +182,7 @@ export interface RightPanelTabsProps {
   onAddDevice: () => void;
   /** Absent where subagents are not offered (e.g. non-thread pages). */
   onAddSubagents?: (() => void) | undefined;
+  onAddPen?: (() => void) | undefined;
   /** Absent where side chats are not offered. */
   onAddSideChat?: (() => void) | undefined;
   browserAvailable: boolean;
@@ -376,6 +378,7 @@ function RightPanelEmptyState(props: {
   onAddDevice: () => void;
   /** Absent where subagents are not offered. */
   onAddSubagents?: (() => void) | undefined;
+  onAddPen?: (() => void) | undefined;
   /** Absent where side chats are not offered. */
   onAddSideChat?: (() => void) | undefined;
   browserAvailable: boolean;
@@ -463,6 +466,18 @@ function RightPanelEmptyState(props: {
             available: props.subagentsAvailable,
             disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.subagents),
             onClick: props.onAddSubagents,
+          },
+        ]
+      : []),
+    ...(props.onAddPen
+      ? [
+          {
+            label: msg("Pen"),
+            icon: PanelsTopLeft,
+            shortcut: "N",
+            available: true,
+            disabledReason: "",
+            onClick: props.onAddPen,
           },
         ]
       : []),
@@ -665,6 +680,8 @@ function surfaceTitle(
       return resolve(msg("Diff"));
     case "files":
       return resolve(msg("Files"));
+    case "pen":
+      return resolve(msg("Pen"));
     case "file":
       return surface.relativePath.slice(
         Math.max(surface.relativePath.lastIndexOf("/"), surface.relativePath.lastIndexOf("\\")) + 1,
@@ -761,6 +778,8 @@ function SurfaceIcon({
       return <FileDiff className="size-3 shrink-0" />;
     case "files":
       return <Files className="size-3 shrink-0" />;
+    case "pen":
+      return <PanelsTopLeft className="size-3 shrink-0" />;
     case "file":
       return (
         <PierreEntryIcon
@@ -1438,6 +1457,18 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
           },
         ]
       : []),
+    ...(props.onAddPen
+      ? [
+          {
+            label: msg("Pen"),
+            icon: PanelsTopLeft,
+            shortcut: "N",
+            available: true,
+            disabledReason: "",
+            onClick: props.onAddPen,
+          },
+        ]
+      : []),
     ...(props.onAddSideChat
       ? [
           {
@@ -1997,6 +2028,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
             onAddPullRequests={props.onAddPullRequests}
             onAddDevice={props.onAddDevice}
             onAddSubagents={props.onAddSubagents}
+            onAddPen={props.onAddPen}
             onAddSideChat={props.onAddSideChat}
             browserAvailable={props.browserAvailable}
             terminalAvailable={props.terminalAvailable}
