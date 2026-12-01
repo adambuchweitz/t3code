@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   fileRoutePathSegments,
+  needsWorkspaceFileContents,
   resolveFileLinkPath,
   resolveMarkdownFileLinkPath,
   resolveWorkspaceRelativeFilePath,
@@ -54,4 +55,14 @@ describe("resolveWorkspaceRelativeFilePath", () => {
     expect(resolveWorkspaceRelativeFilePath("/repo", "/repo/../outside.txt")).toBeNull();
     expect(resolveWorkspaceRelativeFilePath(null, "/repo/main.ts")).toBeNull();
   });
+});
+
+it("reads the saved Pen source in artboard preview mode", () => {
+  expect(
+    needsWorkspaceFileContents({
+      relativePath: "artboard.PEN",
+      metadataKind: undefined,
+      activeMode: "preview",
+    }),
+  ).toBe(true);
 });

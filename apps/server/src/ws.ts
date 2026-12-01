@@ -4148,6 +4148,7 @@ const layerWsRpc = (
               }),
             };
           }),
+          [WS_METHODS.mcpAppsPenArtboards]: (input) => mcpAppRequests.penArtboards(input),
           [WS_METHODS.mcpAppsCallTool]: (input) => mcpAppRequests.callTool(input),
           [WS_METHODS.mcpAppsToolInfo]: (input) => mcpAppRequests.toolInfo(input),
           [WS_METHODS.mcpAppsUpdateModelContext]: (input) =>

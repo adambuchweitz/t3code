@@ -29,6 +29,7 @@ import {
   filePreviewKind,
   isWorkspaceBrowserPreviewPath,
   isWorkspaceImagePreviewPath,
+  isWorkspacePenPreviewPath,
   mediaMimeTypeFromExtension,
 } from "@t3tools/shared/filePreview";
 import { mediaFileReference } from "@t3tools/client-runtime/media-reference";
@@ -65,6 +66,7 @@ import { fileReturnToThreadAction } from "../threads/thread-inspector-navigation
 import { ThreadRouteScreen } from "../threads/ThreadRouteScreen";
 import { FilePreviewLoading, FilePreviewNotice } from "./FilePreviewFeedback";
 import { FileMarkdownPreview } from "./FileMarkdownPreview";
+import { PenFilePreview } from "./PenFilePreview";
 import { FileTreeBrowser } from "./FileTreeBrowser";
 import { useFileTreeEntries } from "./useFileTreeEntries";
 import { preloadWorkspaceFileContents } from "./preload-workspace-file";
@@ -226,6 +228,7 @@ function defaultViewMode(path: string | null): FileViewMode {
   return path !== null &&
     (isWorkspaceBrowserPreviewPath(path) ||
       isWorkspaceImagePreviewPath(path) ||
+      isWorkspacePenPreviewPath(path) ||
       isVideoPreviewFile(path) ||
       isAudioPreviewFile(path) ||
       filePreviewKind({ name: path }) === "epub" ||
@@ -337,6 +340,10 @@ function FileContent(props: {
 
   if (props.fileContents === null) {
     return <FilePreviewLoading message={gt`Loading file...`} />;
+  }
+
+  if (props.activeMode === "preview" && isWorkspacePenPreviewPath(props.relativePath)) {
+    return <PenFilePreview contents={props.truncated ? null : props.fileContents} />;
   }
 
   return (
@@ -712,6 +719,7 @@ export function ThreadFileScreen(props: ThreadFileRouteScreenProps) {
     (isMarkdownPreviewFile(relativePath) ||
       isBrowserFile ||
       isImageFile ||
+      isWorkspacePenPreviewPath(relativePath) ||
       isVideoFile ||
       isAudioFile ||
       isEpubFile ||
@@ -719,7 +727,10 @@ export function ThreadFileScreen(props: ThreadFileRouteScreenProps) {
   const activeMode =
     relativePath !== null && modeOverride?.path === relativePath
       ? modeOverride.mode
-      : targetLine !== null && filePreviewDelimiter({ name: relativePath ?? "" }) !== null
+      : targetLine !== null &&
+          relativePath !== null &&
+          (isWorkspacePenPreviewPath(relativePath) ||
+            filePreviewDelimiter({ name: relativePath }) !== null)
         ? "source"
         : defaultViewMode(relativePath);
   const resolvedActiveMode =

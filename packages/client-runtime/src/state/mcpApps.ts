@@ -29,5 +29,9 @@ export function createMcpAppEnvironmentAtoms<R, E>(
       label: "environment-command:mcp-apps:update-model-context",
       tag: WS_METHODS.mcpAppsUpdateModelContext,
     }),
+    penArtboards: createEnvironmentRpcCommand(runtime, {
+      label: "environment-command:mcp-apps:pen-artboards",
+      tag: WS_METHODS.mcpAppsPenArtboards,
+    }),
   };
 }

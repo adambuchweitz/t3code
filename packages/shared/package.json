@@ -25,6 +25,10 @@
       "types": "./src/pullRequestAnchor.ts",
       "import": "./src/pullRequestAnchor.ts"
     },
+    "./penPreview": {
+      "types": "./src/penPreview.ts",
+      "import": "./src/penPreview.ts"
+    },
     "./pullRequestArtifact": "./src/pullRequestArtifact.ts",
     "./changedFileKind": {
       "types": "./src/changedFileKind.ts",

@@ -76,6 +76,8 @@ describe("Spec: Command Permissions and Scope Enforcement", () => {
         // Per-environment isolation and referential memoization of permissionAtom.
         Commands.expectAllowed(target, WS_METHODS.scheduledTasksDelete, { memoized: true }),
         Commands.expectDenied(other, WS_METHODS.scheduledTasksDelete),
+        Commands.expectAllowed(target, WS_METHODS.mcpAppsPenArtboards, { memoized: true }),
+        Commands.expectDenied(other, WS_METHODS.mcpAppsPenArtboards),
 
         // Representative static single-scope commands.
         ...staticCases.flatMap(({ method, scope }) => [
