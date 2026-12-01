@@ -946,6 +946,7 @@ export const startThreadTurn = Effect.fn("EnvironmentCommands.startThreadTurn")(
     return yield* dispatchMessage(
       {
         type: "message.dispatch",
+        ...(input.snoozeUntil === undefined ? {} : { snoozeUntil: input.snoozeUntil }),
         commandId,
         createdBy: "user",
         creationSource: input.creationSource ?? "web",
