@@ -6,7 +6,7 @@ import {
   type TotWaitingItem,
 } from "@t3tools/client-runtime/tots/logic";
 import type { ScopedThreadRef } from "@t3tools/contracts";
-import { msg, useGT, useMessages } from "gt-react-native";
+import { msg, useGT, useMessages, plural, part } from "gt-react-native";
 import { Pressable, ScrollView, View } from "react-native";
 import Animated, { useAnimatedStyle, type DerivedValue } from "react-native-reanimated";
 
@@ -24,15 +24,13 @@ import { TotRequestAnswers } from "./TotRequestAnswers";
 function itemMeta(item: TotWaitingItem, resolve: MessageResolver = m): string {
   if (item.kind === "charter") {
     return resolve(
-      msg("Proposed {time} ago", {
-        time: relativeTime(item.proposal.proposedAt, undefined, resolve),
-      }),
+      msg`Proposed ${{ time: relativeTime(item.proposal.proposedAt, undefined, resolve) }} ago`,
     );
   }
   const time = relativeTime(item.request.askedAt, undefined, resolve);
   return item.request.blocks === null
-    ? resolve(msg("Asked {time} ago", { time }))
-    : resolve(msg("Asked {time} ago · Blocks {blocks}", { time, blocks: item.request.blocks }));
+    ? resolve(msg`Asked ${{ time }} ago`)
+    : resolve(msg`Asked ${{ time }} ago · Blocks ${{ blocks: item.request.blocks }}`);
 }
 
 export function TotItemBody(props: { readonly entry: TotEntry; readonly item: TotWaitingItem }) {
@@ -83,7 +81,7 @@ function TotDockForEntry(props: {
         <View className="flex-row items-center gap-2.5 px-3.5 py-2.5">
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={gt("Open {name}''s desk", { name: entry.displayName })}
+            accessibilityLabel={gt`Open ${{ name: entry.displayName }}''s desk`}
             hitSlop={8}
             onPress={() => updateTotDock(entry.threadRef, { deskOpen: true })}
           >
@@ -96,14 +94,12 @@ function TotDockForEntry(props: {
           </Text>
           {items.length > 1 ? (
             <Text className="font-sans text-xs text-foreground-muted">
-              {gt("{count, plural, one {{count} waiting} other {{count} waiting}}", {
-                count: items.length,
-              })}
+              {gt`${plural({ count: items.length }, { one: part`${{ count: items.length }} waiting`, other: part`${{ count: items.length }} waiting` })}`}
             </Text>
           ) : null}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={dock.minimized ? gt("Show what's waiting") : gt("Minimize")}
+            accessibilityLabel={dock.minimized ? gt`Show what's waiting` : gt`Minimize`}
             accessibilityState={{ expanded: !dock.minimized }}
             hitSlop={10}
             onPress={() => updateTotDock(entry.threadRef, { minimized: !dock.minimized })}

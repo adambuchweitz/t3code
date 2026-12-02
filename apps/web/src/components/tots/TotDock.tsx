@@ -4,7 +4,7 @@ import {
   totWaitingItems,
   totWaitingItemTitle,
 } from "@t3tools/client-runtime/tots/logic";
-import { useGT, useMessages } from "gt-react";
+import { useGT, useMessages, plural, part } from "gt-react";
 import { ChevronDownIcon, ChevronRightIcon, ChevronUpIcon } from "lucide-react";
 
 import { useTotForThread } from "~/state/tots";
@@ -43,15 +43,13 @@ export function TotDock(props: { readonly threadRef: ScopedThreadRef }) {
         </h2>
         {items.length > 1 ? (
           <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-            {gt("{count, plural, one {{count} waiting} other {{count} waiting}}", {
-              count: items.length,
-            })}
+            {gt`${plural({ count: items.length }, { one: part`${{ count: items.length }} waiting`, other: part`${{ count: items.length }} waiting` })}`}
           </span>
         ) : null}
         <Button
           size="icon-xs"
           variant="ghost-muted"
-          aria-label={dock.minimized ? gt("Show what's waiting") : gt("Minimize")}
+          aria-label={dock.minimized ? gt`Show what's waiting` : gt`Minimize`}
           aria-expanded={!dock.minimized}
           onClick={() => setTotDockMinimized(props.threadRef, !dock.minimized)}
         >

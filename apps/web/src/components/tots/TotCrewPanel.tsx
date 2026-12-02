@@ -54,8 +54,8 @@ export function TotCrewPanel(props: {
           <div key={index} className="flex flex-wrap items-center gap-2">
             <div className="min-w-32 flex-1">
               <Input
-                aria-label={gt("Crew role")}
-                placeholder={gt("Reviews", { $context: "example crew role name" })}
+                aria-label={gt`Crew role`}
+                placeholder={gt({ context: "example crew role name" })`Reviews`}
                 maxLength={60}
                 value={row.role}
                 onChange={(event) => replace(index, { role: event.currentTarget.value })}
@@ -76,9 +76,7 @@ export function TotCrewPanel(props: {
             <Button
               variant="ghost-muted"
               size="icon-xs"
-              aria-label={
-                row.role ? gt("Remove {role}", { role: row.role }) : gt("Remove this role")
-              }
+              aria-label={row.role ? gt`Remove ${{ role: row.role }}` : gt`Remove this role`}
               onClick={() => onChange(value.filter((_, i) => i !== index))}
             >
               <Trash2Icon />

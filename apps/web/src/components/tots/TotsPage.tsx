@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { T, useGT, useMessages } from "gt-react";
+import { T, useGT, useMessages, plural, part } from "gt-react";
 import { PencilIcon, PlusIcon } from "lucide-react";
 
 import { isElectron } from "~/env";
@@ -44,7 +44,7 @@ function TotTile({ entry }: { readonly entry: TotEntry }) {
       <button
         type="button"
         data-testid="tot-tile"
-        aria-label={gt("Open {name}, {state}", { name: entry.displayName, state: stateLabel })}
+        aria-label={gt`Open ${{ name: entry.displayName }}, ${{ state: stateLabel }}`}
         className="flex w-full min-w-0 items-center gap-3 rounded-lg border bg-card p-3 pr-10 text-left hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-ring"
         onClick={() =>
           void navigate({
@@ -71,14 +71,12 @@ function TotTile({ entry }: { readonly entry: TotEntry }) {
           </span>
           {thread ? (
             <span className="truncate text-xs text-muted-foreground">
-              {thread.archivedAt ? gt("Archived: {title}", { title: thread.title }) : thread.title}
+              {thread.archivedAt ? gt`Archived: ${{ title: thread.title }}` : thread.title}
             </span>
           ) : null}
           {tot.wakesHeld > 0 ? (
             <span className="truncate text-xs text-warning-foreground">
-              {gt("{count, plural, one {{count} wake waiting} other {{count} wakes waiting}}", {
-                count: tot.wakesHeld,
-              })}
+              {gt`${plural({ count: tot.wakesHeld }, { one: part`${{ count: tot.wakesHeld }} wake waiting`, other: part`${{ count: tot.wakesHeld }} wakes waiting` })}`}
             </span>
           ) : null}
         </span>
@@ -89,7 +87,7 @@ function TotTile({ entry }: { readonly entry: TotEntry }) {
             <Button
               variant="ghost-muted"
               size="icon-xs"
-              aria-label={gt("Edit {name}", { name: entry.displayName })}
+              aria-label={gt`Edit ${{ name: entry.displayName }}`}
               className="absolute top-2 right-2"
               onClick={() => openTotDialog({ kind: "thread", threadRef: entry.threadRef })}
             />

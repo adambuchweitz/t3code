@@ -15,7 +15,7 @@ import {
   type TotVoice,
   type TotWakeSettings,
 } from "@t3tools/contracts";
-import { T, useGT, useMessages, Var } from "gt-react";
+import { T, useGT, useMessages, Var, plural, part } from "gt-react";
 import { useState } from "react";
 
 import { useThreadShells } from "~/state/entities";
@@ -105,8 +105,8 @@ function PickThreadTotDialog() {
         </DialogHeader>
         <DialogPanel>
           <Select value={threadKey} onValueChange={(value) => setThreadKey(value)}>
-            <SelectTrigger aria-label={gt("Thread")}>
-              <SelectValue>{() => gt("Choose a recent thread")}</SelectValue>
+            <SelectTrigger aria-label={gt`Thread`}>
+              <SelectValue>{() => gt`Choose a recent thread`}</SelectValue>
             </SelectTrigger>
             <SelectPopup>
               {candidates.map((thread) => (
@@ -178,7 +178,7 @@ function TotFormDialog(props: {
     toastManager.add({
       type: "error",
       title,
-      description: error instanceof Error ? error.message : gt("Try again."),
+      description: error instanceof Error ? error.message : gt`Try again.`,
     });
   };
 
@@ -228,7 +228,7 @@ function TotFormDialog(props: {
       closeTotDialog();
       return;
     }
-    fail(tot ? gt("Couldn't save the Tot") : gt("Couldn't make the Tot"), result);
+    fail(tot ? gt`Couldn't save the Tot` : gt`Couldn't make the Tot`, result);
   };
 
   const release = async () => {
@@ -240,7 +240,7 @@ function TotFormDialog(props: {
       closeTotDialog();
       return;
     }
-    fail(gt("Couldn't turn it back into a thread"), result);
+    fail(gt`Couldn't turn it back into a thread`, result);
   };
 
   return (
@@ -253,21 +253,19 @@ function TotFormDialog(props: {
       <DialogPopup className="max-w-lg">
         <DialogHeader>
           <DialogTitle>
-            {tot ? gt("Edit {name}", { name: existing?.displayName ?? "" }) : gt("Make this a Tot")}
+            {tot ? gt`Edit ${{ name: existing?.displayName ?? "" }}` : gt`Make this a Tot`}
           </DialogTitle>
           <DialogDescription>
             {tot
-              ? gt("Changes to its job, voice and charter apply from its next turn.")
-              : gt(
-                  "Its history and automations carry on. From its next turn it knows its job, voice and charter.",
-                )}
+              ? gt`Changes to its job, voice and charter apply from its next turn.`
+              : gt`Its history and automations carry on. From its next turn it knows its job, voice and charter.`}
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>
           {existing ? (
             <div className="mb-5">
               <ToggleGroup
-                aria-label={gt("Section", { $context: "Tot settings section" })}
+                aria-label={gt({ context: "Tot settings section" })`Section`}
                 variant="segmented"
                 value={[section]}
                 onValueChange={(next) => {
@@ -328,7 +326,7 @@ function TotFormDialog(props: {
                 <label className="flex items-center gap-2 text-xs text-muted-foreground">
                   <T>Use its own name</T>
                   <Switch
-                    aria-label={gt("Use its own name")}
+                    aria-label={gt`Use its own name`}
                     checked={nameEnabled}
                     onCheckedChange={setNameEnabled}
                   />
@@ -355,7 +353,7 @@ function TotFormDialog(props: {
                 <T context="the Tot's role">Job</T>
               </Label>
               <ToggleGroup
-                aria-label={gt("Job", { $context: "the Tot's role" })}
+                aria-label={gt({ context: "the Tot's role" })`Job`}
                 variant="segmented"
                 value={[job]}
                 onValueChange={(next) => {
@@ -378,7 +376,7 @@ function TotFormDialog(props: {
                 <T context="how the Tot talks">Voice</T>
               </Label>
               <ToggleGroup
-                aria-label={gt("Voice", { $context: "how the Tot talks" })}
+                aria-label={gt({ context: "how the Tot talks" })`Voice`}
                 variant="segmented"
                 value={[voice]}
                 onValueChange={(next) => {
@@ -406,24 +404,19 @@ function TotFormDialog(props: {
               </Label>
               <TotCharterEditor
                 value={charter}
-                ariaLabel={gt("Charter", { $context: "the Tot's standing instructions" })}
-                placeholder={gt(
-                  "What it looks after, the rules it must follow, and what matters right now.",
-                )}
+                ariaLabel={gt({ context: "the Tot's standing instructions" })`Charter`}
+                placeholder={gt`What it looks after, the rules it must follow, and what matters right now.`}
                 onChange={setCharter}
               />
               {charter.length > TOT_CHARTER_MAX_LENGTH ? (
                 <p className="text-xs text-destructive-foreground" role="alert">
-                  {gt(
-                    "{count, plural, one {{count} characters over the limit.} other {{count} characters over the limit.}}",
-                    { count: charter.length - TOT_CHARTER_MAX_LENGTH },
-                  )}
+                  {gt`${plural({ count: charter.length - TOT_CHARTER_MAX_LENGTH }, { one: part`${{ count: charter.length - TOT_CHARTER_MAX_LENGTH }} characters over the limit.`, other: part`${{ count: charter.length - TOT_CHARTER_MAX_LENGTH }} characters over the limit.` })}`}
                 </p>
               ) : null}
               <p className="text-xs text-muted-foreground">
                 {tot?.charterProposal && charter !== opened.charter
-                  ? gt("Saving this dismisses the change the Tot proposed.")
-                  : gt("Sent to the Tot on every turn, so shorter is better.")}
+                  ? gt`Saving this dismisses the change the Tot proposed.`
+                  : gt`Sent to the Tot on every turn, so shorter is better.`}
               </p>
             </div>
           </div>
@@ -452,7 +445,7 @@ function TotFormDialog(props: {
             }
             onClick={() => void save()}
           >
-            {tot ? gt("Save") : gt("Make it a Tot")}
+            {tot ? gt`Save` : gt`Make it a Tot`}
           </Button>
         </DialogFooter>
       </DialogPopup>

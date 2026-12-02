@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { T, useGT, useMessages, Var } from "gt-react";
+import { T, useGT, useMessages, Var, plural, part } from "gt-react";
 import { ChevronRightIcon, PencilIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
@@ -113,10 +113,7 @@ function FinishedCrew(props: {
     if (failed > 0) {
       toastManager.add({
         type: "error",
-        title: gt("Couldn't settle {failed} of {total} finished threads", {
-          failed,
-          total: results.length,
-        }),
+        title: gt`Couldn't settle ${{ failed }} of ${{ total: results.length }} finished threads`,
       });
     }
   };
@@ -130,9 +127,7 @@ function FinishedCrew(props: {
           onClick={() => setOpen((value) => !value)}
         >
           <ChevronRightIcon className={cn("size-3.5", open && "rotate-90")} />
-          {gt("{count, plural, one {{count} finished} other {{count} finished}}", {
-            count: props.threads.length,
-          })}
+          {gt`${plural({ count: props.threads.length }, { one: part`${{ count: props.threads.length }} finished`, other: part`${{ count: props.threads.length }} finished` })}`}
         </button>
         <Button
           size="xs"
@@ -151,7 +146,7 @@ function FinishedCrew(props: {
               entry={props.entry}
               title={thread.title}
               threadId={thread.id}
-              label={gt("Done", { $context: "finished crew thread" })}
+              label={gt({ context: "finished crew thread" })`Done`}
               tone="quiet"
             />
           ))}
@@ -201,7 +196,7 @@ export function TotDesk(props: { readonly entry: TotEntry; readonly workspace: R
         <Button
           size="icon-xs"
           variant="ghost-muted"
-          aria-label={gt("Edit {name}", { name: entry.displayName })}
+          aria-label={gt`Edit ${{ name: entry.displayName }}`}
           onClick={() => openTotDialog({ kind: "thread", threadRef: entry.threadRef })}
         >
           <PencilIcon />
@@ -209,7 +204,7 @@ export function TotDesk(props: { readonly entry: TotEntry; readonly workspace: R
       </div>
 
       {items.length === 0 ? null : (
-        <DeskSection title={gt("Waiting on you")}>
+        <DeskSection title={gt`Waiting on you`}>
           <ul className="grid list-none gap-0.5">
             {items.map((item) => (
               <li key={item.id}>
@@ -226,7 +221,7 @@ export function TotDesk(props: { readonly entry: TotEntry; readonly workspace: R
         </DeskSection>
       )}
 
-      <DeskSection title={gt("Crew", { $context: "threads a Tot started" })}>
+      <DeskSection title={gt({ context: "threads a Tot started" })`Crew`}>
         {crew.active.length === 0 ? (
           <p className="text-xs text-muted-foreground">
             <T>Nobody's out on a job.</T>
@@ -248,7 +243,7 @@ export function TotDesk(props: { readonly entry: TotEntry; readonly workspace: R
         {crew.finished.length === 0 ? null : <FinishedCrew entry={entry} threads={crew.finished} />}
       </DeskSection>
 
-      <DeskSection title={gt("Charter", { $context: "the Tot's standing instructions" })}>
+      <DeskSection title={gt({ context: "the Tot's standing instructions" })`Charter`}>
         {tot.charter.trim() === "" ? (
           <p className="text-xs text-muted-foreground">
             <T>No charter yet.</T>
@@ -260,7 +255,7 @@ export function TotDesk(props: { readonly entry: TotEntry; readonly workspace: R
         )}
       </DeskSection>
 
-      <DeskSection title={gt("Wakes", { $context: "Tot settings section, when it wakes up" })}>
+      <DeskSection title={gt({ context: "Tot settings section, when it wakes up" })`Wakes`}>
         <p className="text-xs text-foreground/90">
           {nextWake?.nextRunAt ? (
             <T>
@@ -270,29 +265,21 @@ export function TotDesk(props: { readonly entry: TotEntry; readonly workspace: R
               </Var>
             </T>
           ) : (
-            gt("No wake scheduled")
+            gt`No wake scheduled`
           )}
           {tot.wakeSettings.quietHours === null
             ? ""
-            : ` · ${gt("Quiet {start} to {end}", {
-                start: tot.wakeSettings.quietHours.start,
-                end: tot.wakeSettings.quietHours.end,
-              })}`}
+            : ` · ${gt`Quiet ${{ start: tot.wakeSettings.quietHours.start }} to ${{ end: tot.wakeSettings.quietHours.end }}`}`}
         </p>
         {tot.watchedThreadIds.length === 0 && tot.wakesHeld === 0 ? null : (
           <p className="text-xs text-muted-foreground">
             {[
               tot.watchedThreadIds.length === 0
                 ? null
-                : gt(
-                    "{count, plural, one {Watching {count} thread} other {Watching {count} threads}}",
-                    { count: tot.watchedThreadIds.length },
-                  ),
+                : gt`${plural({ count: tot.watchedThreadIds.length }, { one: part`Watching ${{ count: tot.watchedThreadIds.length }} thread`, other: part`Watching ${{ count: tot.watchedThreadIds.length }} threads` })}`,
               tot.wakesHeld === 0
                 ? null
-                : gt("{count, plural, one {{count} wake waiting} other {{count} wakes waiting}}", {
-                    count: tot.wakesHeld,
-                  }),
+                : gt`${plural({ count: tot.wakesHeld }, { one: part`${{ count: tot.wakesHeld }} wake waiting`, other: part`${{ count: tot.wakesHeld }} wakes waiting` })}`,
             ]
               .filter(Boolean)
               .join(" · ")}
