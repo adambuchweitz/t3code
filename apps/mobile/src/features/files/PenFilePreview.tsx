@@ -33,13 +33,13 @@ export function PenFilePreview({ contents }: { readonly contents: string | null 
     return (
       <View className="flex-1 items-center justify-center bg-sheet px-6">
         <EmptyState
-          title={gt("Pen preview unavailable")}
+          title={gt`Pen preview unavailable`}
           detail={
             contents === null
-              ? gt("This file is too large to preview. Open Source to read it.")
+              ? gt`This file is too large to preview. Open Source to read it.`
               : document
-                ? gt("This Pen file has no artboards.")
-                : gt("The Pen file format is invalid or unsupported.")
+                ? gt`This Pen file has no artboards.`
+                : gt`The Pen file format is invalid or unsupported.`
           }
         />
       </View>
@@ -54,7 +54,7 @@ export function PenFilePreview({ contents }: { readonly contents: string | null 
         <View className="flex-row items-center gap-2 border-b border-border px-3 py-2">
           <ControlPill
             icon="chevron.left"
-            accessibilityLabel={gt("Previous artboard")}
+            accessibilityLabel={gt`Previous artboard`}
             disabled={!previous}
             onPress={() => setSelectedId(previous?.id ?? null)}
           />
@@ -63,14 +63,14 @@ export function PenFilePreview({ contents }: { readonly contents: string | null 
           </Text>
           <ControlPill
             icon="chevron.right"
-            accessibilityLabel={gt("Next artboard")}
+            accessibilityLabel={gt`Next artboard`}
             disabled={!next}
             onPress={() => setSelectedId(next?.id ?? null)}
           />
         </View>
       ) : null}
       {preview.partial ? (
-        <FilePreviewNotice>{gt("Some layers could not be rendered.")}</FilePreviewNotice>
+        <FilePreviewNotice>{gt`Some layers could not be rendered.`}</FilePreviewNotice>
       ) : null}
       <WebView
         key={artboard.id}
