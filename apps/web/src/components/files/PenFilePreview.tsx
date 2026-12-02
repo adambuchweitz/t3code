@@ -22,16 +22,16 @@ export default function PenFilePreview({ contents }: { readonly contents: string
     return (
       <div className="flex min-h-0 flex-1 items-center justify-center p-4 text-center text-sm text-muted-foreground">
         {contents === null
-          ? gt("This file is too large to preview. Open Source to read it.")
+          ? gt`This file is too large to preview. Open Source to read it.`
           : document
-            ? gt("This Pen file has no artboards.")
-            : gt("The Pen file format is invalid or unsupported.")}
+            ? gt`This Pen file has no artboards.`
+            : gt`The Pen file format is invalid or unsupported.`}
       </div>
     );
   }
 
   return (
-    <section aria-label={gt("Pen file preview")} className="flex min-h-0 flex-1 flex-col">
+    <section aria-label={gt`Pen file preview`} className="flex min-h-0 flex-1 flex-col">
       {document.artboards.length > 1 ? (
         <div className="border-b px-3 py-2">
           <Select
@@ -39,7 +39,7 @@ export default function PenFilePreview({ contents }: { readonly contents: string
             onValueChange={setSelectedId}
             items={document.artboards.map(({ id, label }) => ({ value: id, label }))}
           >
-            <SelectTrigger aria-label={gt("Artboard")} size="sm">
+            <SelectTrigger aria-label={gt`Artboard`} size="sm">
               <SelectValue />
             </SelectTrigger>
             <SelectPopup>
@@ -54,7 +54,7 @@ export default function PenFilePreview({ contents }: { readonly contents: string
       ) : null}
       {preview.partial ? (
         <p className="border-b px-3 py-2 text-xs text-muted-foreground">
-          {gt("Some layers could not be rendered.")}
+          {gt`Some layers could not be rendered.`}
         </p>
       ) : null}
       <iframe
