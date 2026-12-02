@@ -7,19 +7,19 @@ import { useLocalStorage } from "./useLocalStorage";
 export const CLEAR_THE_DECKS_DURATIONS = {
   hour: {
     label: msg("1 hour"),
-    shortLabel: msg("1h", { $context: "abbreviated snooze duration of one hour" }),
+    shortLabel: msg({ context: "abbreviated snooze duration of one hour" })`1h`,
     sendTooltip: msg("Clear the decks: Snooze for 1 hour, then open the next attention thread."),
     sendDescription: msg("Send, snooze for 1 hour, and open the next attention thread."),
   },
   "three-hours": {
     label: msg("3 hours"),
-    shortLabel: msg("3h", { $context: "abbreviated snooze duration of three hours" }),
+    shortLabel: msg({ context: "abbreviated snooze duration of three hours" })`3h`,
     sendTooltip: msg("Clear the decks: Snooze for 3 hours, then open the next attention thread."),
     sendDescription: msg("Send, snooze for 3 hours, and open the next attention thread."),
   },
   tomorrow: {
     label: msg("Tomorrow morning"),
-    shortLabel: msg("Tomorrow", { $context: "snooze until tomorrow morning" }),
+    shortLabel: msg({ context: "snooze until tomorrow morning" })`Tomorrow`,
     sendTooltip: msg(
       "Clear the decks: Snooze until tomorrow morning, then open the next attention thread.",
     ),
