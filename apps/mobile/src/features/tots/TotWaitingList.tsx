@@ -73,10 +73,7 @@ export function TotWaitingList() {
               character={entry.tot.character}
               pose="needs"
               title={totWaitingItemTitle(item, entry.displayName, entry.tot.voice, messages)}
-              detail={gt("{place} · {time} ago", {
-                place: totPlaceLabel(entry),
-                time: relativeTime(at, undefined, messages),
-              })}
+              detail={gt`${{ place: totPlaceLabel(entry) }} · ${{ time: relativeTime(at, undefined, messages) }} ago`}
               onPress={() => {
                 updateTotDock(entry.threadRef, { openItemId: item.id, minimized: false });
                 openThread(entry.environmentId, entry.threadId);

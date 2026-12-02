@@ -130,7 +130,7 @@ export function ThreadHeader(props: {
   const actions: AppBarAction[] = [];
   if (props.onOpenTotDesk) {
     actions.push({
-      accessibilityLabel: gt("Open desk"),
+      accessibilityLabel: gt`Open desk`,
       icon: "face.smiling",
       onPress: props.onOpenTotDesk,
     });

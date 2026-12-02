@@ -70,7 +70,7 @@ export function startTotRequestNotifications(
           ),
         },
         actionProps: {
-          children: m(msg("Open", { $context: "verb, opens the Tot's thread" })),
+          children: m(msg({ context: "verb, opens the Tot's thread" })`Open`),
           onClick: () => {
             toastManager.close(toastId);
             open(environmentId, threadId);

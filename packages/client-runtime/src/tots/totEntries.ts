@@ -12,7 +12,7 @@ import type {
 import * as Option from "effect/Option";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import type { M } from "gt-i18n";
 
 import type { EnvironmentPresentation } from "../connection/presentation.ts";
 import { scopeProjectRef, scopeThreadRef } from "../environment/index.ts";
@@ -144,14 +144,14 @@ type TotCrewNeed = "approval" | "input" | "request";
 const isCrewNeed = (status: TotThreadStatus): status is TotCrewNeed =>
   status === "approval" || status === "input" || status === "request";
 
-function totCrewNeedLabel(title: string, need: TotCrewNeed, resolve: MFunctionType): string {
+function totCrewNeedLabel(title: string, need: TotCrewNeed, resolve: M): string {
   switch (need) {
     case "approval":
-      return resolve(msg("{title} needs approval", { title }));
+      return resolve(msg`${{ title }} needs approval`);
     case "input":
-      return resolve(msg("{title} has a question", { title }));
+      return resolve(msg`${{ title }} has a question`);
     case "request":
-      return resolve(msg("{title} needs an answer", { title }));
+      return resolve(msg`${{ title }} needs an answer`);
   }
 }
 
@@ -159,10 +159,10 @@ function totCrewNeedLabel(title: string, need: TotCrewNeed, resolve: MFunctionTy
 export function totLocationLabel(
   projectName: string | null,
   machineLabel: string | null,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string {
   if (projectName && machineLabel) {
-    return resolve(msg("{project} on {machine}", { project: projectName, machine: machineLabel }));
+    return resolve(msg`${{ project: projectName }} on ${{ machine: machineLabel }}`);
   }
   return projectName || machineLabel || "";
 }
@@ -181,7 +181,7 @@ export function totWaitingQueue<T extends EnvironmentThreadShell>(
     readonly threads: ReadonlyArray<T>;
     readonly threadStatus: (thread: T) => TotThreadStatus;
   },
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ) {
   const items = input.entries
     .flatMap((entry) =>
