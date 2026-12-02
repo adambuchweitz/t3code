@@ -348,7 +348,7 @@ export function BranchToolbarBranchSelector({
       : [];
   const filteredGitButlerItems = gitButlerItems.filter((item) =>
     (item === GITBUTLER_WORKSPACE_ITEM
-      ? gt("Whole GitButler workspace")
+      ? gt`Whole GitButler workspace`
       : item.slice(GITBUTLER_BRANCH_PREFIX.length)
     )
       .toLowerCase()
@@ -617,10 +617,7 @@ export function BranchToolbarBranchSelector({
         toastManager.add(
           stackedThreadToast({
             type: "error",
-            title: gt(
-              "{action, select, apply {Failed to apply GitButler branch} other {Failed to create GitButler branch}}",
-              { action },
-            ),
+            title: gt`${select({ action }, { apply: part`Failed to apply GitButler branch`, other: part`Failed to create GitButler branch` })}`,
             description: toBranchActionErrorMessage(squashAtomCommandFailure(result)),
           }),
         );
@@ -634,20 +631,15 @@ export function BranchToolbarBranchSelector({
     if (gitButlerSections.appliedStacks.length <= 1) {
       toastManager.add({
         type: "info",
-        title: gt("Keep at least one stack applied"),
-        description: gt(
-          "Unapplying the last stack checks out the target branch. Use GitButler directly to leave the workspace.",
-        ),
+        title: gt`Keep at least one stack applied`,
+        description: gt`Unapplying the last stack checks out the target branch. Use GitButler directly to leave the workspace.`,
       });
       return;
     }
     handleOpenChange(false);
     void readLocalApi()
       ?.dialogs.confirm(
-        gt(
-          "Unapply this stack?\n\nBranches: {branches}\n\nThis removes the whole stack from the working tree for every thread and agent sharing this checkout. You can apply it again later.",
-          { branches: stack.join(", ") },
-        ),
+        gt`Unapply this stack?\n\nBranches: ${{ branches: stack.join(", ") }}\n\nThis removes the whole stack from the working tree for every thread and agent sharing this checkout. You can apply it again later.`,
         { variant: "destructive" },
       )
       .then((confirmed) => {
@@ -661,7 +653,7 @@ export function BranchToolbarBranchSelector({
             toastManager.add(
               stackedThreadToast({
                 type: "error",
-                title: gt("Failed to unapply GitButler stack"),
+                title: gt`Failed to unapply GitButler stack`,
                 description: toBranchActionErrorMessage(squashAtomCommandFailure(result)),
               }),
             );
@@ -962,6 +954,7 @@ export function BranchToolbarBranchSelector({
                 ? branchStatusQuery.data.workspace
                 : null,
               activeGitButlerBranch,
+              messages,
             ),
       resolvedActiveBranchIsRemote,
       startFromOrigin,
@@ -1073,9 +1066,7 @@ export function BranchToolbarBranchSelector({
                 aria-description={
                   branch === null
                     ? undefined
-                    : gt("Applied branch. {shortcut} to unapply its stack.", {
-                        shortcut: "Alt+Enter",
-                      })
+                    : gt`Applied branch. ${{ shortcut: "Alt+Enter" }} to unapply its stack.`
                 }
                 onClick={() => selectPickerItem(itemValue)}
               >
@@ -1083,7 +1074,7 @@ export function BranchToolbarBranchSelector({
                 <MiddleTruncate
                   value={
                     itemValue === GITBUTLER_WORKSPACE_ITEM
-                      ? gt("Whole GitButler workspace")
+                      ? gt`Whole GitButler workspace`
                       : itemValue.slice(GITBUTLER_BRANCH_PREFIX.length)
                   }
                 />
@@ -1100,7 +1091,7 @@ export function BranchToolbarBranchSelector({
                   <Button
                     variant="ghost"
                     size="icon-xs"
-                    aria-label={gt("Unapply stack containing {branch}", { branch })}
+                    aria-label={gt`Unapply stack containing ${{ branch }}`}
                     aria-keyshortcuts="Alt+Enter"
                     disabled={
                       !canUnapplyGitButlerBranch ||
@@ -1115,10 +1106,8 @@ export function BranchToolbarBranchSelector({
                 </TooltipTrigger>
                 <TooltipPopup>
                   {gitButlerSections.appliedStacks.length <= 1
-                    ? gt(
-                        "Keep at least one stack applied; use GitButler directly to leave the workspace.",
-                      )
-                    : gt("Unapply stack ({shortcut})", { shortcut: "Alt+Enter" })}
+                    ? gt`Keep at least one stack applied; use GitButler directly to leave the workspace.`
+                    : gt`Unapply stack (${{ shortcut: "Alt+Enter" }})`}
                 </TooltipPopup>
               </Tooltip>
             ) : null}

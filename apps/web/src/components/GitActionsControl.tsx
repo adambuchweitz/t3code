@@ -1580,8 +1580,8 @@ function CheckoutGitActionsControl({
     toastManager.add(
       stackedThreadToast({
         type: "error",
-        title: gt("Could not update held commits"),
-        description: error instanceof Error ? error.message : gt("An error occurred."),
+        title: gt`Could not update held commits`,
+        description: error instanceof Error ? error.message : gt`An error occurred.`,
         ...(threadToastData !== undefined ? { data: threadToastData } : {}),
       }),
     );

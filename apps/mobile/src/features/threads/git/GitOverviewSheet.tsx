@@ -152,6 +152,7 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
     gitStatus.data?.refName ?? selectedThread?.branch ?? null,
     gitStatus.data?.workspace,
     linkedGitButlerBranch,
+    m,
   );
   const currentBranchLabel =
     repository !== undefined

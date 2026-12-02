@@ -4,7 +4,7 @@ import { FitSheet } from "../../../components/ui/FitSheet";
 import { SheetHeader } from "../../../components/ui/SheetHeader";
 import { Button } from "../../../components/ui/Button";
 import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
-import { msg, T, useGT, useMessages, Var } from "gt-react-native";
+import { msg, T, useGT, useMessages, Var, plural, part } from "gt-react-native";
 import { useState } from "react";
 import { ActivityIndicator, Pressable, View } from "react-native";
 import { formatDiffCount } from "@t3tools/client-runtime/diff-count";
@@ -117,7 +117,7 @@ function gitButlerFileNote(file: GitButlerCommitFile, resolve: MessageResolver =
   const count = file.changeIds.length;
   if (file.scope === "locked") {
     if (file.assignedBranch) {
-      return resolve(msg("Assigned to {branch}", { branch: file.assignedBranch }));
+      return resolve(msg`Assigned to ${{ branch: file.assignedBranch }}`);
     }
     return file.changedElsewhere
       ? resolve(msg("Also changed on another branch"))
@@ -126,15 +126,14 @@ function gitButlerFileNote(file: GitButlerCommitFile, resolve: MessageResolver =
   if (file.scope === "mixed") {
     return count > 1
       ? resolve(
-          msg(
-            "{count, plural, one {{count} hunks, some unassigned} other {{count} hunks, some unassigned}}",
-            { count },
-          ),
+          msg`${plural({ count }, { one: part`${{ count }} hunks, some unassigned`, other: part`${{ count }} hunks, some unassigned` })}`,
         )
       : resolve(msg("Partly unassigned"));
   }
   return count > 1
-    ? resolve(msg("{count, plural, one {{count} hunks} other {{count} hunks}}", { count }))
+    ? resolve(
+        msg`${plural({ count }, { one: part`${{ count }} hunks`, other: part`${{ count }} hunks` })}`,
+      )
     : null;
 }
 
@@ -162,7 +161,7 @@ function GitButlerFileGroup(props: {
         </View>
         {selectable.length > 0 ? (
           <Button
-            label={allSelected ? gt("Deselect all") : gt("Select all")}
+            label={allSelected ? gt`Deselect all` : gt`Select all`}
             tone="text"
             onPress={() => onChange(toggleGitButlerCommitFiles(selectable, selected))}
           />
@@ -438,7 +437,7 @@ export function GitCommitSheet(props: GitCommitSheetProps) {
                     <T>A change you chose was edited, committed, or locked.</T>
                   </Text>
                   <Button
-                    label={gt("Remove it")}
+                    label={gt`Remove it`}
                     tone="text"
                     onPress={() =>
                       setGitButlerSelection((selected) =>
@@ -451,36 +450,29 @@ export function GitCommitSheet(props: GitCommitSheetProps) {
               <GitButlerFileGroup
                 title={
                   appliedBranch === null
-                    ? gt("Assigned to this branch")
-                    : gt("Assigned to {branch}", { branch: appliedBranch })
+                    ? gt`Assigned to this branch`
+                    : gt`Assigned to ${{ branch: appliedBranch }}`
                 }
                 files={gitButlerView.assigned}
                 selected={gitButlerSelection}
                 onChange={setGitButlerSelection}
               />
               <GitButlerFileGroup
-                title={gt("Shared, not assigned to a branch")}
-                description={gt("These may belong to another agent or person using this checkout.")}
+                title={gt`Shared, not assigned to a branch`}
+                description={gt`These may belong to another agent or person using this checkout.`}
                 files={gitButlerView.shared}
                 selected={gitButlerSelection}
                 onChange={setGitButlerSelection}
               />
               <GitButlerFileGroup
-                title={gt("Unavailable", { $context: "files that can't be committed here" })}
-                description={gt("Commit these from GitButler.")}
+                title={gt({ context: "files that can't be committed here" })`Unavailable`}
+                description={gt`Commit these from GitButler.`}
                 files={gitButlerView.locked}
                 selected={gitButlerSelection}
                 onChange={setGitButlerSelection}
               />
               <Text className="text-xs text-foreground-muted">
-                {gt(
-                  "{count, plural, one {{count} selected · +{insertions} −{deletions}} other {{count} selected · +{insertions} −{deletions}}}",
-                  {
-                    count: gitButlerView.selectedFileCount,
-                    insertions: formatDiffCount(gitButlerView.insertions),
-                    deletions: formatDiffCount(gitButlerView.deletions),
-                  },
-                )}
+                {gt`${plural({ count: gitButlerView.selectedFileCount }, { one: part`${{ count: gitButlerView.selectedFileCount }} selected · +${{ insertions: formatDiffCount(gitButlerView.insertions) }} −${{ deletions: formatDiffCount(gitButlerView.deletions) }}`, other: part`${{ count: gitButlerView.selectedFileCount }} selected · +${{ insertions: formatDiffCount(gitButlerView.insertions) }} −${{ deletions: formatDiffCount(gitButlerView.deletions) }}` })}`}
               </Text>
             </>
           )}
@@ -504,8 +496,8 @@ export function GitCommitSheet(props: GitCommitSheetProps) {
               <Button
                 label={
                   allSelected
-                    ? gt("Deselect all")
-                    : gt("Select all", { $context: "selects every changed file to commit" })
+                    ? gt`Deselect all`
+                    : gt({ context: "selects every changed file to commit" })`Select all`
                 }
                 tone="text"
                 onPress={() =>

@@ -124,13 +124,10 @@ export function GitBranchesSheet(_props: GitBranchesSheetProps) {
   const disabledExistingBranches = new Set(disabledExistingBranchNames);
   const requestUnapply = (branch: string, stack: readonly string[]) => {
     Dialog.confirm({
-      title: gt("Unapply this stack?"),
-      confirmText: gt("Unapply stack"),
+      title: gt`Unapply this stack?`,
+      confirmText: gt`Unapply stack`,
       destructive: true,
-      message: gt(
-        "Branches: {branches}\n\nThis removes the whole stack from the working tree for every thread and agent sharing this checkout. You can apply it again later.",
-        { branches: stack.join(", ") },
-      ),
+      message: gt`Branches: ${{ branches: stack.join(", ") }}\n\nThis removes the whole stack from the working tree for every thread and agent sharing this checkout. You can apply it again later.`,
       onConfirm: () => {
         void gitActions.onUnapplyGitButlerBranch(branch);
       },
@@ -145,17 +142,15 @@ export function GitBranchesSheet(_props: GitBranchesSheetProps) {
     >
       {isGitButlerWorkspace && gitStatus.data?.workspace?._tag === "gitbutler" ? (
         <ListSection
-          title={gt("GitButler branches")}
+          title={gt`GitButler branches`}
           footer={
             gitButlerSections.appliedStacks.length <= 1
-              ? gt(
-                  "Apply adds branches; unapply removes their stack for everyone. Keep at least one stack applied; use GitButler directly to leave the workspace.",
-                )
-              : gt("Apply adds branches; unapply removes their stack for everyone.")
+              ? gt`Apply adds branches; unapply removes their stack for everyone. Keep at least one stack applied; use GitButler directly to leave the workspace.`
+              : gt`Apply adds branches; unapply removes their stack for everyone.`
           }
         >
           <ListChoiceRow
-            label={gt("Whole GitButler workspace")}
+            label={gt`Whole GitButler workspace`}
             selected={(selectedThread?.gitbutlerBranch ?? null) === null}
             disabled={!canAssociateBranch || busy}
             onPress={() => setAssociation(null)}
@@ -167,8 +162,8 @@ export function GitBranchesSheet(_props: GitBranchesSheetProps) {
                 label={branch}
                 description={
                   stack.length > 1
-                    ? gt("Applied · stack {branch}", { branch: stack.at(-1) })
-                    : gt("Applied", { $context: "GitButler branch applied in the workspace" })
+                    ? gt`Applied · stack ${{ branch: stack.at(-1) }}`
+                    : gt({ context: "GitButler branch applied in the workspace" })`Applied`
                 }
                 selected={(selectedThread?.gitbutlerBranch ?? null) === branch}
                 separated
@@ -176,8 +171,8 @@ export function GitBranchesSheet(_props: GitBranchesSheetProps) {
                 onPress={() => setAssociation(branch)}
                 meta={
                   <Button
-                    label={gt("Unapply", { $context: "verb, remove a GitButler stack" })}
-                    accessibilityLabel={gt("Unapply stack containing {branch}", { branch })}
+                    label={gt({ context: "verb, remove a GitButler stack" })`Unapply`}
+                    accessibilityLabel={gt`Unapply stack containing ${{ branch }}`}
                     disabled={
                       !gitActions.canUnapplyGitButlerBranch ||
                       busy ||

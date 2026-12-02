@@ -5,7 +5,7 @@ import {
 } from "@t3tools/client-runtime/state/vcs";
 import { formatDiffCount } from "@t3tools/client-runtime/diff-count";
 import type { GitButlerCommitFile } from "@t3tools/contracts";
-import { msg, T, useGT, useMessages } from "gt-react";
+import { msg, T, useGT, useMessages, plural, part } from "gt-react";
 import { m, type MessageResolver } from "../i18n/messages";
 
 import { Button } from "./ui/button";
@@ -17,7 +17,7 @@ function fileNote(file: GitButlerCommitFile, resolve: MessageResolver = m) {
   const count = file.changeIds.length;
   if (file.scope === "locked") {
     if (file.assignedBranch) {
-      return resolve(msg("Assigned to {branch}", { branch: file.assignedBranch }));
+      return resolve(msg`Assigned to ${{ branch: file.assignedBranch }}`);
     }
     return file.changedElsewhere
       ? resolve(msg("Also changed on another branch"))
@@ -26,15 +26,14 @@ function fileNote(file: GitButlerCommitFile, resolve: MessageResolver = m) {
   if (file.scope === "mixed") {
     return count > 1
       ? resolve(
-          msg(
-            "{count, plural, one {{count} hunks, some unassigned} other {{count} hunks, some unassigned}}",
-            { count },
-          ),
+          msg`${plural({ count }, { one: part`${{ count }} hunks, some unassigned`, other: part`${{ count }} hunks, some unassigned` })}`,
         )
       : resolve(msg("Partly unassigned"));
   }
   return count > 1
-    ? resolve(msg("{count, plural, one {{count} hunks} other {{count} hunks}}", { count }))
+    ? resolve(
+        msg`${plural({ count }, { one: part`${{ count }} hunks`, other: part`${{ count }} hunks` })}`,
+      )
     : null;
 }
 
@@ -61,7 +60,7 @@ function FileGroup(props: {
         {selectable.length > 0 && (
           <span className="mt-0.5 flex">
             <Checkbox
-              aria-label={gt("Select all: {group}", { group: props.title })}
+              aria-label={gt`Select all: ${{ group: props.title }}`}
               checked={selectedCount === selectable.length}
               indeterminate={selectedCount > 0 && selectedCount < selectable.length}
               onCheckedChange={() => onChange(toggleGitButlerCommitFiles(selectable, selected))}
@@ -84,7 +83,7 @@ function FileGroup(props: {
           >
             {file.scope !== "locked" && (
               <Checkbox
-                aria-label={gt("Include {path}", { path: file.path })}
+                aria-label={gt`Include ${{ path: file.path }}`}
                 checked={isGitButlerCommitFileSelected(file, selected)}
                 onCheckedChange={() => onChange(toggleGitButlerCommitFiles([file], selected))}
               />
@@ -93,7 +92,7 @@ function FileGroup(props: {
               type="button"
               className="flex min-w-0 flex-1 items-center justify-between gap-3 text-left enabled:cursor-pointer"
               disabled={!props.canOpenFile}
-              aria-label={gt("Open {path} in editor", { path: file.path })}
+              aria-label={gt`Open ${{ path: file.path }} in editor`}
               onClick={() => props.onOpenFile(file.path)}
             >
               <StartTruncatedPath
@@ -170,23 +169,21 @@ export function GitButlerCommitFiles(props: {
                   {...group}
                   title={
                     props.branch === null
-                      ? gt("Assigned to this branch")
-                      : gt("Assigned to {branch}", { branch: props.branch })
+                      ? gt`Assigned to this branch`
+                      : gt`Assigned to ${{ branch: props.branch }}`
                   }
                   files={view.assigned}
                 />
                 <FileGroup
                   {...group}
-                  title={gt("Shared, not assigned to a branch")}
-                  description={gt(
-                    "These may belong to another agent or person using this checkout.",
-                  )}
+                  title={gt`Shared, not assigned to a branch`}
+                  description={gt`These may belong to another agent or person using this checkout.`}
                   files={view.shared}
                 />
                 <FileGroup
                   {...group}
-                  title={gt("Unavailable", { $context: "files that can't be committed here" })}
-                  description={gt("Commit these from GitButler.")}
+                  title={gt({ context: "files that can't be committed here" })`Unavailable`}
+                  description={gt`Commit these from GitButler.`}
                   files={view.locked}
                 />
               </div>
@@ -194,9 +191,7 @@ export function GitButlerCommitFiles(props: {
           </div>
           <div className="flex justify-between font-mono">
             <span className="font-sans text-muted-foreground">
-              {gt("{count, plural, one {{count} file selected} other {{count} files selected}}", {
-                count: view.selectedFileCount,
-              })}
+              {gt`${plural({ count: view.selectedFileCount }, { one: part`${{ count: view.selectedFileCount }} file selected`, other: part`${{ count: view.selectedFileCount }} files selected` })}`}
             </span>
             <span>
               <span className="text-diff-addition">+{formatDiffCount(view.insertions)}</span>
