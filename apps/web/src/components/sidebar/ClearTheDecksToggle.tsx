@@ -27,7 +27,7 @@ export function ClearTheDecksToggle() {
             <Button
               size="sm"
               variant={enabled ? "secondary" : "ghost-muted"}
-              aria-label={gt("Clear the decks")}
+              aria-label={gt`Clear the decks`}
               aria-pressed={enabled}
               onClick={() => setEnabled((value) => !value)}
             />
@@ -39,7 +39,7 @@ export function ClearTheDecksToggle() {
           </span>
         </TooltipTrigger>
         <TooltipPopup side="bottom">
-          <div>{enabled ? gt("Clear the decks is on") : gt("Clear the decks")}</div>
+          <div>{enabled ? gt`Clear the decks is on` : gt`Clear the decks`}</div>
           <div>{m(selected.sendDescription)}</div>
         </TooltipPopup>
       </Tooltip>
@@ -49,7 +49,7 @@ export function ClearTheDecksToggle() {
             <Button
               size="sm"
               variant={enabled ? "secondary" : "ghost-muted"}
-              aria-label={gt("Clear the decks snooze duration")}
+              aria-label={gt`Clear the decks snooze duration`}
             />
           }
         >
