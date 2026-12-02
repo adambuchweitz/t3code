@@ -13,7 +13,7 @@ import {
 } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
 import { type ChangeRequestTerminology, sourceControlClients } from "../sourceControlClients.ts";
-import { mFallback, msg, select, part } from "gt-i18n";
+import { mFallback, msg, select, part, plural } from "gt-i18n";
 import type { M } from "gt-i18n";
 import { gitButlerAppliedBranches, isGitButlerWorkspaceRef } from "@t3tools/shared/git";
 
@@ -87,7 +87,7 @@ function gitButlerPublication(status: VcsStatusResult): GitButlerBranchPublicati
 
 function gitButlerPushState(
   status: VcsStatusResult,
-  resolve: MFunctionType,
+  resolve: M,
 ): {
   readonly label: string;
   readonly disabledReason: string | null;
@@ -104,28 +104,28 @@ function gitButlerPushState(
         label:
           remote === undefined
             ? resolve(msg("Publish branch"))
-            : resolve(msg("Publish to {remote}", { remote })),
+            : resolve(msg`Publish to ${{ remote }}`),
         disabledReason: null,
       };
     }
     case "force_required":
       return {
-        label: resolve(msg("Force push", { $context: "verb, git action" })),
+        label: resolve(msg({ context: "verb, git action" })`Force push`),
         disabledReason: null,
       };
     case "up_to_date":
       return {
-        label: resolve(msg("Push", { $context: "verb, git action" })),
+        label: resolve(msg({ context: "verb, git action" })`Push`),
         disabledReason: resolve(msg("Branch is up to date. No commits to push.")),
       };
     case "integrated":
       return {
-        label: resolve(msg("Push", { $context: "verb, git action" })),
+        label: resolve(msg({ context: "verb, git action" })`Push`),
         disabledReason: resolve(msg("Branch is already integrated into the target.")),
       };
     default:
       return {
-        label: resolve(msg("Push", { $context: "verb, git action" })),
+        label: resolve(msg({ context: "verb, git action" })`Push`),
         disabledReason: null,
       };
   }
@@ -136,25 +136,22 @@ function hasNothingToReview(status: VcsStatusResult): boolean {
   return publication === "empty" || publication === "integrated";
 }
 
-function gitButlerViewLabel(status: VcsStatusResult, resolve: MFunctionType): string {
+function gitButlerViewLabel(status: VcsStatusResult, resolve: M): string {
   const { shortLabel } = changeRequestTerminologyFor(status);
   const number = status.pr?.number;
   return status.pr?.isDraft
-    ? resolve(msg("View draft {shortLabel} #{number}", { shortLabel, number }))
-    : resolve(msg("View {shortLabel} #{number}", { shortLabel, number }));
+    ? resolve(msg`View draft ${{ shortLabel }} #${{ number }}`)
+    : resolve(msg`View ${{ shortLabel }} #${{ number }}`);
 }
 
 function gitButlerCandidateLabel(
   status: GitActionStatus,
   candidate: NonNullable<VcsStatusResult["pr"]>,
-  resolve: MFunctionType,
+  resolve: M,
 ): string {
   const { shortLabel } = changeRequestTerminologyFor(status);
   return resolve(
-    msg(
-      "{state, select, closed {Possible closed {shortLabel} #{number} (unconfirmed)} merged {Possible merged {shortLabel} #{number} (unconfirmed)} other {Possible {shortLabel} #{number} (unconfirmed)}}",
-      { state: candidate.state, shortLabel, number: candidate.number },
-    ),
+    msg`${select({ state: candidate.state }, { closed: part`Possible closed ${{ shortLabel }} #${{ number: candidate.number }} (unconfirmed)`, merged: part`Possible merged ${{ shortLabel }} #${{ number: candidate.number }} (unconfirmed)`, other: part`Possible ${{ shortLabel }} #${{ number: candidate.number }} (unconfirmed)` })}`,
   );
 }
 
@@ -180,7 +177,7 @@ export interface GitButlerPublishConfirmation {
 /** Whether `error` is the server asking a person to confirm something before it publishes. */
 export function gitButlerPublishConfirmation(
   error: unknown,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): GitButlerPublishConfirmation | null {
   if (isGitButlerForcePushConfirmationError(error)) {
     return {
@@ -214,7 +211,7 @@ export function gitButlerForcePushRetryAction(action: GitStackedAction): GitStac
 
 export function gitButlerForcePushCopy(
   error: GitButlerForcePushConfirmationError,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): {
   readonly title: string;
   readonly description: string;
@@ -224,9 +221,7 @@ export function gitButlerForcePushCopy(
     const ref = `${target.remote}/${target.branch}`;
     const count = target.overwrittenCommits.length;
     if (count === 0) {
-      return resolve(
-        msg("{ref}: replaces its pushed history with your rewritten commits.", { ref }),
-      );
+      return resolve(msg`${{ ref }}: replaces its pushed history with your rewritten commits.`);
     }
     const commits = target.overwrittenCommits
       .slice(0, 3)
@@ -235,29 +230,21 @@ export function gitButlerForcePushCopy(
       count > commits.length
         ? [
             resolve(
-              msg("{count, plural, one {and {count} more} other {and {count} more}}", {
-                count: count - commits.length,
-              }),
+              msg`${plural({ count: count - commits.length }, { one: part`and ${{ count: count - commits.length }} more`, other: part`and ${{ count: count - commits.length }} more` })}`,
             ),
           ]
         : [];
     return resolve(
-      msg(
-        "{count, plural, one {{ref}: permanently removes {count} commit that this branch does not have:\n{commits}} other {{ref}: permanently removes {count} commits that this branch does not have:\n{commits}}}",
-        { ref, count, commits: [...commits, ...more].join("\n") },
-      ),
+      msg`${plural({ count }, { one: part`${{ ref }}: permanently removes ${{ count }} commit that this branch does not have:\n${{ commits: [...commits, ...more].join("\n") }}`, other: part`${{ ref }}: permanently removes ${{ count }} commits that this branch does not have:\n${{ commits: [...commits, ...more].join("\n") }}` })}`,
     );
   });
   const [only] = error.targets;
   return {
     title:
       error.targets.length === 1 && only
-        ? resolve(msg("Overwrite {ref}?", { ref: `${only.remote}/${only.branch}` }))
+        ? resolve(msg`Overwrite ${{ ref: `${only.remote}/${only.branch}` }}?`)
         : resolve(
-            msg(
-              "{count, plural, one {Overwrite {count} remote branches?} other {Overwrite {count} remote branches?}}",
-              { count: error.targets.length },
-            ),
+            msg`${plural({ count: error.targets.length }, { one: part`Overwrite ${{ count: error.targets.length }} remote branches?`, other: part`Overwrite ${{ count: error.targets.length }} remote branches?` })}`,
           ),
     description: [
       ...(error.staleApproval ? [resolve(msg("The remote changed after you confirmed."))] : []),
@@ -268,32 +255,23 @@ export function gitButlerForcePushCopy(
         ),
       ),
     ].join("\n\n"),
-    confirmLabel: resolve(msg("Force push", { $context: "verb, git action" })),
+    confirmLabel: resolve(msg({ context: "verb, git action" })`Force push`),
   };
 }
 
-function gitButlerHoldLine(hold: GitButlerPublicationHold, resolve: MFunctionType): string {
+function gitButlerHoldLine(hold: GitButlerPublicationHold, resolve: M): string {
   if (hold.commitSha === null) {
     return resolve(
-      msg(
-        "{branch}: T3 Code stopped before checking a commit here, or could not tell whether one landed. It can't tell where that commit is now, so its changes could be on any branch. Review with `git log {branch}`.",
-        { branch: hold.branch },
-      ),
+      msg`${{ branch: hold.branch }}: T3 Code stopped before checking a commit here, or could not tell whether one landed. It can't tell where that commit is now, so its changes could be on any branch. Review with \`git log ${{ branch: hold.branch }}\`.`,
     );
   }
   const short = hold.commitSha.slice(0, 12);
   return hold.found
     ? resolve(
-        msg(
-          "{sha} on {branch}: it may hold changes you didn't choose, possibly someone else's. Review it with `git show {sha}`.",
-          { sha: short, branch: hold.branch },
-        ),
+        msg`${{ sha: short }} on ${{ branch: hold.branch }}: it may hold changes you didn't choose, possibly someone else's. Review it with \`git show ${{ sha: short }}\`.`,
       )
     : resolve(
-        msg(
-          "{sha}, committed to {branch}: it may hold changes you didn't choose, and T3 Code can't find it on an applied branch. An uncommit, squash, or deleted branch does this, so its changes could be anywhere. Review it with `git show {sha}`.",
-          { sha: short, branch: hold.branch },
-        ),
+        msg`${{ sha: short }}, committed to ${{ branch: hold.branch }}: it may hold changes you didn't choose, and T3 Code can't find it on an applied branch. An uncommit, squash, or deleted branch does this, so its changes could be anywhere. Review it with \`git show ${{ sha: short }}\`.`,
       );
 }
 
@@ -303,7 +281,7 @@ const END_HOLD_EFFECT = msg(
 
 export function gitButlerHoldCopy(
   error: GitButlerPublicationHoldError,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): {
   readonly title: string;
   readonly description: string;
@@ -311,19 +289,12 @@ export function gitButlerHoldCopy(
 } {
   return {
     title: resolve(
-      msg(
-        "{count, plural, =1 {Publish a commit T3 Code couldn't confirm?} other {Publish {count} commits T3 Code couldn't confirm?}}",
-        { count: error.holds.length },
-      ),
+      msg`${plural({ count: error.holds.length }, { "=1": part`Publish a commit T3 Code couldn't confirm?`, other: part`Publish ${{ count: error.holds.length }} commits T3 Code couldn't confirm?` })}`,
     ),
     description: [
       ...(error.staleApproval ? [resolve(msg("What you reviewed has changed."))] : []),
       ...error.holds.map((hold) => gitButlerHoldLine(hold, resolve)),
-      resolve(
-        msg("Nothing has been pushed. {endHoldEffect}", {
-          endHoldEffect: resolve(END_HOLD_EFFECT),
-        }),
-      ),
+      resolve(msg`Nothing has been pushed. ${{ endHoldEffect: resolve(END_HOLD_EFFECT) }}`),
     ].join("\n\n"),
     confirmLabel: resolve(msg("Reviewed, publish")),
   };
@@ -334,7 +305,7 @@ export const GIT_BUTLER_END_HOLD_LABEL = msg("End hold, don't publish");
 /** What to show someone reviewing every hold, apart from any push. */
 export function gitButlerHoldReview(
   holds: readonly GitButlerHeldCommit[],
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): {
   readonly title: string;
   readonly description: string;
@@ -350,19 +321,14 @@ export function gitButlerHoldReview(
   const resolutions = holds.flatMap((hold) => hold.resolution ?? []);
   return {
     title: resolve(
-      msg("{count, plural, =1 {A commit is held from publishing} other {{count} holds}}", {
-        count: holds.length,
-      }),
+      msg`${plural({ count: holds.length }, { "=1": part`A commit is held from publishing`, other: part`${{ count: holds.length }} holds` })}`,
     ),
     description: [
       ...holds.map((hold) =>
         hold.possiblyRunningRef === undefined
           ? gitButlerHoldLine(hold, resolve)
           : resolve(
-              msg(
-                "{branch}: T3 Code can't tell whether a commit here is still being made. If a T3 Code server is making it, this clears when it finishes. If that server stopped, this won't clear by itself: make sure no `but commit` is still running in this checkout, review the branch, since a commit may have landed unchecked, then end the hold in a terminal (Git Bash on Windows) with `{command}`.",
-                { branch: hold.branch, command: gitButlerEndHoldCommand(hold.possiblyRunningRef) },
-              ),
+              msg`${{ branch: hold.branch }}: T3 Code can't tell whether a commit here is still being made. If a T3 Code server is making it, this clears when it finishes. If that server stopped, this won't clear by itself: make sure no \`but commit\` is still running in this checkout, review the branch, since a commit may have landed unchecked, then end the hold in a terminal (Git Bash on Windows) with \`${{ command: gitButlerEndHoldCommand(hold.possiblyRunningRef) }}\`.`,
             ),
       ),
       ...(resolutions.length > 0 ? [resolve(END_HOLD_EFFECT)] : []),
@@ -371,11 +337,9 @@ export function gitButlerHoldReview(
   };
 }
 
-function gitButlerCheckingHint(status: VcsStatusResult, resolve: MFunctionType): string {
+function gitButlerCheckingHint(status: VcsStatusResult, resolve: M): string {
   return resolve(
-    msg("Checking for an existing {shortLabel}...", {
-      shortLabel: changeRequestTerminologyFor(status).shortLabel,
-    }),
+    msg`Checking for an existing ${{ shortLabel: changeRequestTerminologyFor(status).shortLabel }}...`,
   );
 }
 
@@ -384,7 +348,7 @@ export function gitButlerMenuItems(
   status: GitActionStatus,
   isBusy: boolean,
   hasRemote: boolean,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): GitActionMenuItem[] {
   const { shortLabel } = changeRequestTerminologyFor(status);
   const canAct = !isBusy && status.refName !== null && hasRemote;
@@ -392,7 +356,7 @@ export function gitButlerMenuItems(
   return [
     {
       id: "commit",
-      label: resolve(msg("Commit", { $context: "verb, git action" })),
+      label: resolve(msg({ context: "verb, git action" })`Commit`),
       disabled: isBusy || !status.hasWorkingTreeChanges,
       icon: "commit",
       kind: "open_dialog",
@@ -416,7 +380,7 @@ export function gitButlerMenuItems(
         }
       : {
           id: "pr",
-          label: resolve(msg("Create {shortLabel}", { shortLabel })),
+          label: resolve(msg`Create ${{ shortLabel }}`),
           disabled: !canAct || status.changeRequestPending === true || hasNothingToReview(status),
           icon: "pr",
           kind: "open_dialog",
@@ -437,7 +401,7 @@ export function gitButlerMenuItems(
       ? [
           {
             id: "pr_candidate" as const,
-            label: resolve(msg("Could not check for a {shortLabel}", { shortLabel })),
+            label: resolve(msg`Could not check for a ${{ shortLabel }}`),
             disabled: true,
             icon: "pr" as const,
             kind: "open_pr" as const,
@@ -449,10 +413,7 @@ export function gitButlerMenuItems(
           {
             id: "held" as const,
             label: resolve(
-              msg(
-                "{count, plural, one {Review {count} commit held from publishing} other {Review {count} commits held from publishing}}",
-                { count: status.workspace.heldCommitCount },
-              ),
+              msg`${plural({ count: status.workspace.heldCommitCount }, { one: part`Review ${{ count: status.workspace.heldCommitCount }} commit held from publishing`, other: part`Review ${{ count: status.workspace.heldCommitCount }} commits held from publishing` })}`,
             ),
             disabled: false,
             icon: "push" as const,
@@ -466,18 +427,18 @@ export function gitButlerMenuItems(
 export function gitButlerQuickAction(
   status: GitActionStatus,
   hasRemote: boolean,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): GitButlerQuickAction {
   // Uncommitted changes in a shared checkout may be anyone's, so a commit always starts by choosing.
   if (status.hasWorkingTreeChanges) {
     return {
-      label: resolve(msg("Commit", { $context: "verb, git action" })),
+      label: resolve(msg({ context: "verb, git action" })`Commit`),
       disabled: false,
       kind: "open_commit",
     };
   }
   const hint = (message: string): GitButlerQuickAction => ({
-    label: resolve(msg("Commit", { $context: "verb, git action" })),
+    label: resolve(msg({ context: "verb, git action" })`Commit`),
     disabled: true,
     kind: "show_hint",
     hint: message,
@@ -485,9 +446,7 @@ export function gitButlerQuickAction(
   if (status.refName === null) {
     return hint(
       resolve(
-        msg("Select an applied GitButler branch to push or create a {shortLabel}.", {
-          shortLabel: changeRequestTerminologyFor(status).shortLabel,
-        }),
+        msg`Select an applied GitButler branch to push or create a ${{ shortLabel: changeRequestTerminologyFor(status).shortLabel }}.`,
       ),
     );
   }
@@ -513,20 +472,14 @@ export function gitButlerQuickAction(
   return hint(
     status.pr
       ? resolve(
-          msg(
-            "{state, select, closed {{shortLabel} #{number} was closed. {reason}} merged {{shortLabel} #{number} was merged. {reason}} other {{shortLabel} #{number} was open. {reason}}}",
-            { state: status.pr.state, shortLabel, number: status.pr.number, reason },
-          ),
+          msg`${select({ state: status.pr.state }, { closed: part`${{ shortLabel }} #${{ number: status.pr.number }} was closed. ${{ reason }}`, merged: part`${{ shortLabel }} #${{ number: status.pr.number }} was merged. ${{ reason }}`, other: part`${{ shortLabel }} #${{ number: status.pr.number }} was open. ${{ reason }}` })}`,
         )
       : status.changeRequestCandidate
         ? resolve(
-            msg(
-              "{shortLabel} #{number} may belong to this branch, but that is unconfirmed. {reason}",
-              { shortLabel, number: status.changeRequestCandidate.number, reason },
-            ),
+            msg`${{ shortLabel }} #${{ number: status.changeRequestCandidate.number }} may belong to this branch, but that is unconfirmed. ${{ reason }}`,
           )
         : status.changeRequestLookupFailed
-          ? resolve(msg("Could not check for a {shortLabel}. {reason}", { shortLabel, reason }))
+          ? resolve(msg`Could not check for a ${{ shortLabel }}. ${{ reason }}`)
           : reason,
   );
 }
@@ -535,16 +488,14 @@ export function gitButlerDisabledReason(
   id: "push" | "pr" | "pr_candidate" | "held",
   status: GitActionStatus,
   hasRemote: boolean,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string {
   if (id === "held") {
     return resolve(msg("Push or create a PR to review them, which also lets you continue."));
   }
   if (id === "pr_candidate") {
     return resolve(
-      msg("The {shortLabel} lookup failed. It retries on the next refresh.", {
-        shortLabel: changeRequestTerminologyFor(status).shortLabel,
-      }),
+      msg`The ${{ shortLabel: changeRequestTerminologyFor(status).shortLabel }} lookup failed. It retries on the next refresh.`,
     );
   }
   if (status.refName === null) {
@@ -558,9 +509,7 @@ export function gitButlerDisabledReason(
   return status.changeRequestPending
     ? gitButlerCheckingHint(status, resolve)
     : resolve(
-        msg("{shortLabel} is unavailable.", {
-          shortLabel: changeRequestTerminologyFor(status).shortLabel,
-        }),
+        msg`${{ shortLabel: changeRequestTerminologyFor(status).shortLabel }} is unavailable.`,
       );
 }
 

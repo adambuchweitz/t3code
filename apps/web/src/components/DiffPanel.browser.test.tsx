@@ -42,7 +42,7 @@ const state = vi.hoisted(() => ({
   },
   toolCallItem: null as unknown,
   config: null as unknown as Atom.Atom<null>,
-  status: null as unknown as ResultAtom<VcsStatusResult>,
+  status: null as unknown as Atom.Writable<AsyncResult.AsyncResult<VcsStatusResult, Error>>,
   statusByCwd: new Map<string, ResultAtom<VcsStatusResult>>(),
   taskFolder: null as ResultAtom<unknown> | null,
   localRefs: null as unknown as ResultAtom<VcsListRefsResult>,
@@ -307,7 +307,9 @@ it.each([
   };
   state.previews.set(null, Atom.make(AsyncResult.success({ ...metadata, sources: [source] })));
   const threadFolderStatus = AsyncResult.getOrThrow(context.registry.get(state.status));
-  state.status = Atom.make(AsyncResult.success({ ...threadFolderStatus, isRepo: false }));
+  state.status = Atom.make<AsyncResult.AsyncResult<VcsStatusResult, Error>>(
+    AsyncResult.success({ ...threadFolderStatus, isRepo: false }),
+  );
   state.project = { ...state.project, trackedFolders: [{}] };
   state.taskFolder = Atom.make(
     AsyncResult.success({
