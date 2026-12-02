@@ -6,7 +6,7 @@ import {
 import type { TotEntry } from "@t3tools/client-runtime/tots/entries";
 import { diffCharterLines } from "@t3tools/client-runtime/tots/logic";
 import { TOT_CHARTER_MAX_LENGTH, type TotCharterProposal } from "@t3tools/contracts";
-import { useGT } from "gt-react-native";
+import { useGT, plural, part } from "gt-react-native";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
 
@@ -59,7 +59,7 @@ export function TotCharterAnswer(props: {
     if (result._tag === "Success" || isAtomCommandInterrupted(result)) return;
     const failure = squashAtomCommandFailure(result);
     setError(
-      failure instanceof Error ? failure.message : gt("Couldn't save your answer. Try again."),
+      failure instanceof Error ? failure.message : gt`Couldn't save your answer. Try again.`,
     );
   };
   const disabled = answering || !canOperate;
@@ -88,7 +88,7 @@ export function TotCharterAnswer(props: {
           multiline
           scrollEnabled
           textAlignVertical="top"
-          accessibilityLabel={gt("Proposed charter for {name}", { name: entry.displayName })}
+          accessibilityLabel={gt`Proposed charter for ${{ name: entry.displayName }}`}
           editable={!disabled}
           value={draft}
           onChangeText={setDraft}
@@ -97,14 +97,11 @@ export function TotCharterAnswer(props: {
       )}
       {tooLong ? (
         <Text accessibilityRole="alert" className="font-sans text-xs text-danger-foreground">
-          {gt(
-            "{count, plural, one {{count} characters over the limit.} other {{count} characters over the limit.}}",
-            { count: draft.length - TOT_CHARTER_MAX_LENGTH },
-          )}
+          {gt`${plural({ count: draft.length - TOT_CHARTER_MAX_LENGTH }, { one: part`${{ count: draft.length - TOT_CHARTER_MAX_LENGTH }} characters over the limit.`, other: part`${{ count: draft.length - TOT_CHARTER_MAX_LENGTH }} characters over the limit.` })}`}
         </Text>
       ) : null}
       <Button
-        label={edited ? gt("Approve with my edits") : gt("Approve")}
+        label={edited ? gt`Approve with my edits` : gt`Approve`}
         tone="primary"
         fullWidth
         disabled={disabled || tooLong}
@@ -116,8 +113,8 @@ export function TotCharterAnswer(props: {
           <Button
             label={
               comparing
-                ? gt("Back to editing")
-                : gt("Compare", { $context: "compare with the current charter" })
+                ? gt`Back to editing`
+                : gt({ context: "compare with the current charter" })`Compare`
             }
             tone="text"
             size="compact"
@@ -127,7 +124,7 @@ export function TotCharterAnswer(props: {
           <View />
         )}
         <Button
-          label={gt("Dismiss")}
+          label={gt`Dismiss`}
           tone="text"
           size="compact"
           disabled={disabled}

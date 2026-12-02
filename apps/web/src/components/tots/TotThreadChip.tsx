@@ -1,7 +1,7 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
-import { msg, useGT, useMessages } from "gt-react";
+import { msg, useGT, useMessages, type Msg } from "gt-react";
 
 import { readThreadShell, useQuietThreadProjection, useQuietThreadShell } from "~/state/entities";
 import { useTotEntries } from "~/state/tots";
@@ -18,10 +18,10 @@ import {
   type TotConnection,
 } from "@t3tools/client-runtime/tots/logic";
 
-const CONNECTION_TEXT: Record<TotConnection, (name: string) => string> = {
-  self: (name) => msg("This thread is {name}. Open Tots", { name }),
-  launched: (name) => msg("{name} started this work. Open {name}", { name }),
-  project: (name) => msg("{name} looks after this project. Open {name}", { name }),
+const CONNECTION_TEXT: Record<TotConnection, (name: string) => string | Msg> = {
+  self: (name) => msg`This thread is ${{ name }}. Open Tots`,
+  launched: (name) => msg`${{ name }} started this work. Open ${{ name }}`,
+  project: (name) => msg`${{ name }} looks after this project. Open ${{ name }}`,
 };
 
 export function TotThreadChip({ threadRef }: { readonly threadRef: ScopedThreadRef }) {
@@ -60,7 +60,7 @@ export function TotThreadChip({ threadRef }: { readonly threadRef: ScopedThreadR
             variant="ghost"
             size="xs"
             data-testid="tot-thread-chip"
-            aria-label={gt("{text}. {state}", { text, state: stateLabel })}
+            aria-label={gt`${{ text }}. ${{ state: stateLabel }}`}
             className="shrink-0"
             onClick={() => {
               if (connection === "self") {

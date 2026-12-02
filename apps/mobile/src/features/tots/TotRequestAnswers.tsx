@@ -31,7 +31,7 @@ function TotResearchSheet(props: {
   const gt = useGT();
   return (
     <Sheet
-      title={gt("Research", { $context: "noun, the Tot's research notes" })}
+      title={gt({ context: "noun, the Tot's research notes" })`Research`}
       onClose={props.onClose}
     >
       <View className="flex-1">
@@ -87,7 +87,7 @@ export function TotRequestAnswers(props: {
     if (result._tag === "Success" || isAtomCommandInterrupted(result)) return;
     const failure = squashAtomCommandFailure(result);
     setError(
-      failure instanceof Error ? failure.message : gt("Couldn't send your answer. Try again."),
+      failure instanceof Error ? failure.message : gt`Couldn't send your answer. Try again.`,
     );
   };
   const disabled = sending || !canOperate;
@@ -98,8 +98,8 @@ export function TotRequestAnswers(props: {
       <TextInput
         multiline
         autoFocus
-        placeholder={gt("Write your answer")}
-        accessibilityLabel={gt("Your answer to {name}", { name: entry.displayName })}
+        placeholder={gt`Write your answer`}
+        accessibilityLabel={gt`Your answer to ${{ name: entry.displayName }}`}
         editable={!disabled}
         value={draft}
         onChangeText={setDraft}
@@ -107,7 +107,7 @@ export function TotRequestAnswers(props: {
         className="max-h-40 min-h-20"
       />
       <Button
-        label={gt("Send answer")}
+        label={gt`Send answer`}
         tone="primary"
         fullWidth
         disabled={disabled || draft.trim() === ""}
@@ -115,7 +115,7 @@ export function TotRequestAnswers(props: {
         onPress={() => void respond(draft.trim())}
       />
       <Button
-        label={gt("Back to the options")}
+        label={gt`Back to the options`}
         tone="text"
         fullWidth
         onPress={() => setWriting(false)}
@@ -135,14 +135,14 @@ export function TotRequestAnswers(props: {
       ))}
       <View className="flex-row flex-wrap justify-between">
         <Button
-          label={gt("Write my own")}
+          label={gt`Write my own`}
           tone="text"
           size="compact"
           disabled={disabled}
           onPress={() => setWriting(true)}
         />
         <Button
-          label={gt("Not needed")}
+          label={gt`Not needed`}
           tone="text"
           size="compact"
           disabled={disabled}
@@ -161,7 +161,7 @@ export function TotRequestAnswers(props: {
       )}
       {request.details === "" ? null : (
         <Button
-          label={gt("Read the research")}
+          label={gt`Read the research`}
           icon="doc.text"
           tone="secondary"
           size="compact"
