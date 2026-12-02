@@ -108,6 +108,7 @@ function useThreadGitControlModel(props: ThreadGitMenuProps) {
       ? gitStatus.workspace
       : null,
     props.gitbutlerBranch,
+    messages,
   );
   const currentBranchLabel = resolvedBranchLabel ?? gt`Detached HEAD`;
   const busy = gitOperationLabel !== null;
@@ -129,7 +130,7 @@ function useThreadGitControlModel(props: ThreadGitMenuProps) {
       return {
         ...action,
         disabled: true,
-        hint: gt("Start the thread to choose changes to commit."),
+        hint: gt`Start the thread to choose changes to commit.`,
       };
     }
     return !canWriteSourceControl &&
