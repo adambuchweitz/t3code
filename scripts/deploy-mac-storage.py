@@ -26,6 +26,9 @@ def create_backup(source, backups, server_plist=None):
     try:
         snapshot = temporary / source.name
         with closing(sqlite3.connect(source.as_uri() + '?mode=ro', uri=True)) as src:
+            # Pin a WAL read snapshot so concurrent writes cannot restart the backup.
+            src.execute('BEGIN')
+            src.execute('SELECT count(*) FROM sqlite_schema').fetchone()
             with closing(sqlite3.connect(snapshot)) as dst:
                 src.backup(dst, pages=4096)
         with closing(sqlite3.connect(snapshot.as_uri() + '?mode=ro', uri=True)) as db:
