@@ -1,5 +1,5 @@
 import type { ScheduledTask, TotWakeSettings } from "@t3tools/contracts";
-import { T, useGT, Var } from "gt-react";
+import { T, useGT, Var, plural, part } from "gt-react";
 import { XIcon } from "lucide-react";
 
 import { useClientSettings } from "~/hooks/useSettings";
@@ -62,10 +62,7 @@ export function TotWakesPanel(props: {
     <div className="grid gap-5">
       {entry.tot.wakesHeld > 0 ? (
         <p className="text-sm text-warning-foreground" role="status">
-          {gt(
-            "{count, plural, one {{count} scheduled wake is waiting.} other {{count} scheduled wakes are waiting.}}",
-            { count: entry.tot.wakesHeld },
-          )}{" "}
+          {gt`${plural({ count: entry.tot.wakesHeld }, { one: part`${{ count: entry.tot.wakesHeld }} scheduled wake is waiting.`, other: part`${{ count: entry.tot.wakesHeld }} scheduled wakes are waiting.` })}`}{" "}
           <T>They'll run as one turn.</T>
         </p>
       ) : null}
@@ -75,7 +72,7 @@ export function TotWakesPanel(props: {
             <T>Quiet hours</T>
           </Label>
           <Switch
-            aria-label={gt("Quiet hours")}
+            aria-label={gt`Quiet hours`}
             checked={quietHours !== null}
             onCheckedChange={(on) =>
               onChange({ ...value, quietHours: on ? DEFAULT_QUIET_HOURS : null })
@@ -90,7 +87,7 @@ export function TotWakesPanel(props: {
                 <div className="w-32">
                   <Input
                     type="time"
-                    aria-label={gt("Quiet hours start")}
+                    aria-label={gt`Quiet hours start`}
                     value={quietHours.start}
                     onChange={(event) => {
                       const start = event.currentTarget.value;
@@ -104,7 +101,7 @@ export function TotWakesPanel(props: {
                 <div className="w-32">
                   <Input
                     type="time"
-                    aria-label={gt("Quiet hours end")}
+                    aria-label={gt`Quiet hours end`}
                     value={quietHours.end}
                     onChange={(event) => {
                       const end = event.currentTarget.value;
@@ -139,7 +136,7 @@ export function TotWakesPanel(props: {
             id="tot-wake-limit"
             type="number"
             min={1}
-            placeholder={gt("No limit")}
+            placeholder={gt`No limit`}
             value={value.dailyWakeLimit ?? ""}
             onChange={(event) => {
               const limit = Number.parseInt(event.currentTarget.value, 10);
@@ -161,8 +158,8 @@ export function TotWakesPanel(props: {
         {boundTasks.length === 0 ? (
           <p className="text-xs text-muted-foreground">
             {tasks.error === null
-              ? gt("None post in this Tot's thread.")
-              : gt("Couldn't load schedules.")}
+              ? gt`None post in this Tot's thread.`
+              : gt`Couldn't load schedules.`}
           </p>
         ) : (
           <ul className="grid list-none gap-3">
@@ -187,13 +184,11 @@ export function TotWakesPanel(props: {
                       </T>
                     </>
                   ) : null}
-                  {task.enabled ? "" : ` · ${gt("paused", { $context: "schedule state" })}`}
+                  {task.enabled ? "" : ` · ${gt({ context: "schedule state" })`paused`}`}
                 </span>
                 <Input
-                  aria-label={gt("Check before {title}", { title: task.title })}
-                  placeholder={gt("Optional check, like: {example}", {
-                    example: "git fetch -q && ! git diff --quiet HEAD @{u}",
-                  })}
+                  aria-label={gt`Check before ${{ title: task.title }}`}
+                  placeholder={gt`Optional check, like: ${{ example: "git fetch -q && ! git diff --quiet HEAD @{u}" }}`}
                   maxLength={2000}
                   value={
                     value.wakeChecks.find((check) => check.scheduledTaskId === task.id)?.command ??
@@ -244,7 +239,7 @@ export function TotWakesPanel(props: {
               <Button
                 variant="ghost-muted"
                 size="icon-xs"
-                aria-label={gt("Stop watching {title}", { title: thread.title })}
+                aria-label={gt`Stop watching ${{ title: thread.title }}`}
                 onClick={() =>
                   void update({
                     environmentId: entry.environmentId,

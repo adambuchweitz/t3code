@@ -10,8 +10,8 @@ import type {
   TotRequest,
   TotVoice,
 } from "@t3tools/contracts";
-import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import { mFallback, msg, plural, part } from "gt-i18n";
+import type { M, Msg } from "gt-i18n";
 
 import type { TotPose } from "./totCharacter.ts";
 
@@ -34,111 +34,107 @@ export type TotState = "needs" | "working" | "idle" | "offline";
 
 export const TOT_STATE_ORDER: ReadonlyArray<TotState> = ["needs", "working", "idle", "offline"];
 
-export const TOT_STATE_LABEL: Record<TotState, string> = {
-  needs: msg("Needs you", { $context: "Tot state" }),
-  working: msg("Busy", { $context: "Tot state" }),
-  idle: msg("Idle", { $context: "Tot state" }),
-  offline: msg("Offline", { $context: "Tot state" }),
+export const TOT_STATE_LABEL: Record<TotState, string | Msg> = {
+  needs: msg({ context: "Tot state" })`Needs you`,
+  working: msg({ context: "Tot state" })`Busy`,
+  idle: msg({ context: "Tot state" })`Idle`,
+  offline: msg({ context: "Tot state" })`Offline`,
 };
 
-const TOT_VOICE_STATE_LABEL: Record<TotVoice, Record<TotState, string>> = {
+const TOT_VOICE_STATE_LABEL: Record<TotVoice, Record<TotState, string | Msg>> = {
   toddler: {
-    needs: msg("Tugging your sleeve", { $context: "Tot state, toddler voice" }),
-    working: msg("Playing", { $context: "Tot state, toddler voice" }),
-    idle: msg("Just looking", { $context: "Tot state, toddler voice" }),
-    offline: msg("Napping", { $context: "Tot state, toddler voice" }),
+    needs: msg({ context: "Tot state, toddler voice" })`Tugging your sleeve`,
+    working: msg({ context: "Tot state, toddler voice" })`Playing`,
+    idle: msg({ context: "Tot state, toddler voice" })`Just looking`,
+    offline: msg({ context: "Tot state, toddler voice" })`Napping`,
   },
   polite: {
-    needs: msg("Needs you", { $context: "Tot state" }),
-    working: msg("Working", { $context: "Tot state" }),
-    idle: msg("Watching", { $context: "Tot state" }),
-    offline: msg("Offline", { $context: "Tot state" }),
+    needs: msg({ context: "Tot state" })`Needs you`,
+    working: msg({ context: "Tot state" })`Working`,
+    idle: msg({ context: "Tot state" })`Watching`,
+    offline: msg({ context: "Tot state" })`Offline`,
   },
   grown_up: TOT_STATE_LABEL,
 };
 
 /** One Tot's own words for its state. Group headings stay in `TOT_STATE_LABEL`, as they mix voices. */
-export function totStateLabel(
-  state: TotState,
-  voice: TotVoice,
-  resolve: MFunctionType = mFallback,
-): string {
+export function totStateLabel(state: TotState, voice: TotVoice, resolve: M = mFallback): string {
   return resolve(TOT_VOICE_STATE_LABEL[voice][state]);
 }
 
 export const TOT_VOICE_OPTIONS: ReadonlyArray<{
   readonly value: TotVoice;
-  readonly label: string;
-  readonly sample: string;
+  readonly label: string | Msg;
+  readonly sample: string | Msg;
 }> = [
   {
     value: "toddler",
-    label: msg("Full toddler", { $context: "Tot voice" }),
+    label: msg({ context: "Tot voice" })`Full toddler`,
     sample: msg("I did it! The checks are all green! Can I merge it? Pleeease?"),
   },
   {
     value: "polite",
-    label: msg("Polite", { $context: "Tot voice" }),
+    label: msg({ context: "Tot voice" })`Polite`,
     sample: msg("The checks passed. I'll merge it when you're happy."),
   },
   {
     value: "grown_up",
-    label: msg("Grown-up", { $context: "Tot voice" }),
+    label: msg({ context: "Tot voice" })`Grown-up`,
     sample: msg("Checks passed. Ready to merge."),
   },
 ];
 
-export const TOT_JOB_LABEL: Record<TotJob, string> = {
+export const TOT_JOB_LABEL: Record<TotJob, string | Msg> = {
   manager: msg("Project manager"),
-  hands_on: msg("Hands-on", { $context: "Tot job, does the work itself" }),
+  hands_on: msg({ context: "Tot job, does the work itself" })`Hands-on`,
 };
 
 export type TotCrewTone = "attention" | "failed" | "active" | "quiet";
 
 /** How a crew thread reads on a Tot's Desk: what needs the user sorts first. */
 export interface TotCrewStatus {
-  readonly label: string;
+  readonly label: string | Msg;
   readonly rank: number;
   readonly tone: TotCrewTone;
 }
 
 const TOT_CREW_STATUS: Record<TotThreadStatus, TotCrewStatus> = {
   approval: {
-    label: msg("Approval", { $context: "crew thread status" }),
+    label: msg({ context: "crew thread status" })`Approval`,
     rank: 0,
     tone: "attention",
   },
-  input: { label: msg("Question", { $context: "crew thread status" }), rank: 0, tone: "attention" },
+  input: { label: msg({ context: "crew thread status" })`Question`, rank: 0, tone: "attention" },
   request: {
-    label: msg("Request", { $context: "crew thread status" }),
+    label: msg({ context: "crew thread status" })`Request`,
     rank: 0,
     tone: "attention",
   },
-  failed: { label: msg("Failed", { $context: "crew thread status" }), rank: 0, tone: "failed" },
+  failed: { label: msg({ context: "crew thread status" })`Failed`, rank: 0, tone: "failed" },
   limited: {
-    label: msg("Limited", { $context: "crew thread status" }),
+    label: msg({ context: "crew thread status" })`Limited`,
     rank: 0,
     tone: "attention",
   },
   preparing: {
-    label: msg("Preparing", { $context: "crew thread status" }),
+    label: msg({ context: "crew thread status" })`Preparing`,
     rank: 1,
     tone: "active",
   },
-  working: { label: msg("Working", { $context: "crew thread status" }), rank: 1, tone: "active" },
-  waiting: { label: msg("Waiting", { $context: "crew thread status" }), rank: 1, tone: "active" },
-  ready: { label: msg("Ready", { $context: "crew thread status" }), rank: 2, tone: "quiet" },
+  working: { label: msg({ context: "crew thread status" })`Working`, rank: 1, tone: "active" },
+  waiting: { label: msg({ context: "crew thread status" })`Waiting`, rank: 1, tone: "active" },
+  ready: { label: msg({ context: "crew thread status" })`Ready`, rank: 2, tone: "quiet" },
   connecting: {
-    label: msg("Connecting", { $context: "crew thread status" }),
+    label: msg({ context: "crew thread status" })`Connecting`,
     rank: 2,
     tone: "quiet",
   },
   reconnecting: {
-    label: msg("Reconnecting", { $context: "crew thread status" }),
+    label: msg({ context: "crew thread status" })`Reconnecting`,
     rank: 2,
     tone: "quiet",
   },
-  offline: { label: msg("Offline", { $context: "crew thread status" }), rank: 2, tone: "quiet" },
+  offline: { label: msg({ context: "crew thread status" })`Offline`, rank: 2, tone: "quiet" },
 };
 
 export const TOT_STATE_POSE: Record<TotState, TotPose> = {
@@ -296,11 +292,11 @@ export function diffCharterLines(before: string, after: string): ReadonlyArray<C
 export function totRequestsHeading(
   displayName: string,
   voice: TotVoice,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string {
   return voice === "toddler"
-    ? resolve(msg("{name} needs you!", { name: displayName }))
-    : resolve(msg("{name} needs you", { name: displayName }));
+    ? resolve(msg`${{ name: displayName }} needs you!`)
+    : resolve(msg`${{ name: displayName }} needs you`);
 }
 
 export function totWakeFoldLabel(
@@ -309,54 +305,37 @@ export function totWakeFoldLabel(
     readonly checkIns: number;
     readonly updates: number;
   },
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string {
   const { checkIns, updates } = input;
   const total = checkIns + updates;
   const headline =
     input.voice === "toddler"
       ? resolve(
-          msg(
-            "{count, plural, =1 {I woke up once. Nothing for you!} other {I woke up {count} times. Nothing for you!}}",
-            { count: total },
-          ),
+          msg`${plural({ count: total }, { "=1": part`I woke up once. Nothing for you!`, other: part`I woke up ${{ count: total }} times. Nothing for you!` })}`,
         )
       : resolve(
-          msg(
-            "{count, plural, one {{count} wake with nothing for you} other {{count} wakes with nothing for you}}",
-            { count: total },
-          ),
+          msg`${plural({ count: total }, { one: part`${{ count: total }} wake with nothing for you`, other: part`${{ count: total }} wakes with nothing for you` })}`,
         );
   const parts =
     checkIns === 0
       ? resolve(
-          msg("{count, plural, one {{count} thread update} other {{count} thread updates}}", {
-            count: updates,
-          }),
+          msg`${plural({ count: updates }, { one: part`${{ count: updates }} thread update`, other: part`${{ count: updates }} thread updates` })}`,
         )
       : updates === 0
         ? resolve(
-            msg("{count, plural, one {{count} check-in} other {{count} check-ins}}", {
-              count: checkIns,
-            }),
+            msg`${plural({ count: checkIns }, { one: part`${{ count: checkIns }} check-in`, other: part`${{ count: checkIns }} check-ins` })}`,
           )
         : resolve(
-            msg(
-              "{checkIns, plural, one {{checkIns} check-in} other {{checkIns} check-ins}}, {updates, plural, one {{updates} thread update} other {{updates} thread updates}}",
-              { checkIns, updates },
-            ),
+            msg`${plural({ checkIns }, { one: part`${{ checkIns }} check-in`, other: part`${{ checkIns }} check-ins` })}, ${plural({ updates }, { one: part`${{ updates }} thread update`, other: part`${{ updates }} thread updates` })}`,
           );
   return `${headline} · ${parts}`;
 }
 
-function totCharterProposalTitle(
-  displayName: string,
-  voice: TotVoice,
-  resolve: MFunctionType,
-): string {
+function totCharterProposalTitle(displayName: string, voice: TotVoice, resolve: M): string {
   return voice === "toddler"
-    ? resolve(msg("{name} wants new house rules!", { name: displayName }))
-    : resolve(msg("{name} proposes a charter change", { name: displayName }));
+    ? resolve(msg`${{ name: displayName }} wants new house rules!`)
+    : resolve(msg`${{ name: displayName }} proposes a charter change`);
 }
 
 export type TotWaitingItem =
@@ -388,7 +367,7 @@ export function totWaitingItemTitle(
   item: TotWaitingItem,
   displayName: string,
   voice: TotVoice,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string {
   return item.kind === "request"
     ? item.request.question

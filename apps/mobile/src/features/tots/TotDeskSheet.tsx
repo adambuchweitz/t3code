@@ -10,7 +10,7 @@ import {
   totWaitingItemTitle,
   type TotCrewTone,
 } from "@t3tools/client-runtime/tots/logic";
-import { T, useGT, useMessages } from "gt-react-native";
+import { T, useGT, useMessages, plural, part } from "gt-react-native";
 import { useState, type ReactNode } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -90,11 +90,8 @@ function FinishedCrew(props: {
     const failed = results.filter((result) => result._tag === "Failure").length;
     if (failed > 0) {
       Dialog.alert(
-        gt("Couldn't settle every thread"),
-        gt("{failed} of {total} finished threads are still open. Try again.", {
-          failed,
-          total: results.length,
-        }),
+        gt`Couldn't settle every thread`,
+        gt`${{ failed }} of ${{ total: results.length }} finished threads are still open. Try again.`,
       );
     }
   };
@@ -113,13 +110,11 @@ function FinishedCrew(props: {
             tintColorClassName="accent-foreground-muted"
           />
           <Text className="font-sans text-sm text-foreground-muted">
-            {gt("{count, plural, one {{count} finished} other {{count} finished}}", {
-              count: props.threads.length,
-            })}
+            {gt`${plural({ count: props.threads.length }, { one: part`${{ count: props.threads.length }} finished`, other: part`${{ count: props.threads.length }} finished` })}`}
           </Text>
         </Pressable>
         <Button
-          label={gt("Settle all")}
+          label={gt`Settle all`}
           tone="text"
           size="compact"
           loading={settling}
@@ -131,7 +126,7 @@ function FinishedCrew(props: {
             <CrewRow
               key={thread.id}
               title={thread.title}
-              label={gt("Done", { $context: "finished crew thread" })}
+              label={gt({ context: "finished crew thread" })`Done`}
               tone="quiet"
               onPress={() => props.onOpen(thread)}
             />
@@ -179,14 +174,10 @@ export function TotDeskSheet(props: { readonly entry: TotEntry; readonly onClose
   const wakeDetails = [
     tot.watchedThreadIds.length === 0
       ? null
-      : gt("{count, plural, one {Watching {count} thread} other {Watching {count} threads}}", {
-          count: tot.watchedThreadIds.length,
-        }),
+      : gt`${plural({ count: tot.watchedThreadIds.length }, { one: part`Watching ${{ count: tot.watchedThreadIds.length }} thread`, other: part`Watching ${{ count: tot.watchedThreadIds.length }} threads` })}`,
     tot.wakesHeld === 0
       ? null
-      : gt("{count, plural, one {{count} wake waiting} other {{count} wakes waiting}}", {
-          count: tot.wakesHeld,
-        }),
+      : gt`${plural({ count: tot.wakesHeld }, { one: part`${{ count: tot.wakesHeld }} wake waiting`, other: part`${{ count: tot.wakesHeld }} wakes waiting` })}`,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -223,7 +214,7 @@ export function TotDeskSheet(props: { readonly entry: TotEntry; readonly onClose
         </View>
 
         {items.length === 0 ? null : (
-          <DeskSection title={gt("Waiting on you")}>
+          <DeskSection title={gt`Waiting on you`}>
             {items.map((item) => (
               <Pressable
                 key={item.id}
@@ -245,7 +236,7 @@ export function TotDeskSheet(props: { readonly entry: TotEntry; readonly onClose
           </DeskSection>
         )}
 
-        <DeskSection title={gt("Crew", { $context: "threads a Tot started" })}>
+        <DeskSection title={gt({ context: "threads a Tot started" })`Crew`}>
           {crew.active.length === 0 ? (
             <Text className="font-sans text-sm text-foreground-muted">
               <T>Nobody's out on a job.</T>
@@ -266,7 +257,7 @@ export function TotDeskSheet(props: { readonly entry: TotEntry; readonly onClose
           )}
         </DeskSection>
 
-        <DeskSection title={gt("Charter", { $context: "the Tot's standing instructions" })}>
+        <DeskSection title={gt({ context: "the Tot's standing instructions" })`Charter`}>
           <Text
             numberOfLines={8}
             className={cn(
@@ -274,27 +265,24 @@ export function TotDeskSheet(props: { readonly entry: TotEntry; readonly onClose
               tot.charter.trim() === "" ? "text-foreground-muted" : "text-foreground-secondary",
             )}
           >
-            {tot.charter.trim() === "" ? gt("No charter yet.") : tot.charter.trim()}
+            {tot.charter.trim() === "" ? gt`No charter yet.` : tot.charter.trim()}
           </Text>
         </DeskSection>
 
-        <DeskSection title={gt("Wakes", { $context: "Tot settings section, when it wakes up" })}>
+        <DeskSection title={gt({ context: "Tot settings section, when it wakes up" })`Wakes`}>
           <Text className="font-sans text-sm text-foreground-secondary">
             {nextWakeAt === undefined
-              ? gt("No wake scheduled")
-              : gt("Next wake in {time}", {
+              ? gt`No wake scheduled`
+              : gt`Next wake in ${{
                   time: relativeTime(
                     new Date(nowMs).toISOString(),
                     Date.parse(nextWakeAt),
                     messages,
                   ),
-                })}
+                }}`}
             {tot.wakeSettings.quietHours === null
               ? ""
-              : ` · ${gt("Quiet {start} to {end}", {
-                  start: tot.wakeSettings.quietHours.start,
-                  end: tot.wakeSettings.quietHours.end,
-                })}`}
+              : ` · ${gt`Quiet ${{ start: tot.wakeSettings.quietHours.start }} to ${{ end: tot.wakeSettings.quietHours.end }}`}`}
           </Text>
           {wakeDetails === "" ? null : (
             <Text className="font-sans text-xs text-foreground-muted">{wakeDetails}</Text>

@@ -26,7 +26,7 @@ export function TotRequestMeta(props: { readonly request: TotRequest }) {
       <T>
         Asked <Var>{formatRelativeTimeLabel(request.askedAt)}</Var>
       </T>
-      {request.blocks === null ? "" : ` · ${gt("Blocks {blocks}", { blocks: request.blocks })}`}
+      {request.blocks === null ? "" : ` · ${gt`Blocks ${{ blocks: request.blocks }}`}`}
     </>
   );
 }
@@ -54,8 +54,8 @@ export function TotRequestCard(props: { readonly entry: TotEntry; readonly reque
     const error = squashAtomCommandFailure(result);
     toastManager.add({
       type: "error",
-      title: gt("Couldn't send your answer"),
-      description: error instanceof Error ? error.message : gt("Try again."),
+      title: gt`Couldn't send your answer`,
+      description: error instanceof Error ? error.message : gt`Try again.`,
     });
   };
   const disabled = sending || !canOperate;
@@ -73,8 +73,8 @@ export function TotRequestCard(props: { readonly entry: TotEntry; readonly reque
       {writing ? (
         <TotCharterEditor
           value={draft}
-          ariaLabel={gt("Your answer to {name}", { name: entry.displayName })}
-          placeholder={gt("Write your answer")}
+          ariaLabel={gt`Your answer to ${{ name: entry.displayName }}`}
+          placeholder={gt`Write your answer`}
           disabled={disabled}
           onChange={setDraft}
         />
@@ -111,7 +111,7 @@ export function TotRequestCard(props: { readonly entry: TotEntry; readonly reque
           aria-pressed={writing}
           onClick={() => setWriting((current) => !current)}
         >
-          {writing ? gt("Back to the options") : gt("Write my own answer")}
+          {writing ? gt`Back to the options` : gt`Write my own answer`}
         </Button>
         {request.details === "" ? null : (
           <Button
@@ -120,7 +120,7 @@ export function TotRequestCard(props: { readonly entry: TotEntry; readonly reque
             aria-expanded={showDetails}
             onClick={() => setShowDetails((current) => !current)}
           >
-            {showDetails ? gt("Hide the research") : gt("Read the research")}
+            {showDetails ? gt`Hide the research` : gt`Read the research`}
           </Button>
         )}
         <Button
