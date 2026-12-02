@@ -398,7 +398,7 @@ async function deploy(candidate) {
       if ($server.CommandLine -notmatch 'server.asar' -or $app.ExecutablePath -notin @(${psQuote(config.originalExecutable)}, ${psQuote(previous?.executable ?? "")})) { throw 'Port owner does not match the expected T3 desktop/server pair. Refusing to stop it.' };
       $process = Get-Process -Id $app.ProcessId;
       if (!$process.CloseMainWindow()) { throw 'Could not request a graceful T3 desktop quit. Current application remains installed.' };
-      if (!$process.WaitForExit(60000)) { throw 'T3 did not quit within 60 seconds. No processes were force-stopped.' };
+      if (!$process.WaitForExit(300000)) { throw 'T3 did not quit within 300 seconds. No processes were force-stopped.' };
     }
   `);
   const output = fs.openSync(path.join(root, "logs", `desktop-${stamp}.log`), "a");
