@@ -35,7 +35,7 @@ export default function PenArtboardPanel({
     const result = await request({ environmentId, input });
     if (result._tag === "Success") return result.value;
     const cause = squashAtomCommandFailure(result);
-    setError(cause instanceof Error ? cause.message : gt("Couldn't load Pen artboards."));
+    setError(cause instanceof Error ? cause.message : gt`Couldn't load Pen artboards.`);
     return null;
   }
 
@@ -66,18 +66,18 @@ export default function PenArtboardPanel({
   }
 
   return (
-    <section aria-label={gt("Pen artboards")} className="flex h-full min-h-0 flex-col">
+    <section aria-label={gt`Pen artboards`} className="flex h-full min-h-0 flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2">
         {document ? (
           <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
             {document.uri.split("/").at(-1)}
           </span>
         ) : (
-          <span className="flex-1 text-xs text-muted-foreground">{gt("Open Pen canvas")}</span>
+          <span className="flex-1 text-xs text-muted-foreground">{gt`Open Pen canvas`}</span>
         )}
         <Button variant="outline" size="sm" onClick={refresh} disabled={pending || !canRefresh}>
           <RefreshCw />
-          {gt("Refresh")}
+          {gt`Refresh`}
         </Button>
       </div>
       {document && document.artboards.length > 0 ? (
@@ -93,8 +93,8 @@ export default function PenArtboardPanel({
               startTransition(() => capture(document.uri, boardId));
             }}
           >
-            <SelectTrigger aria-label={gt("Artboard")} size="sm">
-              <SelectValue placeholder={gt("Choose an artboard")} />
+            <SelectTrigger aria-label={gt`Artboard`} size="sm">
+              <SelectValue placeholder={gt`Choose an artboard`} />
             </SelectTrigger>
             <SelectPopup>
               {document.artboards.map(({ id, name }) => (
@@ -109,11 +109,11 @@ export default function PenArtboardPanel({
       <div aria-busy={pending} className="min-h-0 flex-1 overflow-auto p-3 scrollbar-gutter-both">
         {!canRefresh ? (
           <p className="text-sm text-muted-foreground">
-            {gt("You don't have permission to use Pen in this environment.")}
+            {gt`You don't have permission to use Pen in this environment.`}
           </p>
         ) : pending ? (
           <p role="status" className="text-sm text-muted-foreground">
-            {gt("Loading Pen artboard…")}
+            {gt`Loading Pen artboard…`}
           </p>
         ) : error ? (
           <p role="alert" className="text-sm text-muted-foreground">
@@ -124,8 +124,8 @@ export default function PenArtboardPanel({
         ) : (
           <p className="text-sm text-muted-foreground">
             {document
-              ? gt("No artboards found in this document.")
-              : gt("Open a document in Pen, then choose Refresh.")}
+              ? gt`No artboards found in this document.`
+              : gt`Open a document in Pen, then choose Refresh.`}
           </p>
         )}
       </div>
