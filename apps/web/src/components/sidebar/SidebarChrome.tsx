@@ -1,6 +1,6 @@
 import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { T, useGT } from "gt-react";
+import { T, useGT, plural, part } from "gt-react";
 import { memo } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 
@@ -255,13 +255,10 @@ const SidebarTotsItem = memo(function SidebarTotsItem(props: { onClick: () => vo
       }
       label={
         waiting > 0
-          ? gt(
-              "{count, plural, one {Tots: {count} waiting on you} other {Tots: {count} waiting on you}}",
-              { count: waiting },
-            )
+          ? gt`${plural({ count: waiting }, { one: part`Tots: ${{ count: waiting }} waiting on you`, other: part`Tots: ${{ count: waiting }} waiting on you` })}`
           : needsYou
-            ? gt("Tots: one needs you")
-            : gt("Tots")
+            ? gt`Tots: one needs you`
+            : gt`Tots`
       }
       onClick={props.onClick}
     />
