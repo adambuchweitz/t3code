@@ -7,7 +7,7 @@ import type { PullRequestChangeBreakdown } from "@t3tools/contracts/pullRequest"
 import type { ReviewDiffPreviewSource, ReviewDiffPreviewResult } from "@t3tools/contracts/review";
 import { summarizeChangedFiles } from "@t3tools/shared/changedFileKind";
 import { isGitButlerWorkspaceRef, isTemporaryWorktreeBranch } from "@t3tools/shared/git";
-import { mSource, msg, select } from "gt-react";
+import { mSource, msg, select, plural, part } from "gt-react";
 import type { MessageResolver } from "../i18n/messages";
 import { changeRequestTermKind } from "./pullRequest/changeRequestTerm";
 import type { ChangeRequestTerminology } from "@t3tools/client-runtime/source-control-clients";
@@ -798,23 +798,19 @@ export function resolveChangesSummary(
 ): ChangesSummary {
   const { status, linkedBranch, branchPreview } = input;
   const combined = resolveChangesTotals(status, input.combinedPreview);
-  const changes = resolve(msg("Changes", { $context: "noun, version control changes" }));
+  const changes = resolve(msg({ context: "noun, version control changes" })`Changes`);
   if (!status?.refName || !isGitButlerWorkspaceRef(status.refName)) {
     return { label: changes, totals: combined, placeholder: null, title: undefined };
   }
   const branch = gitButlerLinkedBranch(status, linkedBranch);
   if (branch === null) {
     return {
-      label: resolve(
-        msg("Workspace changes", { $context: "noun, changes on every applied branch" }),
-      ),
+      label: resolve(msg({ context: "noun, changes on every applied branch" })`Workspace changes`),
       totals: combined,
       placeholder: null,
       title: linkedBranch
         ? resolve(
-            msg("{branch} is not applied. These totals combine every applied branch.", {
-              branch: linkedBranch,
-            }),
+            msg`${{ branch: linkedBranch }} is not applied. These totals combine every applied branch.`,
           )
         : resolve(msg("These totals combine every applied branch.")),
     };
@@ -823,12 +819,9 @@ export function resolveChangesSummary(
     return {
       label: changes,
       totals: null,
-      placeholder: resolve(msg("Unavailable", { $context: "change totals could not be read" })),
+      placeholder: resolve(msg({ context: "change totals could not be read" })`Unavailable`),
       title: resolve(
-        msg("Could not read the changes on {branch}: {error}", {
-          branch,
-          error: branchPreview.error,
-        }),
+        msg`Could not read the changes on ${{ branch }}: ${{ error: branchPreview.error }}`,
       ),
     };
   }
@@ -838,7 +831,7 @@ export function resolveChangesSummary(
       label: changes,
       totals: null,
       placeholder: "…",
-      title: resolve(msg("Reading the changes on {branch}…", { branch })),
+      title: resolve(msg`Reading the changes on ${{ branch }}…`),
     };
   }
   const unassigned =
@@ -854,11 +847,8 @@ export function resolveChangesSummary(
     title:
       unassigned > 0
         ? resolve(
-            msg(
-              "{count, plural, one {Commits and assigned changes on {branch}. {count} unassigned change is not included.} other {Commits and assigned changes on {branch}. {count} unassigned changes are not included.}}",
-              { branch, count: unassigned },
-            ),
+            msg`${plural({ count: unassigned }, { one: part`Commits and assigned changes on ${{ branch }}. ${{ count: unassigned }} unassigned change is not included.`, other: part`Commits and assigned changes on ${{ branch }}. ${{ count: unassigned }} unassigned changes are not included.` })}`,
           )
-        : resolve(msg("Commits and assigned changes on {branch}.", { branch })),
+        : resolve(msg`Commits and assigned changes on ${{ branch }}.`),
   };
 }

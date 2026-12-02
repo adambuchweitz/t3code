@@ -153,6 +153,7 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
     resolveCheckoutBranch(gitStatus.data, selectedThread?.branch ?? null),
     gitStatus.data?.workspace,
     linkedGitButlerBranch,
+    m,
   );
   const currentBranchLabel =
     repository !== undefined
