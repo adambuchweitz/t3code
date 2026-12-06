@@ -3844,6 +3844,420 @@
   "a9dd431339f45fa6": "Link gościa wygasł",
   "012e3236dca5e881": "Link gościa aktywny",
   "e2b5f170e6809236": [["guestName"], " to gość"],
+  "aa77e373a48eb039": "Curly braces",
+  "de8c1fdfecf884c9": "Nigiri",
+  "646240c4285c52df": "Stacked blocks",
+  "920275dca2132237": "Purple tuft",
+  "19412cbd00b74cd0": "Old monitor",
+  "3be7c962b9511522": "Hatchling",
+  "7ae0ad33243b66f9": [
+    [
+      "title"
+    ],
+    " needs approval"
+  ],
+  "8e3180689fbd7e1b": [
+    [
+      "title"
+    ],
+    " has a question"
+  ],
+  "f88d3405594e8a43": [
+    [
+      "title"
+    ],
+    " needs an answer"
+  ],
+  "794739ac2a723aa4": [
+    [
+      "project"
+    ],
+    " on ",
+    [
+      "machine"
+    ]
+  ],
+  "0a12598b0e45562e": "Needs you",
+  "078eaa5dce0ae96b": "Busy",
+  "08443e489070ea32": "Idle",
+  "b1e694e5bfe4ac8d": "Offline",
+  "e7c2eb0b1084948b": "Tugging your sleeve",
+  "65cdb199d79e2e94": "Playing",
+  "addecaf4d1678db0": "Just looking",
+  "38e80cb6a8b96247": "Napping",
+  "3272fc1938ad0203": "Working",
+  "884061160cd00c3c": "Watching",
+  "4ac4eea56e9b249d": "Full toddler",
+  "ad04304b1d07c712": "I did it! The checks are all green! Can I merge it? Pleeease?",
+  "5a37c3296ad19265": "Polite",
+  "ccc9ddae59ead3d0": "The checks passed. I'll merge it when you're happy.",
+  "7e876fbaecb5a6b2": "Grown-up",
+  "76ee57c8db45b7e1": "Checks passed. Ready to merge.",
+  "4c7cdd3a43cfde86": "Project manager",
+  "a748f80056774366": "Hands-on",
+  "d9530d16af6ead01": "Approval",
+  "5064df3ef8144f9a": "Question",
+  "3b13946a4cefa4c4": "Request",
+  "8ab80433bdadb9a6": "Failed",
+  "74fc7f2f2a79745c": "Limited",
+  "cfde845dcd3dbb76": "Preparing",
+  "c7b8a59717b84279": "Working",
+  "2e362903cbacce5e": "Waiting",
+  "8f5cf6038f82d168": "Ready",
+  "ce9084f9fcd96f37": "Connecting",
+  "90aa6a6910b995d1": "Reconnecting",
+  "c79c32c29035c035": "Offline",
+  "b238e184d1ca9b6b": [
+    [
+      "name"
+    ],
+    " needs you!"
+  ],
+  "74dab5b7510a6b80": [
+    [
+      "name"
+    ],
+    " needs you"
+  ],
+  "131997028ee57ed5": [
+    [
+      "count",
+      "plural",
+      {
+        "=1": "I woke up once. Nothing for you!",
+        "other": [
+          "I woke up ",
+          [
+            "count"
+          ],
+          " times. Nothing for you!"
+        ]
+      }
+    ]
+  ],
+  "f417323b0311d63b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          [
+            "count"
+          ],
+          " wake with nothing for you"
+        ],
+        "other": [
+          [
+            "count"
+          ],
+          " wakes with nothing for you"
+        ]
+      }
+    ]
+  ],
+  "13d7d30a54f4665a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          [
+            "count"
+          ],
+          " thread update"
+        ],
+        "other": [
+          [
+            "count"
+          ],
+          " thread updates"
+        ]
+      }
+    ]
+  ],
+  "f521b3734646b316": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          [
+            "count"
+          ],
+          " check-in"
+        ],
+        "other": [
+          [
+            "count"
+          ],
+          " check-ins"
+        ]
+      }
+    ]
+  ],
+  "1516ba01cf2e5de2": [
+    [
+      "checkIns",
+      "plural",
+      {
+        "one": [
+          [
+            "checkIns"
+          ],
+          " check-in"
+        ],
+        "other": [
+          [
+            "checkIns"
+          ],
+          " check-ins"
+        ]
+      }
+    ],
+    ", ",
+    [
+      "updates",
+      "plural",
+      {
+        "one": [
+          [
+            "updates"
+          ],
+          " thread update"
+        ],
+        "other": [
+          [
+            "updates"
+          ],
+          " thread updates"
+        ]
+      }
+    ]
+  ],
+  "c161be8c24975685": [
+    [
+      "name"
+    ],
+    " wants new house rules!"
+  ],
+  "3cc26d354a84a1d1": [
+    [
+      "name"
+    ],
+    " proposes a charter change"
+  ],
+  "caff4786e6081331": "Open desk",
+  "3ac756a9e0766e5a": "Couldn't save your answer. Try again.",
+  "4c9223d15f63db43": [
+    "Proposed charter for ",
+    [
+      "name"
+    ]
+  ],
+  "a8f126eb6e4cd0ca": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          [
+            "count"
+          ],
+          " characters over the limit."
+        ],
+        "other": [
+          [
+            "count"
+          ],
+          " characters over the limit."
+        ]
+      }
+    ]
+  ],
+  "768c693ec7564a90": "Approve with my edits",
+  "ad3b10b6d2e999e7": "Back to editing",
+  "f311562654eb0da4": "Compare",
+  "53331cfc6a26e02b": "Couldn't settle every thread",
+  "ba466f00a97cab15": [
+    [
+      "failed"
+    ],
+    " of ",
+    [
+      "total"
+    ],
+    " finished threads are still open. Try again."
+  ],
+  "8d20432f01f27297": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          [
+            "count"
+          ],
+          " finished"
+        ],
+        "other": [
+          [
+            "count"
+          ],
+          " finished"
+        ]
+      }
+    ]
+  ],
+  "fd1eff10dc523b1a": "Settle all",
+  "88872dd1eaa61b21": "Done",
+  "2242562bb5d27394": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Watching ",
+          [
+            "count"
+          ],
+          " thread"
+        ],
+        "other": [
+          "Watching ",
+          [
+            "count"
+          ],
+          " threads"
+        ]
+      }
+    ]
+  ],
+  "9d02a7ea9410f755": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          [
+            "count"
+          ],
+          " wake waiting"
+        ],
+        "other": [
+          [
+            "count"
+          ],
+          " wakes waiting"
+        ]
+      }
+    ]
+  ],
+  "26ea1bc60a71e117": "Waiting on you",
+  "af053859021c90a6": "Crew",
+  "2fea05b5b482d70f": "Charter",
+  "755350132a2e4b0f": "No charter yet.",
+  "aea684a547688960": "Wakes",
+  "5c9df02f79cd43fb": "No wake scheduled",
+  "5de8b12dfd2ad93e": [
+    "Next wake in ",
+    [
+      "time"
+    ]
+  ],
+  "357ac9256141200c": [
+    "Quiet ",
+    [
+      "start"
+    ],
+    " to ",
+    [
+      "end"
+    ]
+  ],
+  "6e0c90006c791949": [
+    "Proposed ",
+    [
+      "time"
+    ],
+    " ago"
+  ],
+  "751fc9f284120fc1": [
+    "Asked ",
+    [
+      "time"
+    ],
+    " ago"
+  ],
+  "0e89c58070a39ebc": [
+    "Asked ",
+    [
+      "time"
+    ],
+    " ago · Blocks ",
+    [
+      "blocks"
+    ]
+  ],
+  "0bfd1f2e342ccd6f": [
+    "Open ",
+    [
+      "name"
+    ],
+    "''s desk"
+  ],
+  "4154797b1c849db2": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          [
+            "count"
+          ],
+          " waiting"
+        ],
+        "other": [
+          [
+            "count"
+          ],
+          " waiting"
+        ]
+      }
+    ]
+  ],
+  "59fa78f0fc11302c": "Show what's waiting",
+  "0c03164f7ad43ad4": "Minimize",
+  "cfe97792f3ffa049": "Research",
+  "327814675d1c6727": "Couldn't send your answer. Try again.",
+  "8af63d968921cce1": "Write your answer",
+  "82c7ec60fdaaaea4": [
+    "Your answer to ",
+    [
+      "name"
+    ]
+  ],
+  "e72fde0355deef79": "Send answer",
+  "535ee80498fb5455": "Back to the options",
+  "01d18954be4d17b1": "Write my own",
+  "511dafcc2fd4b29f": "Not needed",
+  "4cdb79627511f23d": "Read the research",
+  "995e7bf0303807f3": [
+    [
+      "place"
+    ],
+    " · ",
+    [
+      "time"
+    ],
+    " ago"
+  ],
+  "ece450a743ee54dc": [
+    "Waiting on you · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "b3aad2dbbbd74823": "Nie udało się wysłać wiadomości gościa",
   "3bb3bdfb5d4897f5": "Nie udało się odrzucić wiadomości gościa",
   "a9c009ddc444e832": "Zamknij",
@@ -13810,96 +14224,7 @@
   "b5e9dcc6e500bf20": ["Wyślij teraz, wiadomość w kolejce ", ["number"]],
   "2ef0a0cae25e2ffd": "Kolejka wstrzymana",
   "62180f6d3648fd2f": "Brak wiadomości czekających w tej kolejce.",
-  "96c387ea8584f06f": "Connecting",
-  "21111a9dc862fc03": "Reconnecting",
-  "120a05acf5028770": "Offline",
-  "69e77cbbf4a68c25": "Curly braces",
-  "41904a0e02320957": "Nigiri",
-  "15d022c2efe59808": "Stacked blocks",
-  "f4d909902920a99a": "Purple tuft",
-  "dff276e937dc8e47": "Old monitor",
-  "4d2821c959ea0303": "Hatchling",
-  "28d0873b0d626058": "{title} needs approval",
-  "9dcbc8743d7d4ea2": "{title} has a question",
-  "978b0cbbf0cc70d6": "{title} needs an answer",
-  "dea80d6990801d7f": "{project} on {machine}",
-  "7815ed1a0693479d": "Needs you",
-  "5ae3a24fdd70d66c": "Busy",
-  "54309e82ad05b540": "Idle",
-  "b59a362a4df07343": "Offline",
-  "5a5ed8b77142c02a": "Tugging your sleeve",
-  "27aaef876ecb38a6": "Playing",
-  "f3c919702f3335e0": "Just looking",
-  "28757ffbf2ce6db4": "Napping",
-  "85343f589c1a90b8": "Working",
-  "f5f776440b0022c1": "Watching",
-  "5b9fa4fff4f8b5a7": "Full toddler",
-  "e3d75880358a0965": "I did it! The checks are all green! Can I merge it? Pleeease?",
-  "6cd9583bf6acad8f": "Polite",
-  "f1c7e3568f2b3da9": "The checks passed. I'll merge it when you're happy.",
-  "bd2499df7b8c1ddf": "Grown-up",
-  "4413649427b7778b": "Checks passed. Ready to merge.",
-  "47ad76661ee23784": "Project manager",
-  "1b6e57d8628b36b7": "Hands-on",
-  "ba50aa57502d4f4f": "Approval",
-  "1c41042d21d17208": "Question",
-  "69d29297d5adb8d5": "Request",
-  "e7200bd8b5af56fc": "Failed",
-  "892ad7dd5343a954": "Limited",
-  "0ff8602e5d978c14": "Preparing",
-  "2a7b8ccfc81d360e": "Working",
-  "7a2de8706e6fbdb0": "Waiting",
-  "18b9a511669897c6": "Ready",
-  "0826423dc9e0cf64": "{name} needs you!",
-  "175eb56f6cbfb97c": "{name} needs you",
-  "379e462cf6df8dde": "{count, plural, =1 {I woke up once. Nothing for you!} other {I woke up {count} times. Nothing for you!}}",
-  "915054bb832403c8": "{count, plural, one {{count} wake with nothing for you} other {{count} wakes with nothing for you}}",
-  "2847398e6998b9bd": "{count, plural, one {{count} thread update} other {{count} thread updates}}",
-  "7c035ef85e45a17d": "{count, plural, one {{count} check-in} other {{count} check-ins}}",
-  "f2683abece7da347": "{checkIns, plural, one {{checkIns} check-in} other {{checkIns} check-ins}}, {updates, plural, one {{updates} thread update} other {{updates} thread updates}}",
-  "9938e7f1cc277a40": "{name} wants new house rules!",
-  "7848009500088460": "{name} proposes a charter change",
-  "75c05a50cc0e2e08": "Open desk",
-  "03f9bee6ba7ff19b": "Couldn't save your answer. Try again.",
-  "48d537a0bca1af2e": "Proposed charter for {name}",
-  "cedfdb2c6ea21c00": "{count, plural, one {{count} characters over the limit.} other {{count} characters over the limit.}}",
-  "92138bed9d27e273": "Approve with my edits",
-  "32d393e3d8a2658c": "Back to editing",
-  "dc4123a5ae36e01e": "Compare",
-  "a3b24a2e6f9abfd2": "Couldn't settle every thread",
-  "45900c17bdf3845f": "{failed} of {total} finished threads are still open. Try again.",
-  "534937dea3c9bedc": "{count, plural, one {{count} finished} other {{count} finished}}",
-  "fb2c144b72e19ed7": "Settle all",
-  "2ccfa30794de94ae": "Done",
-  "936ec45c4d5f5f94": "{count, plural, one {Watching {count} thread} other {Watching {count} threads}}",
-  "11e4b08db556612d": "{count, plural, one {{count} wake waiting} other {{count} wakes waiting}}",
-  "8fb530f35f7911c1": "Waiting on you",
-  "d0eb029cf17a3f25": "Crew",
-  "308d5a815db8a665": "Charter",
-  "b7e240f5d875b5b7": "No charter yet.",
-  "a5298ac8977742f9": "Wakes",
-  "c70c78882e3d6240": "No wake scheduled",
-  "b88ab38cf779f1e1": "Next wake in {time}",
-  "e02dd1070574d2f1": "Quiet {start} to {end}",
   "4665961c44f84624": "Nobody's out on a job.",
-  "7895b81845d3b15d": "Proposed {time} ago",
-  "e789f78acdb390d3": "Asked {time} ago",
-  "7afcff5e01c13b4e": "Asked {time} ago · Blocks {blocks}",
-  "7bb34496e3cf5616": "Open {name}''s desk",
-  "b7517c762dc09942": "{count, plural, one {{count} waiting} other {{count} waiting}}",
-  "ed1b0518f5fd1243": "Show what's waiting",
-  "dc8b0f21fc87be70": "Minimize",
-  "0320180fd5268b25": "Research",
-  "1f47e6a91b653b2b": "Couldn't send your answer. Try again.",
-  "506a103eed5325b6": "Write your answer",
-  "feebbb2cfafe6306": "Your answer to {name}",
-  "9beaa5d421a2c411": "Send answer",
-  "a96028937b5dfad3": "Back to the options",
-  "9db6a8d517167d28": "Write my own",
-  "e6d94d6dd6f23116": "Not needed",
-  "60ac46efacbdee43": "Read the research",
-  "5b5f23d3783d4a62": "{place} · {time} ago",
-  "1066ea4cded0e3c2": ["Waiting on you · ", {"i": 1, "k": "_gt_value_1", "v": "v"}],
   "d506b798402041ab": "Wyślij teraz",
   "93588122692ad0be": "Otwieranie wątku…",
   "9950fe1527269349": "Nie dodano środowiska",
