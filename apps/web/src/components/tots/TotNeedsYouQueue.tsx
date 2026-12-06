@@ -12,7 +12,7 @@ import { buildThreadRouteParams } from "~/threadRoutes";
 import { formatRelativeTimeLabel } from "~/timestampFormat";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 
-import { resolveSidebarThreadStatus } from "../Sidebar.logic";
+import { resolveThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 import { Button } from "../ui/button";
 import { TotCharacter } from "./TotCharacter";
 import { TotCharterProposalBody } from "./TotCharterProposalCard";
@@ -28,7 +28,7 @@ export function TotNeedsYouQueue(props: { readonly entries: ReadonlyArray<TotEnt
     {
       entries: props.entries,
       threads: shells,
-      threadStatus: resolveSidebarThreadStatus,
+      threadStatus: resolveThreadListStatus,
     },
     m,
   );

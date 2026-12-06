@@ -14,7 +14,7 @@ import {
 } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
 
-import { resolveSidebarThreadStatus } from "../components/Sidebar.logic";
+import { resolveThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 import { environmentCatalog } from "../connection/catalog";
 import { getLocalStorageItem, setLocalStorageItem } from "../hooks/useLocalStorage";
 import { appAtomRegistry } from "../rpc/atomRegistry";
@@ -34,7 +34,7 @@ const totEntryAtoms = createTotEntryAtoms({
   totsLiveAtom: (environmentId) => serverEnvironment.totsLive({ environmentId, input: {} }),
   threadShellAtom: environmentThreadShells.quietThreadShellAtom,
   projectAtom: environmentProjects.projectAtom,
-  threadStatus: resolveSidebarThreadStatus,
+  threadStatus: resolveThreadListStatus,
   cache: {
     read: (environmentId) => {
       try {
