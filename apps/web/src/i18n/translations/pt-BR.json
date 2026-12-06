@@ -8635,12 +8635,15 @@
   "b47a90e426c63007": "Tomorrow morning",
   "44e9168aff6d6736": "Clear the decks: Snooze until tomorrow morning, then open the next attention thread.",
   "a81020c9abfb2beb": "Send, snooze until tomorrow morning, and open the next attention thread.",
-  "251e69f74413c273": [
-    [
-      "label"
-    ],
-    " and snooze"
-  ],
+  "6d8b8ec0b223197e": "Turn off Clear the decks",
+  "f5be757dc7b3ba4b": "Turn on Clear the decks",
+  "1285641b547d9a8d": "1h",
+  "3a8314e9d0d537ee": "3h",
+  "b7a46bcb0a0060eb": "Tomorrow",
+  "7c11034f67c14295": "Clear the decks",
+  "96422e041ea09461": "Clear the decks is on",
+  "5e42038788eeb2cf": "Clear the decks snooze duration",
+  "251e69f74413c273": [["label"], " and snooze"],
   "07b60eb82abc9913": "Message sent, thread wasn't snoozed",
   "3cbd6807f0921277": "Update this environment's server to use Clear the decks.",
   "2699f69fb2267acc": "Decks cleared",
