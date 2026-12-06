@@ -6805,6 +6805,568 @@
   "8a24ec2ea7eeb8de": "无法连接中继环境：",
   "ea43bceb3c7ca3df": "无法通过中继注册移动设备。",
   "4484635e6409b504": "无法注册中继移动设备：",
+  "8b2926073112d47a": "Publish branch",
+  "fffa78c93ccb3dda": "No commits to publish.",
+  "c0bcf6dcf93dcaa6": [
+    "Publish to ",
+    [
+      "remote"
+    ]
+  ],
+  "70ce8bb8b6132492": "Force push",
+  "4902ee26ab1fc9b7": "Branch is up to date. No commits to push.",
+  "592134df6460af4e": "Branch is already integrated into the target.",
+  "51c21b19e885b06c": [
+    "View draft ",
+    [
+      "shortLabel"
+    ],
+    " #",
+    [
+      "number"
+    ]
+  ],
+  "dac658417b395671": [
+    "View ",
+    [
+      "shortLabel"
+    ],
+    " #",
+    [
+      "number"
+    ]
+  ],
+  "da98a7d95d513750": [
+    [
+      "state",
+      "select",
+      {
+        "closed": [
+          "Possible closed ",
+          [
+            "shortLabel"
+          ],
+          " #",
+          [
+            "number"
+          ],
+          " (unconfirmed)"
+        ],
+        "merged": [
+          "Possible merged ",
+          [
+            "shortLabel"
+          ],
+          " #",
+          [
+            "number"
+          ],
+          " (unconfirmed)"
+        ],
+        "other": [
+          "Possible ",
+          [
+            "shortLabel"
+          ],
+          " #",
+          [
+            "number"
+          ],
+          " (unconfirmed)"
+        ]
+      }
+    ]
+  ],
+  "70d15341bc8ff95e": [
+    [
+      "ref"
+    ],
+    ": replaces its pushed history with your rewritten commits."
+  ],
+  "c81158e7a46eb453": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "and ",
+          [
+            "count"
+          ],
+          " more"
+        ],
+        "other": [
+          "and ",
+          [
+            "count"
+          ],
+          " more"
+        ]
+      }
+    ]
+  ],
+  "7c18418f3c3bd46e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          [
+            "ref"
+          ],
+          ": permanently removes ",
+          [
+            "count"
+          ],
+          " commit that this branch does not have:\n",
+          [
+            "commits"
+          ]
+        ],
+        "other": [
+          [
+            "ref"
+          ],
+          ": permanently removes ",
+          [
+            "count"
+          ],
+          " commits that this branch does not have:\n",
+          [
+            "commits"
+          ]
+        ]
+      }
+    ]
+  ],
+  "a12bce4e912d7bb2": [
+    "Overwrite ",
+    [
+      "ref"
+    ],
+    "?"
+  ],
+  "f3dfdef3e582dd6f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Overwrite ",
+          [
+            "count"
+          ],
+          " remote branches?"
+        ],
+        "other": [
+          "Overwrite ",
+          [
+            "count"
+          ],
+          " remote branches?"
+        ]
+      }
+    ]
+  ],
+  "1fdbdf156c552f60": "The remote changed after you confirmed.",
+  "8c806f5c7b49762a": "T3 Code just checked the remote, but a push made after this check can still be overwritten.",
+  "943e6831c722cd46": [
+    [
+      "branch"
+    ],
+    ": T3 Code stopped before checking a commit here, or could not tell whether one landed. It can't tell where that commit is now, so its changes could be on any branch. Review with `git log ",
+    [
+      "branch"
+    ],
+    "`."
+  ],
+  "762685434bdfad6d": [
+    [
+      "sha"
+    ],
+    " on ",
+    [
+      "branch"
+    ],
+    ": it may hold changes you didn't choose, possibly someone else's. Review it with `git show ",
+    [
+      "sha"
+    ],
+    "`."
+  ],
+  "b0037689ac4fa37b": [
+    [
+      "sha"
+    ],
+    ", committed to ",
+    [
+      "branch"
+    ],
+    ": it may hold changes you didn't choose, and T3 Code can't find it on an applied branch. An uncommit, squash, or deleted branch does this, so its changes could be anywhere. Review it with `git show ",
+    [
+      "sha"
+    ],
+    "`."
+  ],
+  "6e388b8d3aed55de": "Ending a hold publishes nothing and leaves the commit where it is, but T3 Code won't ask about it again.",
+  "063ff8b1a5563094": [
+    [
+      "count",
+      "plural",
+      {
+        "=1": "Publish a commit T3 Code couldn't confirm?",
+        "other": [
+          "Publish ",
+          [
+            "count"
+          ],
+          " commits T3 Code couldn't confirm?"
+        ]
+      }
+    ]
+  ],
+  "01d032f379b2218b": "What you reviewed has changed.",
+  "df9942289a0ee937": [
+    "Nothing has been pushed. ",
+    [
+      "endHoldEffect"
+    ]
+  ],
+  "6e2bb5905d0b717f": "Reviewed, publish",
+  "0f538dfedd96d4b9": "End hold, don't publish",
+  "794c9cb6edaeaaa7": "Nothing is held",
+  "bb99c85a83d503e6": "No commits are held from publishing.",
+  "6cb94251e107d852": [
+    [
+      "count",
+      "plural",
+      {
+        "=1": "A commit is held from publishing",
+        "other": [
+          [
+            "count"
+          ],
+          " holds"
+        ]
+      }
+    ]
+  ],
+  "9e7a55a255a73b99": [
+    [
+      "branch"
+    ],
+    ": T3 Code can't tell whether a commit here is still being made. If a T3 Code server is making it, this clears when it finishes. If that server stopped, this won't clear by itself: make sure no `but commit` is still running in this checkout, review the branch, since a commit may have landed unchecked, then end the hold in a terminal (Git Bash on Windows) with `",
+    [
+      "command"
+    ],
+    "`."
+  ],
+  "c3b298625c2c94dd": [
+    "Checking for an existing ",
+    [
+      "shortLabel"
+    ],
+    "..."
+  ],
+  "32ebb9a0079ec73a": [
+    "Could not check for a ",
+    [
+      "shortLabel"
+    ]
+  ],
+  "302e3b93de25ed86": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Review ",
+          [
+            "count"
+          ],
+          " commit held from publishing"
+        ],
+        "other": [
+          "Review ",
+          [
+            "count"
+          ],
+          " commits held from publishing"
+        ]
+      }
+    ]
+  ],
+  "dd13c0a7f0fc91b1": [
+    "Select an applied GitButler branch to push or create a ",
+    [
+      "shortLabel"
+    ],
+    "."
+  ],
+  "553ac12e4cbc995b": "Add a remote before pushing.",
+  "c9f3f9ec35a41fac": [
+    [
+      "state",
+      "select",
+      {
+        "closed": [
+          [
+            "shortLabel"
+          ],
+          " #",
+          [
+            "number"
+          ],
+          " was closed. ",
+          [
+            "reason"
+          ]
+        ],
+        "merged": [
+          [
+            "shortLabel"
+          ],
+          " #",
+          [
+            "number"
+          ],
+          " was merged. ",
+          [
+            "reason"
+          ]
+        ],
+        "other": [
+          [
+            "shortLabel"
+          ],
+          " #",
+          [
+            "number"
+          ],
+          " was open. ",
+          [
+            "reason"
+          ]
+        ]
+      }
+    ]
+  ],
+  "00ab5d85d921b9b0": [
+    [
+      "shortLabel"
+    ],
+    " #",
+    [
+      "number"
+    ],
+    " may belong to this branch, but that is unconfirmed. ",
+    [
+      "reason"
+    ]
+  ],
+  "bad743b931224dbf": [
+    "Could not check for a ",
+    [
+      "shortLabel"
+    ],
+    ". ",
+    [
+      "reason"
+    ]
+  ],
+  "bf60a1f88bebb1f3": "Push or create a PR to review them, which also lets you continue.",
+  "16dae4a1bb67baa6": [
+    "The ",
+    [
+      "shortLabel"
+    ],
+    " lookup failed. It retries on the next refresh."
+  ],
+  "29fe3a793619ff96": "Select an applied GitButler branch for this thread.",
+  "50bee0c17eccdfe8": "Add a remote before publishing.",
+  "a7007f6dbc285c2c": "Pushing is unavailable.",
+  "c3eb388cb21e0415": [
+    [
+      "shortLabel"
+    ],
+    " is unavailable."
+  ],
+  "fb63903a9284056e": [
+    [
+      "branch"
+    ],
+    " (not applied)"
+  ],
+  "91d1a1fcaf49684d": "GitButler workspace",
+  "7ea8102054f6b8f4": "Creating GitButler branch",
+  "fa0a08ae92351d75": "Applying GitButler branch",
+  "352d1241be538a62": "Unapplying GitButler stack",
+  "6c0f7f1db9d5e0c2": "Could not read held commits",
+  "48a1f4a1e51b72cc": "Could not end the hold",
+  "d6abc1e47c44e210": "GitButler branches",
+  "0766f8d59bb08ebe": "Commits and assigned changes",
+  "92641b7d705eefee": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          [
+            "count"
+          ],
+          " changed in workspace"
+        ],
+        "other": [
+          [
+            "count"
+          ],
+          " changed in workspace"
+        ]
+      }
+    ]
+  ],
+  "13395866f4d591a7": "Start the thread to choose changes to commit.",
+  "43cb0f2f6262c6d9": "Unapply this stack?",
+  "52eaf51718df8d2c": "Unapply stack",
+  "b7aa5bdf8c4bc18a": [
+    "Branches: ",
+    [
+      "branches"
+    ],
+    "\n\nThis removes the whole stack from the working tree for every thread and agent sharing this checkout. You can apply it again later."
+  ],
+  "cf9082dcdf429ce7": "Apply adds branches; unapply removes their stack for everyone. Keep at least one stack applied; use GitButler directly to leave the workspace.",
+  "5cdbcfa8acaa210b": "Apply adds branches; unapply removes their stack for everyone.",
+  "81186e59d96f397a": "Whole GitButler workspace",
+  "66a63de7fdb5976d": [
+    "Applied · stack ",
+    [
+      "branch"
+    ]
+  ],
+  "0d58c3e61d6db7a3": "Applied",
+  "a401dddc8d5ae56b": "Unapply",
+  "62f6f1e3e03031d4": [
+    "Unapply stack containing ",
+    [
+      "branch"
+    ]
+  ],
+  "ed029105e6079810": "Create & apply",
+  "64ca78f3f3d2bbd5": "Not applied",
+  "4d89c9e4091b6fc7": "No unapplied branches found.",
+  "56836385c1ff9cd6": "Remote branch · apply to workspace",
+  "56772a42fc057ba6": [
+    "Assigned to ",
+    [
+      "branch"
+    ]
+  ],
+  "fb0e3f43384f699e": "Also changed on another branch",
+  "6b8b7392555f5fb8": "Can't be committed here",
+  "e2223a20d94dd080": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          [
+            "count"
+          ],
+          " hunks, some unassigned"
+        ],
+        "other": [
+          [
+            "count"
+          ],
+          " hunks, some unassigned"
+        ]
+      }
+    ]
+  ],
+  "79131dc9d4c15b0b": "Partly unassigned",
+  "b95fb8d59d21aaa7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          [
+            "count"
+          ],
+          " hunks"
+        ],
+        "other": [
+          [
+            "count"
+          ],
+          " hunks"
+        ]
+      }
+    ]
+  ],
+  "7be81aab50921b1b": "New GitButler branch",
+  "a347aba1533b57a9": "Remove it",
+  "aef90c784af25fb3": "Assigned to this branch",
+  "f179643ffbca4ead": "Shared, not assigned to a branch",
+  "a0d26f7f676bdf67": "These may belong to another agent or person using this checkout.",
+  "f7680d84bea5568f": "Unavailable",
+  "0ba06ebcb51cc564": "Commit these from GitButler.",
+  "d9928b6d977950d0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          [
+            "count"
+          ],
+          " selected · +",
+          [
+            "insertions"
+          ],
+          " −",
+          [
+            "deletions"
+          ]
+        ],
+        "other": [
+          [
+            "count"
+          ],
+          " selected · +",
+          [
+            "insertions"
+          ],
+          " −",
+          [
+            "deletions"
+          ]
+        ]
+      }
+    ]
+  ],
+  "a9e9e034df4dfe3e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          [
+            "count"
+          ],
+          " file changed in workspace"
+        ],
+        "other": [
+          [
+            "count"
+          ],
+          " files changed in workspace"
+        ]
+      }
+    ]
+  ],
+  "97f7b1701f4a2400": "Rebase every applied branch onto the latest target",
   "a69a73702723349c": "无法通过中继注销移动设备。",
   "a375aa781a25da80": "无法取消注册中继移动设备：",
   "0252b24c45880c93": "无法通过中继注册实时活动。",
@@ -9462,92 +10024,9 @@
   "0a88f7770070aeed": ["终端 ", ["number"]],
   "c6fd2848c9e031cd": ["许可证条目 ", ["number"], " 不是对象。"],
   "2b05c9878fcc5d2a": ["许可证条目 ", ["number"], " 的结构无效。"],
-  "a1ad723c34fd3843": "Publish branch",
-  "70dae80ad79f3135": "No commits to publish.",
-  "e197dfbb70b7954e": "Publish to {remote}",
-  "62bc6f47c8229496": "Force push",
-  "4740eab6fb831a75": "Branch is up to date. No commits to push.",
-  "5926f56ae88e453a": "Branch is already integrated into the target.",
-  "7658da0b2368f87d": "View draft {shortLabel} #{number}",
-  "1a58bf99d49f6b76": "View {shortLabel} #{number}",
-  "85ca7a4083083c14": "{state, select, closed {Possible closed {shortLabel} #{number} (unconfirmed)} merged {Possible merged {shortLabel} #{number} (unconfirmed)} other {Possible {shortLabel} #{number} (unconfirmed)}}",
-  "197e55f89556988c": "{ref}: replaces its pushed history with your rewritten commits.",
-  "b2b225d2490bf138": "{count, plural, one {and {count} more} other {and {count} more}}",
-  "1059eec043de5203": "{count, plural, one {{ref}: permanently removes {count} commit that this branch does not have:\n{commits}} other {{ref}: permanently removes {count} commits that this branch does not have:\n{commits}}}",
-  "abfae43f239c53f9": "Overwrite {ref}?",
-  "1adb2bbf9963405a": "{count, plural, one {Overwrite {count} remote branches?} other {Overwrite {count} remote branches?}}",
-  "a23aeebd21692060": "The remote changed after you confirmed.",
-  "8255f80438ccf078": "T3 Code just checked the remote, but a push made after this check can still be overwritten.",
-  "87e4f5269d492ec5": "{branch}: T3 Code stopped before checking a commit here, or could not tell whether one landed. It can't tell where that commit is now, so its changes could be on any branch. Review with `git log {branch}`.",
-  "97d7f3e392d3da77": "{sha} on {branch}: it may hold changes you didn't choose, possibly someone else's. Review it with `git show {sha}`.",
-  "5c6781e5da69fe07": "{sha}, committed to {branch}: it may hold changes you didn't choose, and T3 Code can't find it on an applied branch. An uncommit, squash, or deleted branch does this, so its changes could be anywhere. Review it with `git show {sha}`.",
-  "b813ee4eab3b4346": "Ending a hold publishes nothing and leaves the commit where it is, but T3 Code won't ask about it again.",
-  "7044cb8018a49a6b": "{count, plural, =1 {Publish a commit T3 Code couldn't confirm?} other {Publish {count} commits T3 Code couldn't confirm?}}",
-  "f589edb74d06ced6": "What you reviewed has changed.",
-  "adb68dc9d4a803de": "Nothing has been pushed. {endHoldEffect}",
-  "bbd906ef4bfd9557": "Reviewed, publish",
-  "c512debaa7eefc10": "End hold, don't publish",
-  "327e90cbe51c3d2a": "Nothing is held",
-  "7a849d19affdbbad": "No commits are held from publishing.",
-  "93ac326ab115e279": "{count, plural, =1 {A commit is held from publishing} other {{count} holds}}",
-  "1590bb5c5ca402f2": "{branch}: T3 Code can't tell whether a commit here is still being made. If a T3 Code server is making it, this clears when it finishes. If that server stopped, this won't clear by itself: make sure no `but commit` is still running in this checkout, review the branch, since a commit may have landed unchecked, then end the hold in a terminal (Git Bash on Windows) with `{command}`.",
-  "7f104875ba9c28d0": "Checking for an existing {shortLabel}...",
-  "73823fa626efb0e4": "Could not check for a {shortLabel}",
-  "50d32f2024814210": "{count, plural, one {Review {count} commit held from publishing} other {Review {count} commits held from publishing}}",
-  "f338c502e3157e16": "Select an applied GitButler branch to push or create a {shortLabel}.",
-  "3a2c56bc14b606c9": "Add a remote before pushing.",
-  "70ea6beb255d8434": "{state, select, closed {{shortLabel} #{number} was closed. {reason}} merged {{shortLabel} #{number} was merged. {reason}} other {{shortLabel} #{number} was open. {reason}}}",
-  "b2e0ec9b4b047242": "{shortLabel} #{number} may belong to this branch, but that is unconfirmed. {reason}",
-  "95a09fc3c226699c": "Could not check for a {shortLabel}. {reason}",
-  "09875425e567b549": "Push or create a PR to review them, which also lets you continue.",
-  "ad0d40e994ac3c0f": "The {shortLabel} lookup failed. It retries on the next refresh.",
-  "13c10c68b3abd58e": "Select an applied GitButler branch for this thread.",
-  "ab25a29bbd892d1c": "Add a remote before publishing.",
-  "d30ea6ca20521a61": "Pushing is unavailable.",
-  "3157d957ce060826": "{shortLabel} is unavailable.",
-  "2ab56ca36102cf1a": "Creating GitButler branch",
-  "cb4db2a5339a8e4c": "Applying GitButler branch",
-  "39bbde094e07fe4e": "Unapplying GitButler stack",
-  "aa38a761b0f1e3e2": "Could not read held commits",
-  "e08aa3ba3147cb79": "Could not end the hold",
-  "5690a50482ee6058": "GitButler branches",
-  "2e7f0e953e3b4626": "Commits and assigned changes",
-  "2e40414b23b9c8d3": "{count, plural, one {{count} changed in workspace} other {{count} changed in workspace}}",
-  "e2145aad45f86b7f": "Start the thread to choose changes to commit.",
-  "be96bbf848b9609b": "Unapply this stack?",
-  "32d29a2213e80e8f": "Unapply stack",
-  "ef0bd1b156f04568": "Branches: {branches}\n\nThis removes the whole stack from the working tree for every thread and agent sharing this checkout. You can apply it again later.",
-  "a35883ac22813086": "Apply adds branches; unapply removes their stack for everyone. Keep at least one stack applied; use GitButler directly to leave the workspace.",
-  "717e60498a428417": "Apply adds branches; unapply removes their stack for everyone.",
-  "c61eab7bc15efa07": "Whole GitButler workspace",
-  "e23ade5bcacf10a6": "Applied · stack {branch}",
-  "a2ea042ff2455298": "Applied",
-  "38675070dfeb6985": "Unapply",
-  "b1a6608802eedd62": "Unapply stack containing {branch}",
-  "a7e1363ee9ac5eaa": "Create & apply",
-  "9a5544b40d608576": "Not applied",
-  "3c002ec4d9d528b6": "No unapplied branches found.",
-  "463fb52c61c45385": "Remote branch · apply to workspace",
-  "f9663362de84c7aa": "Assigned to {branch}",
-  "03bd9d2535e0d422": "Also changed on another branch",
-  "29993ca27df80adf": "Can't be committed here",
-  "fe240ae364810b7d": "{count, plural, one {{count} hunks, some unassigned} other {{count} hunks, some unassigned}}",
-  "c7b0efd47e673eec": "Partly unassigned",
-  "fc302b7bffe42e25": "{count, plural, one {{count} hunks} other {{count} hunks}}",
-  "194dcce47d06d530": "Remove it",
-  "e7901a70eceaf15c": "Assigned to this branch",
-  "ede23d0a518f0212": "Shared, not assigned to a branch",
-  "735db69d90f8727d": "These may belong to another agent or person using this checkout.",
-  "787c80d0982c992d": "Unavailable",
-  "13843b3b2937c0e7": "Commit these from GitButler.",
-  "e441d43d22321d67": "{count, plural, one {{count} selected · +{insertions} −{deletions}} other {{count} selected · +{insertions} −{deletions}}}",
-  "ab520df47bca22d2": "Select all",
-  "52539b2a81dee8d3": "New GitButler branch",
   "31a0e082d343c5de": "Nothing is included until you choose it. Each file commits the changes it has now.",
   "5a708c8019a8ea99": "Loading changes…",
   "2895f0b1ec0ccba1": "A change you chose was edited, committed, or locked.",
-  "b610b471ba51cef5": "{count, plural, one {{count} file changed in workspace} other {{count} files changed in workspace}}",
-  "1ec803623e35abf0": "Rebase every applied branch onto the latest target",
   "16cb762620e33d30": "开源许可证清单的格式不受支持。",
   "8fbd7d4dc64e6ae8": ["开源许可证清单包含重复条目：", ["key"]],
   "7c987398bdf3c14d": "素材",
