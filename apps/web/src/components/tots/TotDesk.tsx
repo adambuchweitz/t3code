@@ -14,7 +14,7 @@ import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { totLocationLabel } from "@t3tools/client-runtime/tots/entries";
 import { isAtomCommandInterrupted } from "@t3tools/client-runtime/state/runtime";
 
-import { resolveSidebarThreadStatus } from "../Sidebar.logic";
+import { resolveThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 import { ScheduledRelativeLabel } from "../settings/ScheduledTasksSettings";
 import { Button } from "../ui/button";
 import { toastManager } from "../ui/toast";
@@ -59,7 +59,7 @@ function useTotCrew(entry: TotEntry) {
     tot: entry.tot,
     environmentId: entry.environmentId,
     threads: useQuietThreadShells(),
-    threadStatus: resolveSidebarThreadStatus,
+    threadStatus: resolveThreadListStatus,
   });
 }
 
