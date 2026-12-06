@@ -12,7 +12,6 @@ import {
   type GitButlerHoldsInput,
   type GitButlerHoldsResult,
   type GitButlerResolveHoldsInput,
-  type VcsError,
   type GitButlerBranchInput,
   type GitButlerBranchResult,
   type VcsSwitchRefInput,

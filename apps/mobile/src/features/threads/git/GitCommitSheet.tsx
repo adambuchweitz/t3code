@@ -299,9 +299,10 @@ export function GitCommitSheet(props: GitCommitSheetProps) {
     }
   }
   const [gitButlerSelection, setGitButlerSelection] = useState<ReadonlySet<string>>(new Set());
-  const gitButlerView = commitChanges.data
-    ? gitButlerCommitSelectionView(commitChanges.data.files, gitButlerSelection)
-    : null;
+  const gitButlerView =
+    isGitButler && commitChanges.data
+      ? gitButlerCommitSelectionView(commitChanges.data.files, gitButlerSelection)
+      : null;
 
   const selectedFiles = allFiles.filter((file) => !excludedFiles.has(file.path));
   const allSelected = selectedFiles.length === allFiles.length;
@@ -484,13 +485,15 @@ export function GitCommitSheet(props: GitCommitSheetProps) {
               <Text className="text-base font-t3-bold text-foreground">
                 <T>Changed files</T>
               </Text>
-              <Text className="text-xs text-foreground-muted">
-                <T>
-                  <Var>{selectedFiles.length}</Var> of <Var>{allFiles.length}</Var> selected · +
-                  <Var>{formatDiffCount(selectedInsertions)}</Var> −
-                  <Var>{formatDiffCount(selectedDeletions)}</Var>
-                </T>
-              </Text>
+              {hasCurrentFiles ? (
+                <Text className="text-xs text-foreground-muted">
+                  <T>
+                    <Var>{selectedFiles.length}</Var> of <Var>{allFiles.length}</Var> selected · +
+                    <Var>{formatDiffCount(selectedInsertions)}</Var> −
+                    <Var>{formatDiffCount(selectedDeletions)}</Var>
+                  </T>
+                </Text>
+              ) : null}
             </View>
             {allFiles.length > 0 ? (
               <Button

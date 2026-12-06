@@ -44,6 +44,15 @@ function status(overrides: Partial<VcsStatusResult> = {}): VcsStatusResult {
   };
 }
 
+const openPr = {
+  number: 7,
+  title: "Feature",
+  url: "https://example.com/pr/7",
+  baseRef: "main",
+  headRef: "feature/test",
+  state: "open" as const,
+};
+
 const decodeServiceError = Schema.decodeUnknownSync(GitManagerServiceError);
 const encodeServiceError = Schema.encodeUnknownSync(GitManagerServiceError);
 
