@@ -2967,6 +2967,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
   wslRuntimeBundled = false,
   arch?: typeof BuildArch.Type,
   officeUnpack: readonly string[] = [],
+  fleetLinuxAppImage = false,
 ) {
   const buildConfig: Record<string, unknown> = {
     afterPack: (yield* Path.Path).join(yield* RepoRoot, "scripts/prepare-server-compile-cache.cjs"),
@@ -3006,7 +3007,11 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
         }),
     extraResources: [
       ...DESKTOP_EXTRA_RESOURCES,
-      ...(platform === "linux" ? LINUX_CAPTURE_EXTRA_RESOURCES : []),
+      ...(platform === "linux"
+        ? LINUX_CAPTURE_EXTRA_RESOURCES.filter(
+            (resource) => !fleetLinuxAppImage || resource.to !== "kde-capture",
+          )
+        : []),
       ...(platform === "linux" ? LINUX_BROWSER_SECRET_EXTRA_RESOURCES : []),
       ...(platform === "mac" ? MAC_APPLE_SPEECH_EXTRA_RESOURCES : []),
       ...(platform === "win" ? WINDOWS_SERVER_EXTRA_RESOURCES : []),
@@ -3117,7 +3122,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
     const repoRoot = yield* RepoRoot;
     buildConfig.afterPack = path.join(repoRoot, "scripts/linux-after-pack.ts");
     buildConfig.linux = {
-      target: target === "AppImage" ? [target, "deb"] : [target],
+      target: target === "AppImage" && !fleetLinuxAppImage ? [target, "deb"] : [target],
       executableName: "t3code",
       icon: "icons",
       category: "Development",
@@ -3862,7 +3867,11 @@ const readElfMachine = Effect.fn("desktopArtifact.readElfMachine")(function* (fi
 
 export const validateLinuxPackagedPayload = Effect.fn(
   "desktopArtifact.validateLinuxPackagedPayload",
-)(function* (input: { readonly stageDistDir: string; readonly verbose?: boolean }) {
+)(function* (input: {
+  readonly stageDistDir: string;
+  readonly verbose?: boolean;
+  readonly omitKdeCapture?: boolean;
+}) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const hostArch = yield* HostProcess.Architecture;
@@ -3925,6 +3934,7 @@ export const validateLinuxPackagedPayload = Effect.fn(
       yield* checkFile(`app.asar.unpacked/${unpackedFile}`, false);
     }
     for (const helper of LINUX_REQUIRED_RESOURCE_EXECUTABLES) {
+      if (input.omitKdeCapture && helper.startsWith("kde-capture/")) continue;
       yield* checkFile(helper, true);
     }
     if (missingFiles.length > 0 || wrongArchitectureFiles.length > 0) {
@@ -3952,6 +3962,10 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
   const path = yield* Path.Path;
   const fs = yield* FileSystem.FileSystem;
   const hostPlatform = yield* HostProcess.Platform;
+  const fleetLinuxAppImage =
+    options.platform === "linux" &&
+    options.target === "AppImage" &&
+    (yield* Config.Boolean("T3CODE_FLEET_LINUX_APPIMAGE").pipe(Config.withDefault(false)));
   if (hostPlatform === "linux" && options.platform === "linux") {
     yield* preflightLinuxDesktopBuild(options.arch);
   }
@@ -4154,7 +4168,8 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     verbose: options.verbose,
   });
   if (options.platform === "linux") {
-    for (const backend of ["kde", "hyprland"] as const)
+    const backends = fleetLinuxAppImage ? (["hyprland"] as const) : (["kde", "hyprland"] as const);
+    for (const backend of backends)
       yield* stageLinuxCaptureHelper({
         backend,
         repoRoot,
@@ -4281,6 +4296,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
       bundlesWslRuntime({ platform: options.platform, runtimeArchivePath: options.wslRuntime }),
       options.arch,
       options.platform === "mac" ? yield* macOfficeUnpackPatterns(repoRoot, stageAppDir) : [],
+      fleetLinuxAppImage,
     ),
     dependencies: stageDependencies,
     devDependencies: {
@@ -4377,7 +4393,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
       delete buildEnv[key];
     }
   }
-  if (options.platform === "linux") {
+  if (options.platform === "linux" && !fleetLinuxAppImage) {
     // fpm uses system xz through tar; threading cuts compression time on many-core runners.
     buildEnv.XZ_DEFAULTS = "-T0";
   }
@@ -4474,7 +4490,11 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     });
   }
   if (options.platform === "linux") {
-    yield* validateLinuxPackagedPayload({ stageDistDir, verbose: options.verbose });
+    yield* validateLinuxPackagedPayload({
+      stageDistDir,
+      verbose: options.verbose,
+      omitKdeCapture: fleetLinuxAppImage,
+    });
   }
   // x64 builds on arm64 runners; the arm64 check covers the shared JS bundle.
   if (options.platform === "mac" && options.arch === "arm64" && hostPlatform === "darwin") {
