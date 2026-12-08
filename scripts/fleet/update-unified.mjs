@@ -4,6 +4,7 @@ import * as NodeChildProcess from "node:child_process";
 import * as NodeTimersPromises from "node:timers/promises";
 import * as NodeSqlite from "node:sqlite";
 import * as NodeURL from "node:url";
+import { stageWindowsBuildWorkspace } from "./windows-build-workspace.mjs";
 
 const fs = NodeFS;
 const path = NodePath;
@@ -23,6 +24,7 @@ const unifiedInput = JSON.parse(fs.readFileSync(unifiedInputPath, "utf8"));
   if (
     path.dirname(source).toLowerCase() !== sourcesRoot.toLowerCase() ||
     !/^[a-f0-9]{40,64}$/i.test(unifiedInput.sourceTree) ||
+    path.basename(source).toLowerCase() !== unifiedInput.sourceTree.toLowerCase() ||
     !/^[a-f0-9]{40,64}$/i.test(unifiedInput.sourceCommit) ||
     !/^[0-9A-Za-z.-]+$/.test(unifiedInput.version)
   )
@@ -91,10 +93,10 @@ const powershell = (script) =>
   ]);
 const psQuote = (value) => `'${String(value).replaceAll("'", "''")}'`;
 const node = path.join(config.nodeDirectory, "node.exe");
-const vp = (args) => {
+const vp = (args, bootstrap = false) => {
   const local = path.join(config.repo, "node_modules", "vite-plus", "bin", "vp");
   return run(node, [
-    fs.existsSync(local)
+    !bootstrap && fs.existsSync(local)
       ? local
       : path.join(root, "tools", "vite", "node_modules", "vite-plus", "bin", "vp"),
     ...args,
@@ -239,8 +241,18 @@ async function build() {
   }
   const sourceCommit = unifiedInput.sourceCommit;
   const version = unifiedInput.version;
+  const stageStartedAt = Date.now();
+  config.repo = await stageWindowsBuildWorkspace(root, config.repo);
+  const cached = fs.existsSync(path.join(config.repo, "node_modules", ".modules.yaml"));
+  log(
+    `Windows build workspace ready in ${((Date.now() - stageStartedAt) / 1000).toFixed(1)}s; dependency layout: ${cached ? "warm" : "cold"}.`,
+  );
   repairDependencyLinks();
-  await vp(["install", "--frozen-lockfile"]);
+  const installStartedAt = Date.now();
+  await vp(["install", "--frozen-lockfile"], true);
+  log(
+    `Frozen dependency install finished in ${((Date.now() - installStartedAt) / 1000).toFixed(1)}s.`,
+  );
   repairDependencyLinks();
   const sqliteResults = await vp([
     "test",
