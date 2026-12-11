@@ -379,15 +379,7 @@ describe("CodexAdapterV2 process spawning", () => {
             : sharedHome,
       );
     }).pipe(
-      Effect.provide(
-        Layer.mergeAll(
-          IdAllocator.layer,
-          McpProviderSessions.layer,
-          NodeServices.layer,
-          NodeCrypto.layer,
-          Layer.mock(PortScanner.PortDiscovery)({ trackAgent: () => () => {} }),
-        ),
-      ),
+      Effect.provide(Layer.merge(layerAdapterTest, PortScanner.layerTest)),
       Effect.provideService(HostProcess.Platform, "linux"),
     ),
   );
