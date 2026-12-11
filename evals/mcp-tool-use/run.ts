@@ -290,7 +290,6 @@ const McpToolUseWorld = Schema.StructWithRest(
     branch: Schema.optional(Schema.String),
     /** The repository's other worktrees: checkout path by the branch checked out there. */
     worktrees: Schema.optional(Schema.Record(Schema.String, Schema.String)),
-    cwd: Schema.optional(Schema.String),
     worktreePath: Schema.optional(Schema.NullOr(Schema.String)),
     gitbutlerBranch: Schema.optional(Schema.NullOr(Schema.String)),
     /** `git status --short` lines. */
