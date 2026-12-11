@@ -408,7 +408,9 @@ export const layerCore = Layer.mergeAll(
   layerThreadTitleRegenerationProvided,
 );
 
-const layerLeaves = Layer.mergeAll(
+// Fork: GitManager builds the orchestrator below the runtime, where worktree restore's
+// ProjectService (which needs Git) would be a cycle; sharing these objects keeps one instance.
+export const layerLeavesBelowGit = Layer.mergeAll(
   ProviderAdapterRegistry.layerFromProviderInstanceRegistry,
   // The adapters' drivers take this same layer, so memoization shares one queue.
   ProviderContinuationRequests.layer,
@@ -416,6 +418,10 @@ const layerLeaves = Layer.mergeAll(
   ProjectionStore.layer,
   CommandOutputHub.layer.pipe(Layer.provide(Layer.merge(layerEventSink, ProjectionStore.layer))),
   TextGeneration.layer.pipe(Layer.provide(ProviderInstallationGate.layer)),
+);
+
+const layerLeaves = Layer.merge(
+  layerLeavesBelowGit,
   // Terminal launch restores through it, so turn start still runs setup.
   layerThreadWorktreeRestore,
 );

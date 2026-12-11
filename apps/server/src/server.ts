@@ -509,8 +509,15 @@ const layerThreadIssueService = ThreadIssueService.layer;
 
 const layerCheckpointStore = CheckpointStore.layer.pipe(Layer.provide(layerVcsDriverRegistry));
 
+// GitManager sits below the runtime, so it builds the orchestrator first. Same layer objects as
+// the runtime's, so memoization still yields one orchestrator.
 const layerGitManager = GitManager.layer.pipe(
-  Layer.provide(RuntimeLayer.layerOrchestratorProvided.pipe(Layer.provide(layerCheckpointStore))),
+  Layer.provide(
+    RuntimeLayer.layerOrchestratorProvided.pipe(
+      Layer.provide(RuntimeLayer.layerLeavesBelowGit),
+      Layer.provide(layerCheckpointStore),
+    ),
+  ),
   Layer.provide(GitButlerWorkspace.layer),
   Layer.provide(Layer.merge(ProjectionStoreV2.layer, ProjectStore.layer)),
   Layer.provide(layerPullRequestService.pipe(Layer.provide(RuntimeLayer.layerProjectService))),
