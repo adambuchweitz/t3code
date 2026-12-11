@@ -4956,10 +4956,11 @@ export const make = Effect.gen(function* () {
       yield* gitButler.invalidate(cwd);
       const workspace = yield* gitButler.readStatus(cwd).pipe(
         Effect.mapError(
-          () =>
+          (cause) =>
             new GitManagerError({
               operation: "preparePullRequestThread",
               cwd,
+              cause,
               detail: `Could not check whether GitButler has '${branch}' applied, so it was left alone. Make sure the GitButler CLI works here, then try again.`,
             }),
         ),
