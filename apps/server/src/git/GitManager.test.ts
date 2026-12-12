@@ -5305,7 +5305,12 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
         const { manager } = yield* makeManager({ gitSpawnGate: gate });
         const workflow = yield* GitWorkflowService.make.pipe(
           Effect.provideService(GitManager.GitManager, manager),
-          Effect.provide(VcsDriverRegistry.layer.pipe(Layer.provide(VcsProjectConfig.layer))),
+          Effect.provide(
+            Layer.merge(
+              VcsDriverRegistry.layer.pipe(Layer.provide(VcsProjectConfig.layer)),
+              Layer.mock(GitButlerWorkspace.GitButlerWorkspace)({}),
+            ),
+          ),
         );
 
         const events: string[] = [];
