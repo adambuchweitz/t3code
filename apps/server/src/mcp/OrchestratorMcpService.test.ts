@@ -2974,7 +2974,6 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
       ),
   );
 
-
   it.effect.each([
     {
       label: "starts from the parent's linked GitButler branch",

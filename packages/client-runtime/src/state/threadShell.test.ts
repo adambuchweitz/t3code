@@ -265,7 +265,6 @@ describe("v2 thread shell lists", () => {
     registry.dispose();
   });
 
-
   it("carries GitButler associations and removals through shell presentation", () => {
     const { registry, threads, snapshotAtom } = makeHarness();
     const ref = { environmentId, threadId: v2ThreadShell.id };
