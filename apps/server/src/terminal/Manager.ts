@@ -83,7 +83,10 @@ import {
   mergeProviderInstanceEnvironment,
   withVendorCliInstallPath,
 } from "@t3tools/provider-core/server/instanceEnvironment";
-import { applyCodexSqliteHomeEnvironment, resolveCodexHomeLayout } from "../provider/Drivers/CodexHomeLayout.ts";
+import {
+  applyCodexSqliteHomeEnvironment,
+  resolveCodexHomeLayout,
+} from "../provider/Drivers/CodexHomeLayout.ts";
 import { makeClaudeEnvironment } from "../provider/Drivers/ClaudeHome.ts";
 import type { deriveProviderInstanceConfigMap } from "../provider/ProviderInstanceRegistryHydration.ts";
 import * as ServerSettings from "../serverSettings.ts";
