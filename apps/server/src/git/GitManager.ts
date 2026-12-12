@@ -5733,6 +5733,9 @@ export const make = Effect.gen(function* () {
           wantsPush,
           changeRequestTerms,
           textGenerationSettings,
+          isGitButler,
+          linkedThread,
+          preflightBase,
         };
       });
 
@@ -5747,6 +5750,9 @@ export const make = Effect.gen(function* () {
           wantsPush,
           changeRequestTerms,
           textGenerationSettings,
+          isGitButler,
+          linkedThread,
+          preflightBase,
         } = yield* options?.withLocalChanges ? options.withLocalChanges(prepare()) : prepare();
         const { indexSyncFailed, ...commit } = { indexSyncFailed: false, ...commitStep };
 
