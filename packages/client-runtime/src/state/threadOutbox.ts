@@ -95,6 +95,7 @@ export interface PendingThreadCreationInput {
     readonly branch: string | null;
     readonly workspaceMode: "local" | "worktree";
     readonly worktreePath: string | null;
+    readonly gitbutlerBranch?: string | null;
   };
 }
 
