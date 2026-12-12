@@ -333,6 +333,7 @@ type GitWorkflowManager = Pick<
   | "createWorktree"
   | "prepareWorktreeCheckout"
   | "updateWorktreeSubmodules"
+  | "branchPullRequest"
 >;
 
 const makeWithGitManager = Effect.fn("GitWorkflowService.makeWithGitManager")(function* (
@@ -1064,6 +1065,7 @@ export const layerGitOnly = Layer.effect(
       createWorktree: (input, options) => git.createWorktree(input, options),
       prepareWorktreeCheckout: git.prepareWorktreeCheckout,
       updateWorktreeSubmodules: (input) => git.updateWorktreeSubmodules(input.worktreePath),
+      branchPullRequest: () => unsupported("branchPullRequest"),
     });
   }),
 );
