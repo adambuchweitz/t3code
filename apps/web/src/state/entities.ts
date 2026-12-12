@@ -505,7 +505,6 @@ export function readEnvironmentSupportsSendAndSnooze(environmentId: EnvironmentI
   );
 }
 
-
 export function readEnvironmentThreadRefs(
   environmentId: EnvironmentId,
 ): ReadonlyArray<ScopedThreadRef> {
