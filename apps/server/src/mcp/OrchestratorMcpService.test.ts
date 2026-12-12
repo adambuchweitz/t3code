@@ -2509,7 +2509,6 @@ describe("OrchestratorMcpService provider resolution", () => {
       ),
   );
 
-
   it.effect.each([
     {
       label: "starts from the parent's linked GitButler branch",
