@@ -1,4 +1,6 @@
 import { t3GitButlerPrompt } from "@t3tools/provider-core/server/orchestrationInstructions";
+import * as GitButlerWorkspace from "../../apps/server/src/vcs/GitButlerWorkspace.ts";
+import * as VcsProcess from "../../apps/server/src/vcs/VcsProcess.ts";
 #!/usr/bin/env node
 // oxlint-disable effecttsgo/node-builtin-import
 /**
@@ -4057,7 +4059,12 @@ const main = Effect.gen(function* () {
 if (import.meta.main) {
   main.pipe(
     Effect.provide(
-      Layer.mergeAll(NodeServices.layer, PlatformNodeCrypto.layer, FetchHttpClient.layer),
+      GitButlerWorkspace.layer.pipe(
+        Layer.provide(VcsProcess.layer),
+        Layer.provideMerge(
+          Layer.mergeAll(NodeServices.layer, PlatformNodeCrypto.layer, FetchHttpClient.layer),
+        ),
+      ),
     ),
     NodeRuntime.runMain,
   );
