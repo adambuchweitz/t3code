@@ -2659,7 +2659,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         action.id === "new-thread-on-branch" && thread.branch
           ? {
               ...action,
-              title: getThreadListV2NewBranchMenuTitle(
+              title: getThreadListNewBranchMenuTitle(
                 resolveVcsRefDisplayName(thread.branch, null, thread.gitbutlerBranch) ??
                   thread.branch,
               ),
