@@ -28,7 +28,7 @@ import { serverEnvironment } from "../../state/server";
 import { environmentThreadShells, threadEnvironment } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
-import { resolveThreadListV2Status } from "../threads/threadListV2";
+import { resolveThreadListStatus } from "../threads/threadList";
 import { updateTotDock } from "./totDockState";
 import { TotFace } from "./TotFace";
 
@@ -149,7 +149,7 @@ export function TotDeskSheet(props: { readonly entry: TotEntry; readonly onClose
     tot,
     environmentId: entry.environmentId,
     threads: useAtomValue(environmentThreadShells.quietThreadShellsAtom),
-    threadStatus: resolveThreadListV2Status,
+    threadStatus: resolveThreadListStatus,
   });
   const openThread = (thread: EnvironmentThreadShell) => {
     props.onClose();
