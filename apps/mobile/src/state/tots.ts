@@ -9,7 +9,7 @@ import type { ScopedThreadRef } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
 
 import { environmentCatalog } from "../connection/catalog";
-import { resolveThreadListV2Status } from "../features/threads/threadListV2";
+import { resolveThreadListStatus } from "../features/threads/threadList";
 import { environmentPresentations } from "./presentation";
 import { environmentProjects } from "./projects";
 import { serverEnvironment } from "./server";
@@ -22,7 +22,7 @@ const totEntryAtoms = createTotEntryAtoms({
   totsLiveAtom: (environmentId) => serverEnvironment.totsLive({ environmentId, input: {} }),
   threadShellAtom: environmentThreadShells.quietThreadShellAtom,
   projectAtom: environmentProjects.projectAtom,
-  threadStatus: resolveThreadListV2Status,
+  threadStatus: resolveThreadListStatus,
 });
 
 export function useTotEntries(): ReadonlyArray<TotEntry> {
