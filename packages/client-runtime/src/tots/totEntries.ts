@@ -139,16 +139,17 @@ export function createTotEntryAtoms<E>(input: {
   return { entriesAtom, entryForThreadAtom, identityJsonAtom };
 }
 
-type TotCrewNeed = "approval" | "input" | "request";
+type TotCrewNeed = "approval" | "input" | "action" | "request";
 
 const isCrewNeed = (status: TotThreadStatus): status is TotCrewNeed =>
-  status === "approval" || status === "input" || status === "request";
+  status === "approval" || status === "input" || status === "action" || status === "request";
 
 function totCrewNeedLabel(title: string, need: TotCrewNeed, resolve: M): string {
   switch (need) {
     case "approval":
       return resolve(msg`${{ title }} needs approval`);
     case "input":
+    case "action":
       return resolve(msg`${{ title }} has a question`);
     case "request":
       return resolve(msg`${{ title }} needs an answer`);

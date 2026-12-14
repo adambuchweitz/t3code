@@ -22,6 +22,7 @@ export type TotThreadStatus =
   | "offline"
   | "approval"
   | "input"
+  | "action"
   | "request"
   | "preparing"
   | "working"
@@ -105,6 +106,7 @@ const TOT_CREW_STATUS: Record<TotThreadStatus, TotCrewStatus> = {
     tone: "attention",
   },
   input: { label: msg({ context: "crew thread status" })`Question`, rank: 0, tone: "attention" },
+  action: { label: msg({ context: "crew thread status" })`Question`, rank: 0, tone: "attention" },
   request: {
     label: msg({ context: "crew thread status" })`Request`,
     rank: 0,
@@ -160,6 +162,7 @@ export function resolveTotState(input: {
       return "offline";
     case "approval":
     case "input":
+    case "action":
     case "request":
     case "failed":
     case "limited":
