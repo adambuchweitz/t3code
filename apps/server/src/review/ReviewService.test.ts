@@ -5,7 +5,12 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as SqlClient from "effect/sql/SqlClient";
+import { ChildProcessSpawner } from "effect/process";
 import { EventId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ReviewDiffPreviewResult, ReviewDiffPreviewSource } from "@t3tools/contracts/review";
+import { VcsProcessExitError } from "@t3tools/contracts/vcs";
+import * as DateTime from "effect/DateTime";
+
 import * as HostProcess from "@t3tools/shared/HostProcess";
 
 import * as ServerConfig from "../config.ts";
@@ -16,7 +21,6 @@ import * as GitButlerWorkspace from "../vcs/GitButlerWorkspace.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
 import * as VcsDriverRegistry from "../vcs/VcsDriverRegistry.ts";
-import * as VcsProcess from "../vcs/VcsProcess.ts";
 import * as KnownWorkspaces from "../workspace/KnownWorkspaces.ts";
 import * as ReviewService from "./ReviewService.ts";
 
@@ -30,8 +34,38 @@ function layer(input: {
   /** Tracked by the first project. */
   readonly trackedFolders?: ReadonlyArray<string>;
   readonly threadWorktrees?: ReadonlyArray<{ worktreePath: string; deleted?: boolean }>;
+  /** Detects a Git repository whose review preview is this result. */
+  readonly gitPreview?: ReviewDiffPreviewResult;
+  /** Answers `but` invocations by argv; a missing answer exits non-zero. */
+  readonly but?: Readonly<Record<string, string>>;
+  readonly butCalls?: Array<ReadonlyArray<string>>;
 }) {
   const projectRoots = input.projectRoots ?? [];
+  const butProcess = VcsProcess.VcsProcess.of({
+    run: (request) =>
+      Effect.suspend(() => {
+        input.butCalls?.push(request.args);
+        const stdout = input.but?.[request.args.join(" ")];
+        return stdout === undefined
+          ? Effect.fail(
+              new VcsProcessExitError({
+                operation: request.operation,
+                command: request.command,
+                cwd: request.cwd,
+                exitCode: 1,
+                detail: "Process exited with a non-zero status.",
+              }),
+            )
+          : Effect.succeed({
+              exitCode: ChildProcessSpawner.ExitCode(0),
+              stdout,
+              stderr: "",
+              stdoutTruncated: false,
+              stderrTruncated: false,
+            });
+      }),
+  });
+
   const sqlite = SqlitePersistence.layerMemory;
   const projectStore =
     projectRoots === "unavailable"
@@ -137,7 +171,21 @@ function layer(input: {
         Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
       ),
     ),
-    Layer.provide(gitDriver),
+    Layer.provide(
+      Layer.effect(
+        GitVcsDriver.GitVcsDriver,
+        Effect.map(GitVcsDriver.GitVcsDriver, (git) => {
+          const preview = input.gitPreview;
+          return preview
+            ? GitVcsDriver.GitVcsDriver.of({
+                ...git,
+                getReviewDiffPreview: () => Effect.succeed(preview),
+              })
+            : git;
+        }),
+      ).pipe(Layer.provide(gitDriver)),
+    ),
+    Layer.provide(NodeCrypto.layer),
     Layer.provide(
       ServerSettings.ServerSettingsService.layerTest({
         worktreesDirectory: input.worktreesDirectory ?? "",
@@ -390,7 +438,6 @@ describe("ReviewService", () => {
       }
     }).pipe(Effect.provide(NodeServices.layer)),
   );
-  );
 
   it.effect("keeps the default review to Git sections on a GitButler checkout", () =>
     Effect.gen(function* () {
@@ -398,6 +445,21 @@ describe("ReviewService", () => {
       const workspaceRoot = yield* fs.makeTempDirectoryScoped({ prefix: "t3-review-workspace-" });
       const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-review-base-" });
       const butCalls: Array<ReadonlyArray<string>> = [];
+      yield* Effect.gen(function* () {
+        const git = yield* GitVcsDriver.GitVcsDriver;
+        yield* git.execute({
+          operation: "ReviewService.test.git",
+          cwd: workspaceRoot,
+          args: ["init", "-b", "gitbutler/workspace"],
+        });
+      }).pipe(
+        Effect.provide(
+          GitVcsDriver.layer.pipe(
+            Layer.provide(ServerConfig.layerTest(workspaceRoot, baseDir)),
+            Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+          ),
+        ),
+      );
 
       const result = yield* Effect.gen(function* () {
         const review = yield* ReviewService.ReviewService;
@@ -611,4 +673,5 @@ describe("ReviewService", () => {
       assert.strictEqual(metadataSource?.patchesDeferred, true);
       assert.deepStrictEqual(metadataSource?.files, source?.files);
     }).pipe(Effect.provide(NodeServices.layer)),
+  );
 });

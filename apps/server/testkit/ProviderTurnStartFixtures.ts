@@ -1,5 +1,5 @@
-import * as GitButlerWorkspace from "../src/vcs/GitButlerWorkspace.ts";
 import * as Orchestrator from "../src/orchestration-v2/Orchestrator.ts";
+import * as GitButlerWorkspace from "../src/vcs/GitButlerWorkspace.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
@@ -11,7 +11,6 @@ import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as Layer from "effect/Layer";
 
 import * as ServerConfig from "../src/config.ts";
-import * as Orchestrator from "../src/orchestration-v2/Orchestrator.ts";
 import * as GitManager from "../src/git/GitManager.ts";
 import * as GitWorkflow from "../src/git/GitWorkflowService.ts";
 import * as BackgroundCompactionService from "../src/orchestration-v2/BackgroundCompactionService.ts";
@@ -170,7 +169,9 @@ const makeIsolatedSupport = (prefix: string) => {
   const layerGitWorkflow = GitWorkflow.layer.pipe(
     Layer.provide(
       GitManager.layer.pipe(
+        // oxlint-disable-next-line t3code/no-mock-soup-in-tests -- This isolated Git fixture builds the orchestrator itself and never dispatches publication events.
         Layer.provide(Layer.mock(Orchestrator.OrchestratorV2)({})),
+
         Layer.provide(GitButlerWorkspace.layer),
         Layer.provide(
           Layer.mergeAll(
@@ -245,7 +246,6 @@ export const layerNoTaskFolders = isolateMemoMap(
 );
 
 export const layer = Layer.mergeAll(
-  GitButlerWorkspace.layer,
   BackgroundCompactionService.layer,
   layerNoScriptRunner,
   isolateMemoMap(
@@ -259,5 +259,9 @@ export const layer = Layer.mergeAll(
         );
       }),
     ).pipe(Layer.orDie),
+  ),
+).pipe(
+  Layer.provideMerge(
+    GitButlerWorkspace.layer.pipe(Layer.provide(VcsProcess.layer), Layer.provide(layerNode)),
   ),
 );
