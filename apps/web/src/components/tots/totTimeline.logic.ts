@@ -1,6 +1,7 @@
+import { mSource } from "gt-react";
 import type { TotVoice } from "@t3tools/contracts";
 
-import { m, type MessageResolver } from "../../i18n/messages";
+import type { MessageResolver } from "../../i18n/messages";
 import type { TurnDiffSummary } from "../../types";
 import type { MessagesTimelineRow } from "../chat/MessagesTimeline.logic";
 import { totWakeFoldLabel } from "@t3tools/client-runtime/tots/logic";
@@ -52,7 +53,7 @@ export function foldTotWakes(
       Pick<TurnDiffSummary, "assistantMessageId" | "files">
     >;
   },
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): MessagesTimelineRow[] {
   const changedFilesMessageIds = new Set(
     options.turnDiffSummaries.flatMap((summary) =>
