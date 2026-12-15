@@ -121,13 +121,13 @@ export async function stageWindowsBuildWorkspace(root, snapshot) {
         "/NP",
         "/NJH",
       ],
-      { windowsHide: true, timeout: 300_000 },
+      { windowsHide: true, timeout: 300_000, maxBuffer: 32 * 1024 * 1024 },
     );
   } catch (error) {
     // Robocopy returns 1–7 for successful copies and ordinary comparison results.
     if (!Number.isInteger(error.code) || error.code < 1 || error.code >= 8) {
       const details = error.stdout?.split(/\r?\n/).filter((line) => line.includes("ERROR "));
-      throw new Error(details?.at(-1) || error.message);
+      throw new Error(details?.at(-1) || error.message, { cause: error });
     }
   }
   copySourceLinks(source, workspace, links);
