@@ -257,14 +257,14 @@ async function build() {
   const sqliteResults = await vp([
     "test",
     "run",
-    "apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.test.ts",
+    "apps/server/src/orchestration-v2/Adapters/CodexAdapter.test.ts",
     "-t",
     "SQLite home",
     "--maxWorkers=2",
   ]);
   const plainSqliteResults = sqliteResults.replace(/\u001b\[[0-9;]*m/g, "");
-  if (!/Tests\s+[1-9]\d* passed\b/.test(plainSqliteResults))
-    throw new Error("The SQLite home test did not run; refusing deployment.");
+  if (!/Tests\s+5 passed\b/.test(plainSqliteResults))
+    throw new Error("Expected all five SQLite home cases to pass; refusing deployment.");
   await vp([
     "test",
     "run",
