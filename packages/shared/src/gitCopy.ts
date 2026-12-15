@@ -1,5 +1,5 @@
 import type { VcsWorkspaceStatus } from "@t3tools/contracts";
-import { mFallback, msg } from "gt-i18n";
+import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 
 import { gitButlerAppliedBranches, isGitButlerWorkspaceRef } from "./git.ts";
@@ -13,7 +13,7 @@ export function resolveVcsRefDisplayName(
   refName: string | null,
   workspace?: VcsWorkspaceStatus | null,
   gitbutlerBranch?: string | null,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string | null {
   if (gitbutlerBranch) {
     return workspace?._tag === "gitbutler" &&

@@ -177,7 +177,7 @@ export interface GitButlerPublishConfirmation {
 /** Whether `error` is the server asking a person to confirm something before it publishes. */
 export function gitButlerPublishConfirmation(
   error: unknown,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): GitButlerPublishConfirmation | null {
   if (isGitButlerForcePushConfirmationError(error)) {
     return {
@@ -211,7 +211,7 @@ export function gitButlerForcePushRetryAction(action: GitStackedAction): GitStac
 
 export function gitButlerForcePushCopy(
   error: GitButlerForcePushConfirmationError,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): {
   readonly title: string;
   readonly description: string;
@@ -281,7 +281,7 @@ const END_HOLD_EFFECT = msg(
 
 export function gitButlerHoldCopy(
   error: GitButlerPublicationHoldError,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): {
   readonly title: string;
   readonly description: string;
@@ -305,7 +305,7 @@ export const GIT_BUTLER_END_HOLD_LABEL = msg("End hold, don't publish");
 /** What to show someone reviewing every hold, apart from any push. */
 export function gitButlerHoldReview(
   holds: readonly GitButlerHeldCommit[],
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): {
   readonly title: string;
   readonly description: string;
@@ -348,7 +348,7 @@ export function gitButlerMenuItems(
   status: GitActionStatus,
   isBusy: boolean,
   hasRemote: boolean,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): GitActionMenuItem[] {
   const { shortLabel } = changeRequestTerminologyFor(status);
   const canAct = !isBusy && status.refName !== null && hasRemote;
@@ -427,7 +427,7 @@ export function gitButlerMenuItems(
 export function gitButlerQuickAction(
   status: GitActionStatus,
   hasRemote: boolean,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): GitButlerQuickAction {
   // Uncommitted changes in a shared checkout may be anyone's, so a commit always starts by choosing.
   if (status.hasWorkingTreeChanges) {
@@ -488,7 +488,7 @@ export function gitButlerDisabledReason(
   id: "push" | "pr" | "pr_candidate" | "held",
   status: GitActionStatus,
   hasRemote: boolean,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string {
   if (id === "held") {
     return resolve(msg("Push or create a PR to review them, which also lets you continue."));

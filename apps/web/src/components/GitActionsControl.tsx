@@ -1511,7 +1511,7 @@ function CheckoutGitActionsControl({
       }
 
       const error = squashAtomCommandFailure(result);
-      const confirmation = gitButlerPublishConfirmation(error, m);
+      const confirmation = gitButlerPublishConfirmation(error, messages);
       if (confirmation) {
         setPendingPublish({
           scopeKey: publishScopeKey,
@@ -1620,7 +1620,7 @@ function CheckoutGitActionsControl({
     }
     setPendingPublish({
       scopeKey: publishScopeKey,
-      ...gitButlerHoldReview(result.value.holds, m),
+      ...gitButlerHoldReview(result.value.holds, messages),
       publish: null,
     });
   };
