@@ -34,9 +34,10 @@ const state = vi.hoisted(() => ({
   branchError: null as string | null,
 }));
 
+/* oxlint-disable t3code/no-mock-soup-in-tests -- Retain the existing hook fixture while migrating the translation resolver. */
 vi.mock("gt-react-native", async (importOriginal) => {
   const gt = await importOriginal<typeof import("gt-react-native")>();
-  return { ...gt, useGT: () => gt.mFallback, useMessages: () => gt.mFallback };
+  return { ...gt, useGT: () => gt.mSource, useMessages: () => gt.mSource };
 });
 vi.mock("@t3tools/client-runtime/state/thread-checkpoints", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@t3tools/client-runtime/state/thread-checkpoints")>()),
@@ -127,6 +128,7 @@ vi.mock("./reviewState", () => ({
   setReviewSelectedSectionId: vi.fn(),
 }));
 
+/* oxlint-enable t3code/no-mock-soup-in-tests */
 import { reviewEnvironment } from "../../state/review";
 import { setReviewSelectedSectionId, type ReviewCacheForThread } from "./reviewState";
 import { useReviewSections } from "./useReviewSections";

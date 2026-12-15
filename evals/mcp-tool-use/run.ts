@@ -1,8 +1,8 @@
+#!/usr/bin/env node
 import { t3GitButlerPrompt } from "@t3tools/provider-core/server/orchestrationInstructions";
 import * as GitButlerWorkspace from "../../apps/server/src/vcs/GitButlerWorkspace.ts";
 import * as VcsProcess from "../../apps/server/src/vcs/VcsProcess.ts";
-#!/usr/bin/env node
-// oxlint-disable effecttsgo/node-builtin-import
+// oxlint-disable effecttsgo/node-builtin-import -- Standalone eval tooling runs directly under Node.
 /**
  * Replays small fake threads on a Claude or Codex model to check T3's MCP tool use. A trimmed
  * harness capture supplies the prompt and native tools; a cheap model plays the shell. See
@@ -3859,7 +3859,7 @@ if (import.meta.main) {
   main.pipe(
     Effect.provide(
       GitButlerWorkspace.layer.pipe(
-        Layer.provide(VcsProcess.layer),
+        Layer.provideMerge(VcsProcess.layer),
         Layer.provideMerge(
           Layer.mergeAll(NodeServices.layer, PlatformNodeCrypto.layer, FetchHttpClient.layer),
         ),
