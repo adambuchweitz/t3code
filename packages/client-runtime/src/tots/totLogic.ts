@@ -10,7 +10,7 @@ import type {
   TotRequest,
   TotVoice,
 } from "@t3tools/contracts";
-import { mFallback, msg, plural, part } from "gt-i18n";
+import { mSource, msg, plural, part } from "gt-i18n";
 import type { M, Msg } from "gt-i18n";
 
 import type { TotPose } from "./totCharacter.ts";
@@ -59,7 +59,7 @@ const TOT_VOICE_STATE_LABEL: Record<TotVoice, Record<TotState, string | Msg>> = 
 };
 
 /** One Tot's own words for its state. Group headings stay in `TOT_STATE_LABEL`, as they mix voices. */
-export function totStateLabel(state: TotState, voice: TotVoice, resolve: M = mFallback): string {
+export function totStateLabel(state: TotState, voice: TotVoice, resolve: M = mSource): string {
   return resolve(TOT_VOICE_STATE_LABEL[voice][state]);
 }
 
@@ -295,7 +295,7 @@ export function diffCharterLines(before: string, after: string): ReadonlyArray<C
 export function totRequestsHeading(
   displayName: string,
   voice: TotVoice,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string {
   return voice === "toddler"
     ? resolve(msg`${{ name: displayName }} needs you!`)
@@ -308,7 +308,7 @@ export function totWakeFoldLabel(
     readonly checkIns: number;
     readonly updates: number;
   },
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string {
   const { checkIns, updates } = input;
   const total = checkIns + updates;
@@ -370,7 +370,7 @@ export function totWaitingItemTitle(
   item: TotWaitingItem,
   displayName: string,
   voice: TotVoice,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string {
   return item.kind === "request"
     ? item.request.question
