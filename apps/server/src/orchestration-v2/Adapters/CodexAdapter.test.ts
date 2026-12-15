@@ -43,13 +43,11 @@ import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Layer from "effect/Layer";
-import * as Path from "effect/Path";
 import * as PlatformError from "effect/PlatformError";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
-import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Predicate from "effect/Predicate";
 import * as Queue from "effect/Queue";
@@ -79,7 +77,6 @@ import {
   makeFakeCodexClient,
   type FakeCodexClientOptions,
 } from "./CodexFakeClient.ts";
-import * as ServerConfig from "../../config.ts";
 
 const layerAdapterTest = Layer.merge(AdapterHarness.testLayer(), ServerSettings.layerTest());
 const isProviderAdapterEventStreamError = Schema.is(
@@ -7454,5 +7451,84 @@ describe("CodexAdapter file-change approval paths", () => {
         assert.equal(seen[0]?.kind, "file-change");
         assert.equal(seen[4]?.kind, "file-read");
       }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
+  );
+});
+
+describe("CodexAdapter process spawning", () => {
+  it.effect.each([
+    { name: "shared default", override: undefined, inherited: undefined },
+    { name: "provider override", override: "~/custom-sqlite", inherited: "/inherited/sqlite" },
+    { name: "inherited override", override: undefined, inherited: "/inherited/sqlite" },
+    { name: "blank provider default", override: "", inherited: "/inherited/sqlite" },
+    { name: "whitespace provider default", override: "  ", inherited: "/inherited/sqlite" },
+  ])("launches shadow app-servers with the $name SQLite home", ({ override, inherited }) =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const home = yield* HostProcess.HomeDirectory;
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-codex-sqlite-env-" });
+      const sharedHome = path.join(root, "shared");
+      const shadowHome = path.join(root, "shadow");
+      const spawned: Array<
+        Record<string, string | Redacted.Redacted<string> | undefined> | undefined
+      > = [];
+      const spawner = ChildProcessSpawner.make((command) => {
+        if (ChildProcess.isStandardCommand(command)) spawned.push(command.options.env);
+        return Effect.fail(
+          PlatformError.systemError({
+            _tag: "NotFound",
+            module: "ChildProcess",
+            method: "spawn",
+          }),
+        );
+      });
+      const adapter = yield* CodexAdapter.createCodexAdapter({
+        instanceId: CodexAdapter.CODEX_DEFAULT_INSTANCE_ID,
+        displayName: undefined,
+        environment:
+          override === undefined
+            ? []
+            : [{ name: "CODEX_SQLITE_HOME", value: override, sensitive: false }],
+        enabled: true,
+        config: { ...DEFAULT_CODEX_SETTINGS, homePath: sharedHome, shadowHomePath: shadowHome },
+      }).pipe(
+        Effect.provide(
+          Layer.mergeAll(
+            CodexAdapter.layerAppServerClientFactory,
+            ServerConfig.layerTest(process.cwd(), { prefix: "t3-codex-sqlite-server-" }),
+          ),
+        ),
+        Effect.provideService(
+          HostProcess.Environment,
+          inherited === undefined ? {} : { CODEX_SQLITE_HOME: inherited },
+        ),
+        Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
+        Effect.provideService(
+          ProviderEventLoggers.ProviderEventLoggers,
+          ProviderEventLoggers.NoOpProviderEventLoggers,
+        ),
+      );
+      yield* adapter
+        .openSession({
+          threadId: ThreadId.make("thread-sqlite-home"),
+          providerSessionId: ProviderSessionId.make("provider-session-sqlite-home"),
+          modelSelection: CODEX_TEST_MODEL_SELECTION,
+          runtimePolicy: CODEX_TEST_RUNTIME_POLICY,
+        })
+        .pipe(Effect.scoped, Effect.exit);
+      assert.equal(spawned.length, 1);
+      assert.equal(spawned[0]?.CODEX_HOME, shadowHome);
+      assert.equal(
+        spawned[0]?.CODEX_SQLITE_HOME,
+        override === undefined
+          ? (inherited ?? sharedHome)
+          : override === "~/custom-sqlite"
+            ? path.join(home, "custom-sqlite")
+            : sharedHome,
+      );
+    }).pipe(
+      Effect.provide(Layer.merge(layerAdapterTest, PortScanner.layerTest)),
+      Effect.provideService(HostProcess.Platform, "linux"),
+    ),
   );
 });
