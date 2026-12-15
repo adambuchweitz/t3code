@@ -2,14 +2,14 @@ import {
   GIT_BUTLER_END_HOLD_LABEL,
   type GitButlerPublishConfirmation,
 } from "@t3tools/client-runtime/state/vcs";
-import { msg } from "gt-react-native";
+import { msg, getMessages } from "gt-react-native";
 
 import * as Dialog from "../components/ui/Dialog";
-import { m } from "../i18n/messages";
 
-export function confirmGitButlerPublish(
+export async function confirmGitButlerPublish(
   confirmation: GitButlerPublishConfirmation,
 ): Promise<"publish" | "end_holds" | "cancel"> {
+  const m = await getMessages();
   return new Promise((resolve) => {
     Dialog.alert(
       confirmation.title,
@@ -30,11 +30,12 @@ export function confirmGitButlerPublish(
   });
 }
 
-export function confirmGitButlerHoldReview(review: {
+export async function confirmGitButlerHoldReview(review: {
   readonly title: string;
   readonly description: string;
   readonly resolutions: readonly string[];
 }): Promise<boolean> {
+  const m = await getMessages();
   return new Promise((resolve) => {
     if (review.resolutions.length === 0) {
       Dialog.alert(

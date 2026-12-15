@@ -5,15 +5,15 @@ import {
 } from "@t3tools/client-runtime/state/vcs";
 import { formatDiffCount } from "@t3tools/client-runtime/diff-count";
 import type { GitButlerCommitFile } from "@t3tools/contracts";
-import { msg, T, useGT, useMessages, plural, part } from "gt-react";
-import { m, type MessageResolver } from "../i18n/messages";
+import { mSource, msg, T, useGT, useMessages, plural, part } from "gt-react";
+import type { MessageResolver } from "../i18n/messages";
 
 import { Button } from "./ui/button";
 import { Checkbox } from "./ui/checkbox";
 import { ScrollArea } from "./ui/scroll-area";
 import { StartTruncatedPath } from "./StartTruncatedPath";
 
-function fileNote(file: GitButlerCommitFile, resolve: MessageResolver = m) {
+function fileNote(file: GitButlerCommitFile, resolve: MessageResolver = mSource) {
   const count = file.changeIds.length;
   if (file.scope === "locked") {
     if (file.assignedBranch) {
