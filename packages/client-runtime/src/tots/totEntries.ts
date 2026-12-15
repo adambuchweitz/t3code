@@ -11,7 +11,7 @@ import type {
 } from "@t3tools/contracts";
 import * as Option from "effect/Option";
 import { AsyncResult, Atom } from "effect/reactivity";
-import { mFallback, msg } from "gt-i18n";
+import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 
 import type { EnvironmentPresentation } from "../connection/presentation.ts";
@@ -160,7 +160,7 @@ function totCrewNeedLabel(title: string, need: TotCrewNeed, resolve: M): string 
 export function totLocationLabel(
   projectName: string | null,
   machineLabel: string | null,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string {
   if (projectName && machineLabel) {
     return resolve(msg`${{ project: projectName }} on ${{ machine: machineLabel }}`);
@@ -182,7 +182,7 @@ export function totWaitingQueue<T extends EnvironmentThreadShell>(
     readonly threads: ReadonlyArray<T>;
     readonly threadStatus: (thread: T) => TotThreadStatus;
   },
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ) {
   const items = input.entries
     .flatMap((entry) =>
