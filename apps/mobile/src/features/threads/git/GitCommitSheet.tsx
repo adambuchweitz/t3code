@@ -4,7 +4,7 @@ import { FitSheet } from "../../../components/ui/FitSheet";
 import { SheetHeader } from "../../../components/ui/SheetHeader";
 import { Button } from "../../../components/ui/Button";
 import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
-import { msg, T, useGT, useMessages, Var, plural, part } from "gt-react-native";
+import { mSource, msg, T, useGT, useMessages, Var, plural, part } from "gt-react-native";
 import { useState } from "react";
 import { ActivityIndicator, Pressable, View } from "react-native";
 import { formatDiffCount } from "@t3tools/client-runtime/diff-count";
@@ -31,7 +31,7 @@ import { useSelectedThreadGitActions } from "../../../state/use-selected-thread-
 import { useSelectedThreadGitState } from "../../../state/use-selected-thread-git-state";
 import { useSelectedThreadWorktree } from "../../../state/use-selected-thread-worktree";
 import { vcsEnvironment } from "../../../state/vcs";
-import { m, type MessageResolver } from "../../../i18n/messages";
+import type { MessageResolver } from "../../../i18n/messages";
 
 type GitCommitSheetProps = StaticScreenProps<
   {
@@ -113,7 +113,7 @@ function CommitFileRow(props: {
   );
 }
 
-function gitButlerFileNote(file: GitButlerCommitFile, resolve: MessageResolver = m) {
+function gitButlerFileNote(file: GitButlerCommitFile, resolve: MessageResolver = mSource) {
   const count = file.changeIds.length;
   if (file.scope === "locked") {
     if (file.assignedBranch) {
