@@ -1,11 +1,10 @@
 import type { AnyRouter } from "@tanstack/react-router";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import type { AtomRegistry } from "effect/reactivity";
-import { msg } from "gt-react";
+import { getMessages, msg, type M } from "gt-react";
 import { MessageCircleQuestionIcon } from "lucide-react";
 
 import { getClientSettings } from "../../hooks/useSettings";
-import { m } from "../../i18n/messages";
 import { totEntriesAtom } from "../../state/tots";
 import {
   hasDesktopNotifications,
@@ -33,13 +32,16 @@ export function startTotRequestNotifications(
       params: { environmentId, threadId },
     });
 
-  const announce = (input: {
-    readonly environmentId: EnvironmentId;
-    readonly threadId: ThreadId;
-    readonly title: string;
-    readonly body: string;
-    readonly tag: string;
-  }) => {
+  const announce = (
+    m: M,
+    input: {
+      readonly environmentId: EnvironmentId;
+      readonly threadId: ThreadId;
+      readonly title: string;
+      readonly body: string;
+      readonly tag: string;
+    },
+  ) => {
     const { environmentId, threadId, title, body, tag } = input;
     const { notificationMode: mode, inAppNotificationsEnabled } = getClientSettings();
     if (hasNotificationSound(mode)) {
@@ -110,13 +112,15 @@ export function startTotRequestNotifications(
           if (known.has(key)) continue;
           known.add(key);
           if (first) continue;
-          announce({
-            environmentId: entry.environmentId,
-            threadId: entry.threadId,
-            title: totRequestsHeading(entry.displayName, entry.tot.voice, m),
-            body: request.question,
-            tag: `tot-request:${key}`,
-          });
+          void getMessages().then((m) =>
+            announce(m, {
+              environmentId: entry.environmentId,
+              threadId: entry.threadId,
+              title: totRequestsHeading(entry.displayName, entry.tot.voice, m),
+              body: request.question,
+              tag: `tot-request:${key}`,
+            }),
+          );
         }
       }
       for (const environmentId of arrived) seenEnvironments.add(environmentId);
