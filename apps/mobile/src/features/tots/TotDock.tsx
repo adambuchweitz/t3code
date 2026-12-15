@@ -6,13 +6,13 @@ import {
   type TotWaitingItem,
 } from "@t3tools/client-runtime/tots/logic";
 import type { ScopedThreadRef } from "@t3tools/contracts";
-import { msg, useGT, useMessages, plural, part } from "gt-react-native";
+import { mSource, msg, useGT, useMessages, plural, part } from "gt-react-native";
 import { Pressable, ScrollView, View } from "react-native";
 import Animated, { useAnimatedStyle, type DerivedValue } from "react-native-reanimated";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
-import { m, type MessageResolver } from "../../i18n/messages";
+import type { MessageResolver } from "../../i18n/messages";
 import { relativeTime } from "../../lib/time";
 import { useTotForThread } from "../../state/tots";
 import { TotCharterAnswer } from "./TotCharterAnswer";
@@ -21,7 +21,7 @@ import { updateTotDock, useTotDock } from "./totDockState";
 import { TotFace } from "./TotFace";
 import { TotRequestAnswers } from "./TotRequestAnswers";
 
-function itemMeta(item: TotWaitingItem, resolve: MessageResolver = m): string {
+function itemMeta(item: TotWaitingItem, resolve: MessageResolver = mSource): string {
   if (item.kind === "charter") {
     return resolve(
       msg`Proposed ${{ time: relativeTime(item.proposal.proposedAt, undefined, resolve) }} ago`,

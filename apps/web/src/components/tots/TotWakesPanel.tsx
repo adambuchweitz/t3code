@@ -3,7 +3,8 @@ import { T, useGT, Var, plural, part } from "gt-react";
 import { XIcon } from "lucide-react";
 
 import { useClientSettings } from "~/hooks/useSettings";
-import { useThreadShells } from "~/state/entities";
+import { useAtomValue } from "@effect/atom-react";
+import { environmentThreadShells } from "~/state/threads";
 import { useEnvironmentQuery } from "~/state/query";
 import { serverEnvironment } from "~/state/server";
 import type { TotEntry } from "~/state/tots";
@@ -39,7 +40,7 @@ export function TotWakesPanel(props: {
   );
   const boundTasks = (tasks.data?.tasks ?? []).filter((task) => task.threadId === entry.threadId);
   const update = useAtomCommand(serverEnvironment.updateTot);
-  const shells = useThreadShells();
+  const shells = useAtomValue(environmentThreadShells.threadShellsAtom);
   const watched = entry.tot.watchedThreadIds.flatMap((threadId) => {
     const thread = shells.find(
       (shell) => shell.environmentId === entry.environmentId && shell.id === threadId,

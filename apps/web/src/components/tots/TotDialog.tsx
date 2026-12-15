@@ -18,7 +18,7 @@ import {
 import { T, useGT, useMessages, Var, plural, part } from "gt-react";
 import { useState } from "react";
 
-import { useThreadShells } from "~/state/entities";
+import { useVisibleThreadShells } from "~/state/entities";
 import { serverEnvironment } from "~/state/server";
 import { useTotEntries, type TotEntry } from "~/state/tots";
 import { useAtomCommand } from "~/state/use-atom-command";
@@ -71,7 +71,7 @@ export function TotDialogHost() {
 
 function PickThreadTotDialog() {
   const entries = useTotEntries();
-  const shells = useThreadShells();
+  const shells = useVisibleThreadShells();
   const gt = useGT();
   const [threadKey, setThreadKey] = useState<string | null>(null);
   const totKeys = new Set(entries.map((entry) => `${entry.environmentId}:${entry.threadId}`));
