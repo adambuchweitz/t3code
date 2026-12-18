@@ -3636,6 +3636,7 @@ function collectUnpackedAsarFiles(
 const countPayloadFiles = Effect.fn("desktopArtifact.countPayloadFiles")(function* (root: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
+  const cache = path.join(root, "resources", "server-compile-cache");
   const pendingDirectories = [root];
   let count = 0;
 
@@ -3649,6 +3650,9 @@ const countPayloadFiles = Effect.fn("desktopArtifact.countPayloadFiles")(functio
       if (kind === "Directory") {
         pendingDirectories.push(entryPath);
       } else if (kind === "File") {
+        if (directory === cache && (name === "manifest.json" || /^[a-f0-9]{8}$/.test(name))) {
+          continue;
+        }
         count += 1;
       }
     }
@@ -3983,7 +3987,7 @@ export const validateWindowsPackagedPayload = Effect.fn(
   });
 
   yield* Effect.log(
-    `[desktop-artifact] Validated Windows payload (${String(fileCount)} files, ${String(unpackedFiles.length)} sidecar files).`,
+    `[desktop-artifact] Validated Windows payload (${String(fileCount)} files excluding server compile cache, ${String(unpackedFiles.length)} sidecar files).`,
   );
   return { packagedAppDir, fileCount, unpackedFiles } as const;
 });
