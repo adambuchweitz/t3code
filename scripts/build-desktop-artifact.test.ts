@@ -801,16 +801,27 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     Effect.scoped(
       Effect.gen(function* () {
         const fixture = yield* makeWindowsPayloadFixture({ copyUnpackedNatives: true });
-        const error = yield* validateWindowsPackagedPayload({
-          stageDistDir: fixture.stageDistDir,
-          appExecutableName: fixture.appExecutableName,
-          targetArch: "x64",
-          fileLimit: 2,
-        }).pipe(Effect.flip);
+        const validate = () =>
+          validateWindowsPackagedPayload({
+            stageDistDir: fixture.stageDistDir,
+            appExecutableName: fixture.appExecutableName,
+            targetArch: "x64",
+            fileLimit: 2,
+          }).pipe(Effect.flip);
 
+        const before = yield* validate();
+        assert.instanceOf(before, WindowsPackagedPayloadValidationError);
+        const fs = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const cache = path.join(fixture.packagedAppDir, "resources", "server-compile-cache");
+        yield* fs.makeDirectory(cache, { recursive: true });
+        for (const name of ["manifest.json", "deadbeef", "extra.dll"]) {
+          yield* fs.writeFileString(path.join(cache, name), "");
+        }
+        const error = yield* validate();
         assert.instanceOf(error, WindowsPackagedPayloadValidationError);
         assert.equal(error.reason, "file-limit-exceeded");
-        assert.isAbove(error.fileCount ?? 0, 2);
+        assert.equal(error.fileCount, (before.fileCount ?? 0) + 1);
       }),
     ),
   );
