@@ -69,7 +69,11 @@ import * as PortScanner from "../../preview/PortScanner.ts";
 import * as ModelManifest from "../../provider/ModelManifest.ts";
 import { resolveProviderCompatibility } from "../../provider/providerCompatibility.ts";
 import * as ProviderReplayHarness from "../../../testkit/ProviderReplayHarness.ts";
-import { CODEX_DEFAULT_INSTANCE_ID, CODEX_DRIVER_KIND } from "./CodexAdapterSupport.ts";
+import {
+  CODEX_DEFAULT_INSTANCE_ID,
+  CODEX_DRIVER_KIND,
+  layerAppServerClientFactory,
+} from "./CodexAdapterSupport.ts";
 import * as CodexAdapter from "./CodexAdapter.ts";
 import {
   codexRpcError,
@@ -7483,7 +7487,7 @@ describe("CodexAdapter process spawning", () => {
         );
       });
       const adapter = yield* CodexAdapter.createCodexAdapter({
-        instanceId: CodexAdapter.CODEX_DEFAULT_INSTANCE_ID,
+        instanceId: CODEX_DEFAULT_INSTANCE_ID,
         displayName: undefined,
         environment:
           override === undefined
@@ -7494,7 +7498,7 @@ describe("CodexAdapter process spawning", () => {
       }).pipe(
         Effect.provide(
           Layer.mergeAll(
-            CodexAdapter.layerAppServerClientFactory,
+            layerAppServerClientFactory,
             ServerConfig.layerTest(process.cwd(), { prefix: "t3-codex-sqlite-server-" }),
           ),
         ),
