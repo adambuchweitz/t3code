@@ -5,13 +5,13 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import { orderTotRequestOptions } from "@t3tools/client-runtime/tots/logic";
 import type { TotRequest } from "@t3tools/contracts";
-import { T, useGT, Var } from "gt-react";
+import { T, useGT, useMessages, Var } from "gt-react";
 import { useState } from "react";
 
 import { serverEnvironment } from "~/state/server";
 import type { TotEntry } from "~/state/tots";
 import { useAtomCommand } from "~/state/use-atom-command";
-import { formatRelativeTimeLabel } from "~/timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 
 import ChatMarkdown from "../ChatMarkdown";
 import { Button } from "../ui/button";
@@ -21,10 +21,11 @@ import { TotCharterEditor } from "./TotCharterEditor";
 export function TotRequestMeta(props: { readonly request: TotRequest }) {
   const { request } = props;
   const gt = useGT();
+  const messages = useMessages();
   return (
     <>
       <T>
-        Asked <Var>{formatRelativeTimeLabel(request.askedAt)}</Var>
+        Asked <Var>{formatRelativeTimeLabel(request.askedAt, messages)}</Var>
       </T>
       {request.blocks === null ? "" : ` · ${gt`Blocks ${{ blocks: request.blocks }}`}`}
     </>
