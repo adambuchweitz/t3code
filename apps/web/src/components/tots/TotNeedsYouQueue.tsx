@@ -9,7 +9,7 @@ import { cn } from "~/lib/utils";
 import { useQuietThreadShells } from "~/state/entities";
 import type { TotEntry } from "~/state/tots";
 import { buildThreadRouteParams } from "~/threadRoutes";
-import { formatRelativeTimeLabel } from "~/timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 
 import { resolveThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
@@ -56,7 +56,7 @@ export function TotNeedsYouQueue(props: { readonly entries: ReadonlyArray<TotEnt
                     {totWaitingItemTitle(item, entry.displayName, entry.tot.voice, m)}
                   </span>
                   <span className="block text-xs text-muted-foreground">
-                    {totPlaceLabel(entry)} · {formatRelativeTimeLabel(at)}
+                    {totPlaceLabel(entry)} · {formatRelativeTimeLabel(at, m)}
                     {item.kind === "request" && item.request.blocks !== null
                       ? ` · ${gt`blocks ${{ blocks: item.request.blocks }}`}`
                       : ""}

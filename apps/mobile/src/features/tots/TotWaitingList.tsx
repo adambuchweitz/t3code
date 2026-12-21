@@ -7,7 +7,7 @@ import { Pressable, View } from "react-native";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
-import { relativeTime } from "../../lib/time";
+import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
 import { environmentThreadShells } from "../../state/threads";
 import { useTotEntries } from "../../state/tots";
 import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
@@ -73,7 +73,7 @@ export function TotWaitingList() {
               character={entry.tot.character}
               pose="needs"
               title={totWaitingItemTitle(item, entry.displayName, entry.tot.voice, messages)}
-              detail={gt`${{ place: totPlaceLabel(entry) }} · ${{ time: relativeTime(at, undefined, messages) }} ago`}
+              detail={gt`${{ place: totPlaceLabel(entry) }} · ${{ time: formatCompactRelativeTime(at, messages) }} ago`}
               onPress={() => {
                 updateTotDock(entry.threadRef, { openItemId: item.id, minimized: false });
                 openThread(entry.environmentId, entry.threadId);

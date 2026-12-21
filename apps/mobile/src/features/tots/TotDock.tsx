@@ -13,7 +13,7 @@ import Animated, { useAnimatedStyle, type DerivedValue } from "react-native-rean
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
 import type { MessageResolver } from "../../i18n/messages";
-import { relativeTime } from "../../lib/time";
+import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
 import { useTotForThread } from "../../state/tots";
 import { TotCharterAnswer } from "./TotCharterAnswer";
 import { TotDeskSheet } from "./TotDeskSheet";
@@ -24,10 +24,10 @@ import { TotRequestAnswers } from "./TotRequestAnswers";
 function itemMeta(item: TotWaitingItem, resolve: MessageResolver = mSource): string {
   if (item.kind === "charter") {
     return resolve(
-      msg`Proposed ${{ time: relativeTime(item.proposal.proposedAt, undefined, resolve) }} ago`,
+      msg`Proposed ${{ time: formatCompactRelativeTime(item.proposal.proposedAt, resolve) }} ago`,
     );
   }
-  const time = relativeTime(item.request.askedAt, undefined, resolve);
+  const time = formatCompactRelativeTime(item.request.askedAt, resolve);
   return item.request.blocks === null
     ? resolve(msg`Asked ${{ time }} ago`)
     : resolve(msg`Asked ${{ time }} ago · Blocks ${{ blocks: item.request.blocks }}`);

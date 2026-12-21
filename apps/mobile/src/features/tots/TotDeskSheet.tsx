@@ -22,7 +22,7 @@ import * as Dialog from "../../components/ui/Dialog";
 import { Sheet } from "../../components/ui/Sheet";
 import { useNowMinuteMs } from "../../lib/clock";
 import { cn } from "../../lib/cn";
-import { relativeTime } from "../../lib/time";
+import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
 import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
 import { environmentThreadShells, threadEnvironment } from "../../state/threads";
@@ -274,10 +274,10 @@ export function TotDeskSheet(props: { readonly entry: TotEntry; readonly onClose
             {nextWakeAt === undefined
               ? gt`No wake scheduled`
               : gt`Next wake in ${{
-                  time: relativeTime(
+                  time: formatCompactRelativeTime(
                     new Date(nowMs).toISOString(),
-                    Date.parse(nextWakeAt),
                     messages,
+                    Date.parse(nextWakeAt),
                   ),
                 }}`}
             {tot.wakeSettings.quietHours === null
