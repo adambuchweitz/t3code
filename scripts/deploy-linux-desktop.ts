@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @effect-diagnostics nodeBuiltinImport:off globalConsole:off - This is a host-side build and install script.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console -- This is a host-side build and install script.
 
 import * as NodeChildProcess from "node:child_process";
 import * as NodeCrypto from "node:crypto";
