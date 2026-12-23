@@ -16,7 +16,7 @@ import {
   reviewedGitButlerCommitSelection,
   toggleGitButlerCommitFiles,
 } from "@t3tools/client-runtime/state/vcs";
-import type { GitButlerCommitFile } from "@t3tools/contracts";
+import type { GitButlerCommitFile } from "@t3tools/contracts/git";
 
 import { SymbolView } from "../../../components/ui/AppSymbol";
 import { AppText as Text, AppTextInput as TextInput } from "../../../components/ui/AppText";

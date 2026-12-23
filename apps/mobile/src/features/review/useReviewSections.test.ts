@@ -1,14 +1,13 @@
 import type { ThreadCheckpointSummary } from "@t3tools/client-runtime/state/thread-checkpoints";
+import { AuthFilesystemReadScope, type AuthSessionState } from "@t3tools/contracts/auth";
 import {
-  AuthFilesystemReadScope,
   CheckpointRef,
   EnvironmentId,
   MessageId,
   ThreadId,
   RunId,
-  type AuthSessionState,
-  type ReviewDiffPreviewSource,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import type { ReviewDiffPreviewSource } from "@t3tools/contracts/review";
 import * as DateTime from "effect/DateTime";
 import { beforeEach, expect, it, vi } from "vite-plus/test";
 

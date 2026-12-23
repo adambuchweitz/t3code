@@ -285,10 +285,12 @@ export function createReviewEnvironmentAtoms<R, E>(
     label: "environment-data:review:diff-preview",
     tag: WS_METHODS.reviewGetDiffPreview,
     staleTimeMs: 5_000,
-    refreshTrigger: ({ environmentId, input }) =>
-      input.commitSha === undefined
-        ? projectFileWriteRevision(environmentId, input.cwd)
-        : undefined,
+    refreshTrigger: ({ environmentId, input }) => {
+      if (input.commitSha !== undefined) return undefined;
+      const refs = vcsRefsCacheStateAtom({ environmentId });
+      const files = projectFileWriteRevision(environmentId, input.cwd);
+      return Atom.make((get) => `${get(refs).revision}:${get(files)}`);
+    },
     execute: Effect.fn("review.diffPreview")(function* (
       input: ReviewDiffPreviewInput,
       emit: (value: ReviewDiffPreviewResult) => Effect.Effect<void>,
@@ -322,7 +324,6 @@ export function createReviewEnvironmentAtoms<R, E>(
       }
       return yield* request(WS_METHODS.reviewGetDiffPreview, requestInput);
     }),
-    refreshTrigger: ({ environmentId }) => vcsRefsCacheStateAtom({ environmentId }),
     ...(options.onDiffPreviewAnswer === undefined ? {} : { onAnswer: options.onDiffPreviewAnswer }),
   });
   const requestPatch = Effect.fnUntraced(function* (

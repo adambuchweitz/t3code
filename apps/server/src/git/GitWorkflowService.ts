@@ -37,7 +37,7 @@ import {
   type VcsStatusRemoteResult,
   type VcsStatusResult,
 } from "@t3tools/contracts/git";
-import type { VcsError, VcsError } from "@t3tools/contracts/vcs";
+import type { VcsError } from "@t3tools/contracts/vcs";
 import { gitButlerAppliedBranches, isGitButlerWorkspaceRef } from "@t3tools/shared/git";
 
 import * as GitManager from "./GitManager.ts";

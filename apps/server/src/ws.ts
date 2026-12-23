@@ -5093,7 +5093,9 @@ const layerWsRpc = (
           [WS_METHODS.vcsGitButlerApply]: (input) =>
             gitWorkflow.gitButlerApply(input).pipe(Effect.ensuring(refreshStatusForCwd(input.cwd))),
           [WS_METHODS.vcsGitButlerUnapply]: (input) =>
-            gitWorkflow.gitButlerUnapply(input).pipe(Effect.ensuring(refreshStatusForCwd(input.cwd))),
+            gitWorkflow
+              .gitButlerUnapply(input)
+              .pipe(Effect.ensuring(refreshStatusForCwd(input.cwd))),
           [WS_METHODS.vcsGitButlerCreateBranch]: (input) =>
             gitWorkflow
               .gitButlerCreateBranch(input)

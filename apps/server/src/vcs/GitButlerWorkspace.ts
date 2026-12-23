@@ -1,4 +1,4 @@
-// @effect-diagnostics-next-line nodeBuiltinImport:off -- Effect's crypto is async; this fingerprints in a pure map.
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- Effect's crypto is async; this fingerprints in a pure map.
 import * as NodeCrypto from "node:crypto";
 
 import * as Cache from "effect/Cache";
@@ -13,6 +13,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as Schedule from "effect/Schedule";
 
+import { TrimmedNonEmptyString } from "@t3tools/contracts/baseSchemas";
 import {
   GitButlerForcePushConfirmationError,
   GitButlerPublicationHoldError,
@@ -30,11 +31,10 @@ import {
   type GitButlerResolveHoldsInput,
   type GitButlerWorkspaceStatus,
   type GitRunStackedActionResult,
-  type ReviewDiffFileStat,
   type VcsPullResult,
-  TrimmedNonEmptyString,
-  type VcsError,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/git";
+import type { ReviewDiffFileStat } from "@t3tools/contracts/review";
+import type { VcsError } from "@t3tools/contracts/vcs";
 import { quoteGitPatchPath } from "@t3tools/shared/gitPatchPath";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as KeyedLock from "@t3tools/shared/KeyedLock";

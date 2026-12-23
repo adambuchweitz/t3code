@@ -11469,7 +11469,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
 
     // A launch from a remote's ref or a fetched commit may name the branch only that way. Its local
     // namesake is the same branch only if that one's start commit is in the history being launched.
-    const source = yield* Effect.gen(function* () {
+    const findSource = Effect.fnUntraced(function* () {
       for (const name of baseRefName ? [refName, baseRefName] : [refName]) {
         const named = yield* resolveBranchBase(cwd, name);
         if (!named || named.branchName === newRefName) continue;
@@ -11499,6 +11499,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
         commit: governing?.commitSha ?? null,
       };
     });
+    const source = yield* findSource();
 
     const recorded = yield* readWorktreeStartCommit({ cwd, branch: newRefName });
     const recordedFit = recorded === null ? 1 : yield* isAncestor(recorded, refName);
