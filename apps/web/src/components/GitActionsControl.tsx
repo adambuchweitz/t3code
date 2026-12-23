@@ -2731,8 +2731,10 @@ export default function ThreadGitActionsControl({
           activeServerThread?.gitbutlerBranch ?? activeDraftThread?.gitbutlerBranch ?? null,
         draftBranch: activeDraftThread?.gitbutlerBranch ?? null,
         onBranchCreated: (branch) => {
-          if (activeDraftThread && activeThreadRef) {
-            setDraftThreadContext(draftId ?? activeThreadRef, { gitbutlerBranch: branch });
+          if (activeDraftThread && draftTarget) {
+            useComposerDraftStore
+              .getState()
+              .setDraftThreadContext(draftTarget, { gitbutlerBranch: branch });
           }
         },
         latestRun: activeServerThreadShell?.latestRun,

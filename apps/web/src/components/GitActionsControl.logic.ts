@@ -794,7 +794,7 @@ export function resolveChangesSummary(
     /** The Diff panel's branch-range comparison, so the row matches the panel outside GitButler. */
     readonly combinedPreview?: ReviewDiffPreviewSource | null | undefined;
   },
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): ChangesSummary {
   const { status, linkedBranch, branchPreview } = input;
   const combined = resolveChangesTotals(status, input.combinedPreview);

@@ -5,7 +5,7 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as SqlClient from "effect/sql/SqlClient";
-import { ChildProcessSpawner } from "effect/process";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import { EventId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { ReviewDiffPreviewResult, ReviewDiffPreviewSource } from "@t3tools/contracts/review";
 import { VcsProcessExitError } from "@t3tools/contracts/vcs";

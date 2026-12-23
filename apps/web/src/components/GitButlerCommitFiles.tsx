@@ -4,7 +4,7 @@ import {
   type GitButlerCommitSelectionView,
 } from "@t3tools/client-runtime/state/vcs";
 import { formatDiffCount } from "@t3tools/client-runtime/diff-count";
-import type { GitButlerCommitFile } from "@t3tools/contracts";
+import type { GitButlerCommitFile } from "@t3tools/contracts/git";
 import { mSource, msg, T, useGT, useMessages, plural, part } from "gt-react";
 import type { MessageResolver } from "../i18n/messages";
 

@@ -644,7 +644,7 @@ export function BranchToolbarBranchSelector({
           stackedThreadToast({
             type: "error",
             title: gt`${select({ action }, { apply: part`Failed to apply GitButler branch`, other: part`Failed to create GitButler branch` })}`,
-            description: toBranchActionErrorMessage(squashAtomCommandFailure(result)),
+            description: toBranchActionErrorMessage(squashAtomCommandFailure(result), messages),
           }),
         );
       }
@@ -680,7 +680,7 @@ export function BranchToolbarBranchSelector({
               stackedThreadToast({
                 type: "error",
                 title: gt`Failed to unapply GitButler stack`,
-                description: toBranchActionErrorMessage(squashAtomCommandFailure(result)),
+                description: toBranchActionErrorMessage(squashAtomCommandFailure(result), messages),
               }),
             );
           }

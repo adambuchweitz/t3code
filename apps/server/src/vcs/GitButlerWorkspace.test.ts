@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off
+// oxlint-disable effecttsgo/node-builtin-import -- Tests use throwaway repositories on disk.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeCrypto from "node:crypto";
 import * as NodeFS from "node:fs";
@@ -13,16 +13,16 @@ import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
-import { ChildProcessSpawner } from "effect/process";
-import { TestClock } from "effect/testing";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
+import * as TestClock from "effect/testing/TestClock";
 import * as HostProcess from "@t3tools/shared/HostProcess";
-import {
-  type GitButlerCommitChangesResult,
-  type GitButlerForcePushConfirmationError,
-  type GitButlerPublicationHoldError,
-  type GitCommandError,
-  VcsProcessExitError,
-} from "@t3tools/contracts";
+import type {
+  GitButlerCommitChangesResult,
+  GitButlerForcePushConfirmationError,
+  GitButlerPublicationHoldError,
+  GitCommandError,
+} from "@t3tools/contracts/git";
+import { VcsProcessExitError } from "@t3tools/contracts/vcs";
 
 import pullConflict from "./fixtures/gitbutler-pull-conflict.json" with { type: "json" };
 import pullCheck from "./fixtures/gitbutler-pull-check-update.json" with { type: "json" };
