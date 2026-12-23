@@ -1,14 +1,15 @@
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
 import {
-  OrchestratorMcpFailure,
-  ThreadId,
   TotAskUserInput,
   TotCloseRequestInput,
   TotCrewApprovalInput,
   TotProposeCharterInput,
   TotWatchInput,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/tot";
 import * as Schema from "effect/Schema";
-import { Tool, Toolkit } from "effect/ai";
+import * as Tool from "effect/ai/Tool";
+import * as Toolkit from "effect/ai/Toolkit";
 
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as TotService from "../../../tots/TotService.ts";

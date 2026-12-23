@@ -1,7 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import { totThreadKey } from "@t3tools/client-runtime/tots/entries";
-import type { ScopedThreadRef } from "@t3tools/contracts";
-import { Atom } from "effect/reactivity";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import * as Atom from "effect/reactivity/Atom";
 
 import { appAtomRegistry } from "../../state/atom-registry";
 

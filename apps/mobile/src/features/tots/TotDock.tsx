@@ -5,7 +5,7 @@ import {
   totWaitingItemTitle,
   type TotWaitingItem,
 } from "@t3tools/client-runtime/tots/logic";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { mSource, msg, useGT, useMessages, plural, part } from "gt-react-native";
 import { Pressable, ScrollView, View } from "react-native";
 import Animated, { useAnimatedStyle, type DerivedValue } from "react-native-reanimated";

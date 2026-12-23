@@ -1,4 +1,5 @@
-import type { ScheduledTask, TotWakeSettings } from "@t3tools/contracts";
+import type { ScheduledTask } from "@t3tools/contracts/scheduledTask";
+import type { TotWakeSettings } from "@t3tools/contracts/tot";
 import { T, useGT, Var, plural, part } from "gt-react";
 import { XIcon } from "lucide-react";
 

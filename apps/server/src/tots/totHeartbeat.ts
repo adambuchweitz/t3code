@@ -1,9 +1,5 @@
-import {
-  ScheduledTaskId,
-  type OrchestrationV2ThreadShell,
-  type ThreadId,
-  type TotId,
-} from "@t3tools/contracts";
+import { ScheduledTaskId, type ThreadId, type TotId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
 import * as DateTime from "effect/DateTime";
 
 export const TOT_HEARTBEAT_TITLE = "Heartbeat";

@@ -5,16 +5,16 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import { isListedThreadLineage } from "@t3tools/contracts/orchestrationV2";
 import {
-  isListedThreadLineage,
   TOT_CHARTER_MAX_LENGTH,
-  type ScopedThreadRef,
   EMPTY_TOT_WAKE_SETTINGS,
   type TotCrewModel,
   type TotJob,
   type TotVoice,
   type TotWakeSettings,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/tot";
 import { T, useGT, useMessages, Var, plural, part } from "gt-react";
 import { useState } from "react";
 

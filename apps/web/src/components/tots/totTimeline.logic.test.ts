@@ -1,4 +1,4 @@
-import { MessageId, ScheduledTaskId } from "@t3tools/contracts";
+import { MessageId, ScheduledTaskId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 
 import type { MessagesTimelineRow } from "../chat/MessagesTimeline.logic";

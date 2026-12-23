@@ -6,13 +6,11 @@ import {
   type TotEntry,
   type TotIdentity,
 } from "@t3tools/client-runtime/tots/entries";
-import {
-  isListedThreadLineage,
-  TotListResult,
-  type EnvironmentId,
-  type ScopedThreadRef,
-} from "@t3tools/contracts";
-import { Atom } from "effect/reactivity";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import { isListedThreadLineage } from "@t3tools/contracts/orchestrationV2";
+import { TotListResult } from "@t3tools/contracts/tot";
+import * as Atom from "effect/reactivity/Atom";
 
 import { resolveThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 import { environmentCatalog } from "../connection/catalog";

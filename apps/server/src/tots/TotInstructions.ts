@@ -1,10 +1,5 @@
-import {
-  TOT_MAX_OPEN_REQUESTS,
-  TotCrewModel,
-  TotJob,
-  TotVoice,
-  type ThreadId,
-} from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import { TOT_MAX_OPEN_REQUESTS, TotCrewModel, TotJob, TotVoice } from "@t3tools/contracts/tot";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

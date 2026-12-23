@@ -1,7 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import { totPlaceLabel, totWaitingQueue } from "@t3tools/client-runtime/tots/entries";
 import { totWaitingItemTitle } from "@t3tools/client-runtime/tots/logic";
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { T, useGT, useMessages, Var } from "gt-react-native";
 import { Pressable, View } from "react-native";
 
@@ -11,7 +11,7 @@ import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time
 import { environmentThreadShells } from "../../state/threads";
 import { useTotEntries } from "../../state/tots";
 import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
-import { resolveThreadListStatus } from "../threads/threadList";
+import { resolveThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 import { updateTotDock } from "./totDockState";
 import { TotFace } from "./TotFace";
 

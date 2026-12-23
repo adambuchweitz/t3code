@@ -28,7 +28,7 @@ import { serverEnvironment } from "../../state/server";
 import { environmentThreadShells, threadEnvironment } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
-import { resolveThreadListStatus } from "../threads/threadList";
+import { resolveThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 import { updateTotDock } from "./totDockState";
 import { TotFace } from "./TotFace";
 

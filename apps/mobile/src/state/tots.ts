@@ -5,11 +5,11 @@ import {
   type TotEntry,
   type TotIdentity,
 } from "@t3tools/client-runtime/tots/entries";
-import type { ScopedThreadRef } from "@t3tools/contracts";
-import { Atom } from "effect/reactivity";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import * as Atom from "effect/reactivity/Atom";
 
 import { environmentCatalog } from "../connection/catalog";
-import { resolveThreadListStatus } from "../features/threads/threadList";
+import { resolveThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 import { environmentPresentations } from "./presentation";
 import { environmentProjects } from "./projects";
 import { serverEnvironment } from "./server";

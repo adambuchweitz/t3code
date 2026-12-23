@@ -1,5 +1,5 @@
 import { mSource } from "gt-react";
-import type { TotVoice } from "@t3tools/contracts";
+import type { TotVoice } from "@t3tools/contracts/tot";
 
 import type { MessageResolver } from "../../i18n/messages";
 import type { TurnDiffSummary } from "../../types";

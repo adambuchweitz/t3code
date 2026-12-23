@@ -1,6 +1,6 @@
 import type { AnyRouter } from "@tanstack/react-router";
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
-import type { AtomRegistry } from "effect/reactivity";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { getMessages, msg, type M } from "gt-react";
 import { MessageCircleQuestionIcon } from "lucide-react";
 

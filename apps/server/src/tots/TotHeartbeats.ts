@@ -1,4 +1,5 @@
-import type { ScheduledTask, Tot } from "@t3tools/contracts";
+import type { ScheduledTask } from "@t3tools/contracts/scheduledTask";
+import type { Tot } from "@t3tools/contracts/tot";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schedule from "effect/Schedule";

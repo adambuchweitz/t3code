@@ -3,7 +3,7 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import { TOT_CHARTER_MAX_LENGTH, type TotCharterProposal } from "@t3tools/contracts";
+import { TOT_CHARTER_MAX_LENGTH, type TotCharterProposal } from "@t3tools/contracts/tot";
 import { T, useGT, plural, part } from "gt-react";
 import { useState } from "react";
 
