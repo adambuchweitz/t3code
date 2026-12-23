@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { EnvironmentId, ThreadId, RunId, ProviderInstanceId } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId, RunId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { makeThreadFixture, type ThreadFixtureOverrides } from "./test-fixtures";
 import { nextClearTheDecksThread } from "./clearTheDecksNavigation";
