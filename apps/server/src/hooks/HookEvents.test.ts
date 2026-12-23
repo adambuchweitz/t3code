@@ -1,11 +1,6 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
-import {
-  AuthSessionId,
-  EnvironmentId,
-  ProjectId,
-  ThreadId,
-  type HookEvent,
-} from "@t3tools/contracts";
+import { AuthSessionId, EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { HookEvent } from "@t3tools/contracts/hooks";
 import { describe, expect, it } from "@effect/vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Context from "effect/Context";

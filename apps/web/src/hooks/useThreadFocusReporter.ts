@@ -1,6 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
-import type { EnvironmentId, ThreadFocusedHookPayload } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ThreadFocusedHookPayload } from "@t3tools/contracts/hooks";
 
 import { usePrimaryEnvironmentId } from "../state/environments";
 import { hooksEnvironment } from "../state/hooks";
