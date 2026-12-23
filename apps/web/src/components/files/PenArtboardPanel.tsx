@@ -1,6 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import type { PenArtboardsRequest, PenArtboardsResult, ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { PenArtboardsRequest, PenArtboardsResult } from "@t3tools/contracts/mcpApps";
 import { useGT } from "gt-react";
 import { RefreshCw } from "lucide-react";
 import { useState, useTransition } from "react";
