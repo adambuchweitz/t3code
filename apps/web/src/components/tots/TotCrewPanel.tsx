@@ -1,5 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { ProviderInstanceId, ServerProvider, TotCrewModel } from "@t3tools/contracts";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import type { TotCrewModel } from "@t3tools/contracts/tot";
 import { T, useGT, Var } from "gt-react";
 import { PlusIcon, Trash2Icon } from "lucide-react";
 

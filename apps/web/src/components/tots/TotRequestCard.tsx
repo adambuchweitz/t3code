@@ -4,7 +4,7 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import { orderTotRequestOptions } from "@t3tools/client-runtime/tots/logic";
-import type { TotRequest } from "@t3tools/contracts";
+import type { TotRequest } from "@t3tools/contracts/tot";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { useState } from "react";
 

@@ -1,29 +1,33 @@
 import {
-  isListedThreadLineage,
+  MessageId,
+  TotId,
+  type ProjectId,
+  CommandId,
+  ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import { isListedThreadLineage } from "@t3tools/contracts/orchestrationV2";
+import {
+  ProviderRequestKind,
+  type ProviderApprovalDecision,
+} from "@t3tools/contracts/providerPolicy";
+import {
   Tot,
   TotCrewModel,
   TotError,
   TotRequest,
   TOT_MAX_OPEN_REQUESTS,
-  MessageId,
   TotWakeSettings,
-  TotId,
-  type ProjectId,
   type TotAdoptInput,
   type TotAnswerCharterProposalInput,
   type TotListResult,
   type TotMutationResult,
-  CommandId,
-  ProviderRequestKind,
-  type ProviderApprovalDecision,
   type TotAnswerRequestInput,
   type TotAskUserInput,
   type TotProposeCharterInput,
   type TotReleaseInput,
   type TotReleaseResult,
   type TotUpdateInput,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/tot";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";

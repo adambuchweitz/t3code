@@ -1,4 +1,5 @@
-import { OrchestratorMcpFailure, type RuntimeRequestId, type ThreadId } from "@t3tools/contracts";
+import type { RuntimeRequestId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
 import * as Effect from "effect/Effect";
 
 import * as TotService from "../../../tots/TotService.ts";

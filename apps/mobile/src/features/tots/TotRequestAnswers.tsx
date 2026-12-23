@@ -5,7 +5,7 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import type { TotEntry } from "@t3tools/client-runtime/tots/entries";
 import { orderTotRequestOptions } from "@t3tools/client-runtime/tots/logic";
-import type { TotRequest } from "@t3tools/contracts";
+import type { TotRequest } from "@t3tools/contracts/tot";
 import { useGT } from "gt-react-native";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";

@@ -5,7 +5,7 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import type { TotEntry } from "@t3tools/client-runtime/tots/entries";
 import { diffCharterLines } from "@t3tools/client-runtime/tots/logic";
-import { TOT_CHARTER_MAX_LENGTH, type TotCharterProposal } from "@t3tools/contracts";
+import { TOT_CHARTER_MAX_LENGTH, type TotCharterProposal } from "@t3tools/contracts/tot";
 import { useGT, plural, part } from "gt-react-native";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";

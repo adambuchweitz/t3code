@@ -1,15 +1,9 @@
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   OrchestrationV2DelegatedFrom,
   OrchestrationV2AppThreadLineage,
-  ProjectId,
-  ThreadId,
-  Tot,
-  TotCharterProposal,
-  TotJob,
-  TotRequest,
-  TotVoice,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import type { Tot, TotCharterProposal, TotJob, TotRequest, TotVoice } from "@t3tools/contracts/tot";
 import { mSource, msg, plural, part } from "gt-i18n";
 import type { M, Msg } from "gt-i18n";
 
