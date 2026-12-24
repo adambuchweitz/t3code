@@ -19,9 +19,33 @@ def digest(stream):
     return result.hexdigest()
 
 
+FLOOR = 10_000_000_000  # Adam's minimum free space, including while the backup is written.
+MINIMUM_START = 23_000_000_000
+
+
+def require_floor(path):
+    free = shutil.disk_usage(path).free
+    if free < FLOOR:
+        raise SystemExit(f'Free space fell to {free / 1e9:.1f} GB during the backup; stopped before touching the server.')
+
+
+def require_headroom(source, backups):
+    hold = backups.parent / 'ACTIVATION_HOLD'
+    if hold.exists():
+        raise SystemExit(f'Activation is on hold: {hold}')
+    wal = source.with_name(source.name + '-wal')
+    raw = source.stat().st_size + (wal.stat().st_size if wal.exists() else 0)
+    # The raw snapshot and its archive coexist; gzip has been about 19% of raw, allow 25%.
+    needed = max(MINIMUM_START, FLOOR + raw * 5 // 4)
+    free = shutil.disk_usage(backups).free
+    if free < needed:
+        raise SystemExit(f'{free / 1e9:.1f} GB free, {needed / 1e9:.1f} GB needed; refusing to back up or activate.')
+
+
 def create_backup(source, backups, server_plist=None):
     source = source.resolve(strict=True)
     backups.mkdir(parents=True, exist_ok=True)
+    require_headroom(source, backups)
     temporary = Path(tempfile.mkdtemp(prefix='.backup-', dir=backups))
     try:
         snapshot = temporary / source.name
@@ -30,7 +54,7 @@ def create_backup(source, backups, server_plist=None):
             src.execute('BEGIN')
             src.execute('SELECT count(*) FROM sqlite_schema').fetchone()
             with closing(sqlite3.connect(snapshot)) as dst:
-                src.backup(dst, pages=4096)
+                src.backup(dst, pages=4096, progress=lambda *_: require_floor(backups))
         with closing(sqlite3.connect(snapshot.as_uri() + '?mode=ro', uri=True)) as db:
             if db.execute('PRAGMA quick_check').fetchall() != [('ok',)]:
                 raise ValueError('Database snapshot failed SQLite quick_check')
@@ -38,7 +62,9 @@ def create_backup(source, backups, server_plist=None):
             expected = digest(stream)
         archive = snapshot.with_suffix(snapshot.suffix + '.gz')
         with snapshot.open('rb') as src, gzip.open(archive, 'wb', compresslevel=6) as dst:
-            shutil.copyfileobj(src, dst, 1024 * 1024)
+            for chunk in iter(lambda: src.read(16 * 1024 * 1024), b''):
+                dst.write(chunk)
+                require_floor(backups)
         with gzip.open(archive, 'rb') as stream:
             if digest(stream) != expected:
                 raise ValueError('Compressed database does not restore to the verified snapshot')
