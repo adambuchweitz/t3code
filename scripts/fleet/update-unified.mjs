@@ -349,19 +349,23 @@ async function build() {
   log(`Build and isolated speech-route smoke check passed: ${release}`);
   return candidate;
 }
-function activeRunCount() {
+// Commands and subagents outlive their run, and a restart kills them. PR watches survive one.
+function activeWork() {
   const file = path.join(process.env.USERPROFILE, ".t3", "userdata", "statev2.sqlite");
   if (!fs.existsSync(file))
     throw new Error("Cannot verify agent activity: the live database is missing.");
   const db = new DatabaseSync(file, { readOnly: true });
   try {
-    return Number(
-      db
-        .prepare(
-          "SELECT count(*) AS count FROM orchestration_v2_projection_runs WHERE status NOT IN ('completed','failed','cancelled','interrupted','rolled_back')",
-        )
-        .get().count,
-    );
+    return db
+      .prepare(
+        `SELECT
+          (SELECT count(*) FROM orchestration_v2_projection_runs
+            WHERE status NOT IN ('completed','failed','cancelled','interrupted','rolled_back')) AS runs,
+          (SELECT count(*) FROM orchestration_v2_projection_provider_threads AS thread,
+              json_each(thread.payload_json, '$.pendingBackgroundTasks') AS task
+            WHERE json_extract(task.value, '$.taskId') NOT LIKE 'pull-request-watch:%') AS background`,
+      )
+      .get();
   } finally {
     db.close();
   }
@@ -370,12 +374,13 @@ async function waitForIdle() {
   let quietSince = null;
   let previousCount = null;
   for (;;) {
-    const count = activeRunCount();
+    const { runs, background } = activeWork();
+    const count = `${runs} active agent runs, ${background} background tasks`;
     if (count !== previousCount) {
-      log(`Waiting for idle activation: ${count} active agent runs`);
+      log(`Waiting for idle activation: ${count}`);
       previousCount = count;
     }
-    if (count) quietSince = null;
+    if (runs || background) quietSince = null;
     else if (quietSince === null) quietSince = Date.now();
     if (quietSince !== null && Date.now() - quietSince >= 30000) return;
     await delay(5000);
@@ -401,7 +406,8 @@ async function deploy(candidate) {
     }
     log(`Read-only database backup saved to ${destination}`);
   }
-  if (activeRunCount() !== 0) await waitForIdle();
+  const work = activeWork();
+  if (work.runs || work.background) await waitForIdle();
   await powershell(`
     $listener = Get-NetTCPConnection -LocalPort ${config.port} -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1;
     if ($listener) {
