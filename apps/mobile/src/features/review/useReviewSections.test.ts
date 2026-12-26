@@ -38,31 +38,30 @@ vi.mock("gt-react-native", async (importOriginal) => {
   const gt = await importOriginal<typeof import("gt-react-native")>();
   return { ...gt, useGT: () => gt.mSource, useMessages: () => gt.mSource };
 });
-vi.mock("@t3tools/client-runtime/state/thread-checkpoints", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@t3tools/client-runtime/state/thread-checkpoints")>()),
-  deriveThreadCheckpointSummaries: () => state.checkpoints,
+vi.mock("../../state/preferences", () => ({
+  mobilePreferencesAtom: {},
+  saveMobilePreferences: { label: "save" },
 }));
 vi.mock("@effect/atom-react", () => ({
-  useAtomValue: (atom: unknown) =>
-    atom === state.gitSectionsAtom
-      ? state.gitSections
-      : atom === state.turnDiffsAtom
-        ? { 1: "diff --git a/checkpoint.ts b/checkpoint.ts" }
-        : [],
+  RegistryContext: {},
+  useAtomValue: (atom: unknown) => {
+    if (atom === state.gitSectionsAtom) return state.gitSections;
+    if (atom === state.turnDiffsAtom) return { 1: "diff --git a/checkpoint.ts b/checkpoint.ts" };
+    if (atom === state.checkpoints) return state.checkpoints;
+    return [];
+  },
 }));
 vi.mock("../../state/session", () => ({
   environmentSession: { sessionStateAtom: () => state.sessionAtom },
 }));
 vi.mock("../../state/presentation", () => ({
-  useEnvironmentPresentation: () => ({
+  useEnvironmentConnection: () => ({
     isReady: true,
-    presentation: { connection: { phase: "connected", error: null } },
+    connection: { phase: "connected", error: null },
   }),
 }));
-vi.mock("../../state/use-thread-detail", () => ({
-  useSelectedThreadProjection: () => ({
-    projection: { thread: { gitbutlerBranch: state.gitbutlerBranch } },
-  }),
+vi.mock("../../state/threads", () => ({
+  environmentThreadDetails: { checkpointSummariesAtom: () => state.checkpoints },
 }));
 vi.mock("../../state/use-selected-thread-worktree", () => ({
   useSelectedThreadWorktree: () => ({ selectedThreadCwd: state.cwd }),
@@ -118,10 +117,15 @@ vi.mock("../../state/reviewTurnDiffs", () => ({
 // The hook is called as a plain function here, so memoization just computes its value.
 vi.mock("react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react")>()),
+  useContext: () => ({}),
   useMemo: <T>(compute: () => T) => compute(),
 }));
 vi.mock("../../state/use-thread-selection", () => ({
-  useThreadSelection: () => ({ selectedThreadProject: null }),
+  useThreadSelection: () => ({
+    selectedThread: { gitbutlerBranch: state.gitbutlerBranch },
+    selectedThreadDetailRef: { environmentId: "environment", threadId: "thread" },
+    selectedThreadProject: null,
+  }),
 }));
 vi.mock("./reviewState", () => ({
   setReviewSelectedSectionId: vi.fn(),
