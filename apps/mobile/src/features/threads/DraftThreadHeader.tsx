@@ -4,6 +4,7 @@ import { useNavigation } from "@react-navigation/native";
 import { atomCommandFailureMessage } from "@t3tools/client-runtime/state/runtime";
 import { vcsActionLabelText } from "@t3tools/client-runtime/state/vcs";
 import { useGT, useMessages } from "gt-react-native";
+import * as Cause from "effect/Cause";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { AuthFilesystemReadScope, AuthSourceControlWriteScope } from "@t3tools/contracts/auth";
 import type {
