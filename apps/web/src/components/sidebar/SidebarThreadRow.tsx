@@ -1119,7 +1119,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   );
   const checkoutThread = withoutRemovedCheckout(thread, visibleGitStatus, props.project);
   // Row status is HEAD-only for speed, so a GitButler label comes from the thread's link alone.
-  const branchLabel = resolveVcsRefDisplayName(checkoutThread.branch, null, thread.gitbutlerBranch);
+  const tooltipBranchLabel = resolveVcsRefDisplayName(
+    checkoutThread.branch,
+    null,
+    thread.gitbutlerBranch,
+  );
   const pr = linkedPullRequestStatus?.pr ?? null;
   const supportsMultiplePullRequests = props.multiplePullRequestsSupported;
   const currentLinkedPr = supportsMultiplePullRequests
@@ -1175,7 +1179,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       showInstanceBadge={showInstanceBadge}
       modelInstanceId={modelInstanceId}
       modelLabel={modelLabel}
-      branchLabel={branchLabel}
+      branchLabel={tooltipBranchLabel}
       branchMismatch={branchMismatch}
       terminalStatus={terminalStatus}
       terminalProcessCount={terminalProcessCount}
