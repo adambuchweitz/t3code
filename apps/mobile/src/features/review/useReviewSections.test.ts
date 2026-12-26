@@ -7,6 +7,7 @@ import {
   ThreadId,
   RunId,
 } from "@t3tools/contracts/baseSchemas";
+import type { VcsStatusResult } from "@t3tools/contracts/git";
 import type { ReviewDiffPreviewSource } from "@t3tools/contracts/review";
 import * as DateTime from "effect/DateTime";
 import { beforeEach, expect, it, vi } from "vite-plus/test";
@@ -21,7 +22,7 @@ const state = vi.hoisted(() => ({
   gitSections: [] as ReadonlyArray<ReviewDiffPreviewSource>,
   checkpoints: [] as ReadonlyArray<ThreadCheckpointSummary>,
   statusAtom: {},
-  status: null as { readonly workspace?: unknown } | null,
+  status: null as VcsStatusResult | null,
   // Status is a live subscription: it stays pending even after emitting.
   statusPending: true,
   statusError: null as string | null,
@@ -198,7 +199,21 @@ function renderSections(input: ReturnType<typeof makeInput>) {
   return useReviewSections(input);
 }
 
-const gitButlerStatus = (branches: ReadonlyArray<string>) => ({
+const gitStatus: VcsStatusResult = {
+  isRepo: true,
+  hasPrimaryRemote: true,
+  isDefaultRef: false,
+  refName: "main",
+  hasWorkingTreeChanges: false,
+  workingTree: { files: [], insertions: 0, deletions: 0 },
+  hasUpstream: true,
+  aheadCount: 0,
+  behindCount: 0,
+  pr: null,
+};
+
+const gitButlerStatus = (branches: ReadonlyArray<string>): VcsStatusResult => ({
+  ...gitStatus,
   workspace: {
     _tag: "gitbutler",
     stacks: branches.map((branch) => ({ branches: [branch], assignedChangeCount: 0 })),
@@ -301,7 +316,7 @@ it("keeps a chosen GitButler branch until status arrives, then follows it", () =
 });
 
 it("returns to the default section when the checkout stops using GitButler", () => {
-  state.status = {};
+  state.status = gitStatus;
   const result = renderSections(selectingBranch("ui"));
   expect(result.selectedSection?.id).toBe("turn:1");
   expect(setReviewSelectedSectionId).not.toHaveBeenCalled();
