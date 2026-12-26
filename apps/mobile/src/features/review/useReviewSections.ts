@@ -94,7 +94,7 @@ export function useReviewSections(input: {
   const whitespaceInput = ignoreWhitespace ? { ignoreWhitespace } : {};
   const { selectedThreadCwd: threadCwd, selectedThreadWorktreePath: worktreePath } =
     useSelectedThreadWorktree();
-  const { selectedThreadDetailRef, selectedThreadProject } = useThreadSelection();
+  const { selectedThread, selectedThreadDetailRef, selectedThreadProject } = useThreadSelection();
   const thread = useThreadOutline(selectedThreadDetailRef);
   const readFolders = enabled && canReadFiles && environmentId !== undefined;
   const taskFolder = useEnvironmentQuery(
@@ -162,7 +162,7 @@ export function useReviewSections(input: {
   const workingTreePreview = useEnvironmentQuery(statusRevisionedPreview("working-tree"));
   const branchPreview = useEnvironmentQuery(statusRevisionedPreview("branch-range"));
   const gitButlerBranches = gitButlerAppliedBranches(gitStatus.data?.workspace);
-  const associatedBranch = selectedThread?.projection.thread.gitbutlerBranch ?? null;
+  const associatedBranch = selectedThread?.gitbutlerBranch ?? null;
   const requestedSectionId =
     reviewCache.selectedSectionId ??
     (associatedBranch ? getGitButlerBranchSectionId(associatedBranch) : null);
