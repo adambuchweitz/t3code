@@ -20,7 +20,6 @@ def digest(stream):
 
 
 FLOOR = 10_000_000_000  # Adam's minimum free space, including while the backup is written.
-MINIMUM_START = 23_000_000_000
 
 
 def require_floor(path):
@@ -36,7 +35,7 @@ def require_headroom(source, backups):
     wal = source.with_name(source.name + '-wal')
     raw = source.stat().st_size + (wal.stat().st_size if wal.exists() else 0)
     # The raw snapshot and its archive coexist; gzip has been about 19% of raw, allow 25%.
-    needed = max(MINIMUM_START, FLOOR + raw * 5 // 4)
+    needed = FLOOR + raw * 5 // 4
     free = shutil.disk_usage(backups).free
     if free < needed:
         raise SystemExit(f'{free / 1e9:.1f} GB free, {needed / 1e9:.1f} GB needed; refusing to back up or activate.')
