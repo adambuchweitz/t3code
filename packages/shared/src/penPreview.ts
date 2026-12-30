@@ -1,4 +1,6 @@
-import { parse, type ParseError } from "jsonc-parser";
+import * as Exit from "effect/Exit";
+
+import { decodeLenientUnknown } from "./schemaJson.ts";
 
 type Fields = Readonly<Record<string, unknown>>;
 type Axis = "width" | "height";
@@ -39,14 +41,14 @@ function text(value: unknown, fallback = ""): string {
 }
 
 export function parsePenDocument(source: string): PenDocument | null {
-  const errors: ParseError[] = [];
   let file: Fields | undefined;
   try {
-    file = fields(parse(source, errors, { allowTrailingComma: true }));
+    const decoded = decodeLenientUnknown(source);
+    file = Exit.isSuccess(decoded) ? fields(decoded.value) : undefined;
   } catch {
     return null;
   }
-  if (!file || errors.length || !/^2\.\d+$/.test(text(file.version))) {
+  if (!file || !/^2\.\d+$/.test(text(file.version))) {
     return null;
   }
   if (file.children !== undefined && !Array.isArray(file.children)) return null;
