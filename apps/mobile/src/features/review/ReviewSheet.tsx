@@ -900,7 +900,13 @@ export function ReviewSheet(props: ReviewSheetProps) {
         onSelectGitRepository={(path) => {
           commentSelection.clearSelection();
           setGitRepositoryPath(path);
-          if (!activeSection || activeSection.kind === "turn") selectSection("git:working-tree");
+          if (
+            !activeSection ||
+            activeSection.kind === "turn" ||
+            (path !== null && activeSection.kind === "gitbutler-branch")
+          ) {
+            selectSection("git:working-tree");
+          }
         }}
         sectionMenu={sectionMenu}
         selectedSection={activeSection}

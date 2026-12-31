@@ -161,7 +161,9 @@ export function useReviewSections(input: {
   };
   const workingTreePreview = useEnvironmentQuery(statusRevisionedPreview("working-tree"));
   const branchPreview = useEnvironmentQuery(statusRevisionedPreview("branch-range"));
-  const gitButlerBranches = gitButlerAppliedBranches(gitStatus.data?.workspace);
+  // GitButler branches belong to the thread folder's checkout, not a tracked repository's.
+  const gitButlerStatus = gitRepository === null && canReadFiles ? rootStatus.data : null;
+  const gitButlerBranches = gitButlerAppliedBranches(gitButlerStatus?.workspace);
   const associatedBranch = selectedThread?.gitbutlerBranch ?? null;
   const requestedSectionId =
     reviewCache.selectedSectionId ??
@@ -176,10 +178,10 @@ export function useReviewSections(input: {
       canReadFiles &&
       enabled &&
       environmentId !== undefined &&
-      selectedThreadCwd !== null
+      threadCwd !== null
       ? reviewEnvironment.diffPreview({
           environmentId,
-          input: { cwd: selectedThreadCwd, gitbutlerBranch: selectedGitButlerBranch },
+          input: { cwd: threadCwd, gitbutlerBranch: selectedGitButlerBranch },
         })
       : null,
   );
@@ -190,7 +192,8 @@ export function useReviewSections(input: {
   const isFileAccessDenied =
     fileAccessSession.data !== null && fileAccessSession.error === null && !canReadFiles;
   const awaitedGitButlerBranch =
-    gitStatus.data === null &&
+    gitRepository === null &&
+    gitButlerStatus === null &&
     !isFileAccessDenied &&
     reviewCache.selectedSectionId?.startsWith(gitButlerSectionPrefix) === true
       ? reviewCache.selectedSectionId.slice(gitButlerSectionPrefix.length)
