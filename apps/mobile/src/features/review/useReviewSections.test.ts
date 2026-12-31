@@ -65,7 +65,14 @@ vi.mock("../../state/threads", () => ({
   environmentThreadDetails: { checkpointSummariesAtom: () => state.checkpoints },
 }));
 vi.mock("../../state/use-selected-thread-worktree", () => ({
-  useSelectedThreadWorktree: () => ({ selectedThreadCwd: state.cwd }),
+  useSelectedThreadWorktree: () => ({
+    selectedThreadCwd: state.cwd,
+    selectedThreadWorktreePath: null,
+  }),
+}));
+vi.mock("../../state/use-thread-detail", () => ({ useThreadOutline: () => null }));
+vi.mock("../../state/filesystem", () => ({
+  filesystemEnvironment: { taskFolder: () => null, listFolders: () => null },
 }));
 vi.mock("../../state/query", () => ({
   useEnvironmentQuery: (atom: unknown) => {
@@ -192,6 +199,7 @@ function makeInput(reviewCache = makeReviewCache()) {
     environmentId: EnvironmentId.make("environment"),
     threadId: ThreadId.make("thread"),
     reviewCache,
+    repositoryPath: null,
   };
 }
 
