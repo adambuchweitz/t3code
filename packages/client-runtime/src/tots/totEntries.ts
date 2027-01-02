@@ -9,6 +9,7 @@ import type { M } from "gt-i18n";
 
 import type { EnvironmentPresentation } from "../connection/presentation.ts";
 import { scopeProjectRef, scopeThreadRef } from "../environment/index.ts";
+import { captainMenuState } from "../state/captain.ts";
 import { type EnvironmentCatalogState, enabledEnvironmentIds } from "../state/connections.ts";
 import type { EnvironmentThreadShell } from "../state/shell.ts";
 import {
@@ -40,6 +41,18 @@ export interface TotIdentity {
   readonly voice: TotVoice;
   readonly state: TotState;
   readonly createdAt: string;
+}
+
+/**
+ * Whether the Tot is a captain, or undefined where its desk offers no switch. A hands-on Tot does
+ * the work itself, so it only ever gets the way back.
+ */
+export function totCaptainState(
+  entry: Pick<TotEntry, "thread" | "tot">,
+  captainsEnabled: boolean,
+): boolean | undefined {
+  const state = entry.thread === null ? undefined : captainMenuState(entry.thread, captainsEnabled);
+  return state === false && entry.tot.job === "hands_on" ? undefined : state;
 }
 
 const EMPTY_TOTS: ReadonlyArray<Tot> = Object.freeze([]);

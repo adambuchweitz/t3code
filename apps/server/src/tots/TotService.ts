@@ -474,17 +474,32 @@ const make = Effect.gen(function* () {
       Effect.mapError(storageError("Could not read that Tot.")),
     );
 
-  /** Nearest first, and only through subagents: a user's fork of a Tot isn't the Tot's work. */
+  /**
+   * Nearest first, and only through subagents: a user's fork of a Tot isn't the Tot's work. Nor is
+   * a thread the user handed to a captain, so its approvals stay with the user.
+   */
   const crewAncestors = Effect.fnUntraced(function* (threadId: ThreadId) {
+    const read = (id: ThreadId) =>
+      threads.getThreadShell(id).pipe(Effect.mapError(storageError("Could not read a thread.")));
     const ancestors: Array<ThreadId> = [];
-    let current = threadId;
+    let current = yield* read(threadId);
     for (let hop = 0; hop < MAX_ANCESTORS; hop += 1) {
-      const shell = yield* threads
-        .getThreadShell(current)
-        .pipe(Effect.mapError(storageError("Could not read a thread.")));
-      const parent = shell?.lineage.parentThreadId;
-      if (parent == null || shell?.lineage.relationshipToParent !== "subagent") break;
-      ancestors.push(parent);
+      const parentId = current?.lineage.parentThreadId;
+      if (
+        current == null ||
+        parentId == null ||
+        current.lineage.relationshipToParent !== "subagent"
+      )
+        break;
+      const parent = yield* read(parentId);
+      if (parent?.captain != null) {
+        // Only the full thread says how a captain got it.
+        const { thread } = yield* threads
+          .getThreadRecords(current.id, [])
+          .pipe(Effect.mapError(storageError("Could not read a thread.")));
+        if (thread.takenOver != null) break;
+      }
+      ancestors.push(parentId);
       current = parent;
     }
     return ancestors;

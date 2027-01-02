@@ -3,20 +3,24 @@ import { T, useGT, useMessages, Var, plural, part } from "gt-react";
 import { ChevronRightIcon, PencilIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
+import { useSetThreadCaptain } from "~/hooks/useSetThreadCaptain";
 import { useThreadActions } from "~/hooks/useThreadActions";
 import { cn } from "~/lib/utils";
-import { useQuietThreadShells } from "~/state/entities";
+import { useQuietThreadShells, useServerConfigs } from "~/state/entities";
 import { useEnvironmentQuery } from "~/state/query";
 import { serverEnvironment } from "~/state/server";
+import { useEnvironmentScope } from "~/state/session";
 import type { TotEntry } from "~/state/tots";
 import { buildThreadRouteParams } from "~/threadRoutes";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { totLocationLabel } from "@t3tools/client-runtime/tots/entries";
+import { totCaptainState, totLocationLabel } from "@t3tools/client-runtime/tots/entries";
 import { isAtomCommandInterrupted } from "@t3tools/client-runtime/state/runtime";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 
 import { resolveThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 import { ScheduledRelativeLabel } from "../settings/ScheduledRelativeLabel";
 import { Button } from "../ui/button";
+import { Switch } from "../ui/switch";
 import { toastManager } from "../ui/toast";
 import { TotCharacter } from "./TotCharacter";
 import { openTotDialog } from "./totDialogState";
@@ -156,11 +160,53 @@ function FinishedCrew(props: {
   );
 }
 
+/** Each Tot turns captain by itself, and back. The server refuses while a turn is running. */
+function CaptainSection(props: { readonly entry: TotEntry }) {
+  const { entry } = props;
+  const gt = useGT();
+  const setThreadCaptain = useSetThreadCaptain();
+  const canOperate = useEnvironmentScope(entry.environmentId, AuthOrchestrationOperateScope);
+  const captainsEnabled =
+    useServerConfigs().get(entry.environmentId)?.settings.captainsEnabled === true;
+  const [saving, setSaving] = useState(false);
+  const captain = totCaptainState(entry, captainsEnabled);
+  if (captain === undefined) return null;
+  return (
+    <DeskSection
+      title={gt({ context: "a Tot that only runs other threads" })`Captain`}
+      action={
+        <Switch
+          size="sm"
+          aria-label={gt`Run as a captain`}
+          checked={captain}
+          disabled={saving || !canOperate}
+          onCheckedChange={(checked) => {
+            setSaving(true);
+            void setThreadCaptain(entry.threadRef, checked).finally(() => setSaving(false));
+          }}
+        />
+      }
+    >
+      <p className="text-xs text-muted-foreground">
+        {captain
+          ? gt`It only talks to you and runs other threads. Turn this off to go back to a regular Tot.`
+          : gt`It would only talk to you and run other threads. Its charter, requests and wakes stay, and you can switch back.`}
+      </p>
+    </DeskSection>
+  );
+}
+
 /**
  * Takes over a Tot's thread details card: who it is and what it's looking after come first, and
  * the usual thread controls stay one click away for the times a Tot's checkout matters.
  */
-export function TotDesk(props: { readonly entry: TotEntry; readonly workspace: ReactNode }) {
+export function TotDesk(
+  props: { readonly entry: TotEntry } & (
+    | { readonly workspace: ReactNode }
+    /** A captain's own thread list, which has no thread controls to fold away. */
+    | { readonly captainThreads: ReactNode }
+  ),
+) {
   const { entry } = props;
   const { tot, state } = entry;
   const gt = useGT();
@@ -221,27 +267,33 @@ export function TotDesk(props: { readonly entry: TotEntry; readonly workspace: R
         </DeskSection>
       )}
 
-      <DeskSection title={gt({ context: "threads a Tot started" })`Crew`}>
-        {crew.active.length === 0 ? (
-          <p className="text-xs text-muted-foreground">
-            <T>Nobody's out on a job.</T>
-          </p>
-        ) : (
-          <ul className="grid list-none gap-0.5">
-            {crew.active.map(({ thread, status }) => (
-              <CrewRow
-                key={thread.id}
-                entry={entry}
-                title={thread.title}
-                threadId={thread.id}
-                label={m(status.label)}
-                tone={status.tone}
-              />
-            ))}
-          </ul>
-        )}
-        {crew.finished.length === 0 ? null : <FinishedCrew entry={entry} threads={crew.finished} />}
-      </DeskSection>
+      {"captainThreads" in props ? (
+        <div className="border-t">{props.captainThreads}</div>
+      ) : (
+        <DeskSection title={gt({ context: "threads a Tot started" })`Crew`}>
+          {crew.active.length === 0 ? (
+            <p className="text-xs text-muted-foreground">
+              <T>Nobody's out on a job.</T>
+            </p>
+          ) : (
+            <ul className="grid list-none gap-0.5">
+              {crew.active.map(({ thread, status }) => (
+                <CrewRow
+                  key={thread.id}
+                  entry={entry}
+                  title={thread.title}
+                  threadId={thread.id}
+                  label={m(status.label)}
+                  tone={status.tone}
+                />
+              ))}
+            </ul>
+          )}
+          {crew.finished.length === 0 ? null : (
+            <FinishedCrew entry={entry} threads={crew.finished} />
+          )}
+        </DeskSection>
+      )}
 
       <DeskSection title={gt({ context: "the Tot's standing instructions" })`Charter`}>
         {tot.charter.trim() === "" ? (
@@ -287,21 +339,25 @@ export function TotDesk(props: { readonly entry: TotEntry; readonly workspace: R
         )}
       </DeskSection>
 
-      <div className="border-t">
-        <button
-          type="button"
-          aria-expanded={workspaceOpen}
-          className="flex w-full items-center gap-1 px-3 py-2 text-left text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-          onClick={() => setWorkspaceOpen((current) => !current)}
-        >
-          <ChevronRightIcon
-            aria-hidden
-            className={cn("size-3.5 shrink-0", workspaceOpen && "rotate-90")}
-          />
-          <T>Thread details</T>
-        </button>
-        {workspaceOpen ? props.workspace : null}
-      </div>
+      <CaptainSection entry={entry} />
+
+      {"captainThreads" in props ? null : (
+        <div className="border-t">
+          <button
+            type="button"
+            aria-expanded={workspaceOpen}
+            className="flex w-full items-center gap-1 px-3 py-2 text-left text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+            onClick={() => setWorkspaceOpen((current) => !current)}
+          >
+            <ChevronRightIcon
+              aria-hidden
+              className={cn("size-3.5 shrink-0", workspaceOpen && "rotate-90")}
+            />
+            <T>Thread details</T>
+          </button>
+          {workspaceOpen ? props.workspace : null}
+        </div>
+      )}
     </div>
   );
 }

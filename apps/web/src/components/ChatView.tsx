@@ -402,8 +402,9 @@ import type {
   TimelineTurnNavigation,
 } from "./chat/MessagesTimeline";
 import { ThreadTimeline } from "./chat/ThreadTimeline";
+import { TotDesk } from "./tots/TotDesk";
 import { TotDock } from "./tots/TotDock";
-import { useTotIdentity } from "../state/tots";
+import { useTotForThread, useTotIdentity } from "../state/tots";
 import { NativeChildWorkDialog } from "./chat/NativeChildWorkDialog";
 import { CaptainRequests } from "./chat/CaptainRequests";
 import { CaptainWorkerBar } from "./chat/CaptainWorkerBar";
@@ -530,6 +531,13 @@ import {
 
 const NO_REQUEST_THREADS_ATOM = Atom.make<ReadonlyArray<EnvironmentThreadShell>>([]);
 const NO_RUNNING_CAPTAIN_ATOM = Atom.make<EnvironmentThreadShell | null>(null);
+/** A captain's thread list, inside its desk when the captain is a Tot. */
+function CaptainDetails(props: { readonly threadRef: ScopedThreadRef }) {
+  const tot = useTotForThread(props.threadRef);
+  const threads = <CaptainThreadsPanel threadRef={props.threadRef} />;
+  return tot === null ? threads : <TotDesk entry={tot} captainThreads={threads} />;
+}
+
 const NO_CAPTAIN_COUNTS: CaptainCounts = { asks: false, needsYou: 0, working: 0 };
 const EMPTY_PROVIDERS: ServerProvider[] = [];
 const ACTIVE_RUN_STATUSES: ReadonlySet<string> = new Set([
@@ -5047,7 +5055,7 @@ export default function ChatView(props: ChatViewProps) {
                     handle={threadPanelPopoverHandle}
                     contentKey="captain"
                   >
-                    {() => <CaptainThreadsPanel key={routeThreadKey} threadRef={activeThreadRef} />}
+                    {() => <CaptainDetails key={routeThreadKey} threadRef={activeThreadRef} />}
                   </ThreadDetailsCard>
                 ) : null}
                 <BranchRestoreConfirmHost

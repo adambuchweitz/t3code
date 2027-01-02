@@ -1,5 +1,9 @@
 import { useAtomValue } from "@effect/atom-react";
-import { totLocationLabel, type TotEntry } from "@t3tools/client-runtime/tots/entries";
+import {
+  totCaptainState,
+  totLocationLabel,
+  type TotEntry,
+} from "@t3tools/client-runtime/tots/entries";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import {
   totCrew,
@@ -10,6 +14,7 @@ import {
   totWaitingItemTitle,
   type TotCrewTone,
 } from "@t3tools/client-runtime/tots/logic";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import { T, useGT, useMessages, plural, part } from "gt-react-native";
 import { useState, type ReactNode } from "react";
 import { Pressable, ScrollView, View } from "react-native";
@@ -20,14 +25,18 @@ import { AppText as Text } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";
 import * as Dialog from "../../components/ui/Dialog";
 import { Sheet } from "../../components/ui/Sheet";
+import { ThemedSwitch } from "../../components/ui/ThemedSwitch";
 import { useNowMinuteMs } from "../../lib/clock";
 import { cn } from "../../lib/cn";
 import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
+import { useEnvironmentServerConfig } from "../../state/entities";
 import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
+import { useEnvironmentScope } from "../../state/session";
 import { environmentThreadShells, threadEnvironment } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
+import { setThreadCaptain } from "../threads/threadCaptainActions";
 import { resolveThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 import { updateTotDock } from "./totDockState";
 import { TotFace } from "./TotFace";
@@ -133,6 +142,43 @@ function FinishedCrew(props: {
           ))
         : null}
     </View>
+  );
+}
+
+/** Each Tot turns captain by itself, and back. The server refuses while a turn is running. */
+function CaptainSection(props: { readonly entry: TotEntry }) {
+  const { entry } = props;
+  const gt = useGT();
+  const messages = useMessages();
+  const canOperate = useEnvironmentScope(entry.environmentId, AuthOrchestrationOperateScope);
+  const captainsEnabled =
+    useEnvironmentServerConfig(entry.environmentId)?.settings.captainsEnabled === true;
+  const [saving, setSaving] = useState(false);
+  const captain = totCaptainState(entry, captainsEnabled);
+  if (captain === undefined) return null;
+  return (
+    <DeskSection title={gt({ context: "a Tot that only runs other threads" })`Captain`}>
+      <View className="flex-row items-center gap-4">
+        <Text className="min-w-0 flex-1 font-sans text-sm text-foreground-secondary">
+          {captain
+            ? gt`It only talks to you and runs other threads. Turn this off to go back to a regular Tot.`
+            : gt`It would only talk to you and run other threads. Its charter, requests and wakes stay, and you can switch back.`}
+        </Text>
+        <ThemedSwitch
+          accessibilityLabel={gt`Run as a captain`}
+          disabled={saving || !canOperate}
+          value={captain}
+          onValueChange={(checked) => {
+            setSaving(true);
+            void setThreadCaptain(
+              { environmentId: entry.environmentId, id: entry.threadId },
+              checked,
+              messages,
+            ).finally(() => setSaving(false));
+          }}
+        />
+      </View>
+    </DeskSection>
   );
 }
 
@@ -288,6 +334,8 @@ export function TotDeskSheet(props: { readonly entry: TotEntry; readonly onClose
             <Text className="font-sans text-xs text-foreground-muted">{wakeDetails}</Text>
           )}
         </DeskSection>
+
+        <CaptainSection entry={entry} />
       </ScrollView>
     </Sheet>
   );

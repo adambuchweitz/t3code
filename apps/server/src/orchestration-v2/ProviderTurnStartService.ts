@@ -2669,7 +2669,14 @@ export const layer: Layer.Layer<
         projection.attempts,
       );
       const tot = yield* totInstructions.forThread(projection.thread.id);
-      const turnText = tot === null ? userText : t3TotPrompt({ ...tot, prompt: userText });
+      const turnText =
+        tot === null
+          ? userText
+          : t3TotPrompt({
+              ...tot,
+              captain: projection.thread.captain != null,
+              prompt: userText,
+            });
       const compactionMessageIds = () => commandMessageIds;
       const restartCancelledWork = pendingRestartCancelledBackgroundWork({
         runs: projection.runs,

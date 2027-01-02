@@ -60,6 +60,14 @@ The **Wakes** tab on a Tot lists its schedules, watches and crew.
 
 **Crew models** lists roles like "Reviews" with a model for each, and the Tot uses them when it starts crew threads. The Tot can still choose differently if you tell it to. Its own turns, including wakes, use the model set on its thread.
 
+## Run a Tot as a captain
+
+A captain only talks to you and runs other threads. With **Settings → Labs → T3 Captains** on, turn on **Captain** on the desk of a Tot whose job is project manager. Each Tot switches by itself, and nothing switches on its own.
+
+Its charter, requests, wakes, watches and history stay. It can't run commands or use your other tools itself, and its chat shows only what you write and what it sends you. It can answer approvals in threads it starts, never in threads you hand it.
+
+Turn **Captain** off to get the regular Tot back. Threads you handed it return to you. If it's in the middle of a turn, wait for that to finish or stop it first.
+
 ## Change or remove a Tot
 
 Use the pencil on its card, or **Edit Tot** in its thread's menu. Turn off **Use its own name** to have the Tot go by its project's name.
