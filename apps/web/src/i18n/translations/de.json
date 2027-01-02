@@ -5844,33 +5844,10 @@
   "920275dca2132237": "Purple tuft",
   "19412cbd00b74cd0": "Old monitor",
   "3be7c962b9511522": "Hatchling",
-  "7ae0ad33243b66f9": [
-    [
-      "title"
-    ],
-    " needs approval"
-  ],
-  "8e3180689fbd7e1b": [
-    [
-      "title"
-    ],
-    " has a question"
-  ],
-  "f88d3405594e8a43": [
-    [
-      "title"
-    ],
-    " needs an answer"
-  ],
-  "794739ac2a723aa4": [
-    [
-      "project"
-    ],
-    " on ",
-    [
-      "machine"
-    ]
-  ],
+  "7ae0ad33243b66f9": [["title"], " needs approval"],
+  "8e3180689fbd7e1b": [["title"], " has a question"],
+  "f88d3405594e8a43": [["title"], " needs an answer"],
+  "794739ac2a723aa4": [["project"], " on ", ["machine"]],
   "0a12598b0e45562e": "Needs you",
   "078eaa5dce0ae96b": "Busy",
   "08443e489070ea32": "Idle",
@@ -5901,317 +5878,49 @@
   "ce9084f9fcd96f37": "Connecting",
   "90aa6a6910b995d1": "Reconnecting",
   "c79c32c29035c035": "Offline",
-  "b238e184d1ca9b6b": [
-    [
-      "name"
-    ],
-    " needs you!"
-  ],
-  "74dab5b7510a6b80": [
-    [
-      "name"
-    ],
-    " needs you"
-  ],
-  "131997028ee57ed5": [
-    [
-      "count",
-      "plural",
-      {
-        "=1": "I woke up once. Nothing for you!",
-        "other": [
-          "I woke up ",
-          [
-            "count"
-          ],
-          " times. Nothing for you!"
-        ]
-      }
-    ]
-  ],
-  "f417323b0311d63b": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          [
-            "count"
-          ],
-          " wake with nothing for you"
-        ],
-        "other": [
-          [
-            "count"
-          ],
-          " wakes with nothing for you"
-        ]
-      }
-    ]
-  ],
-  "13d7d30a54f4665a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          [
-            "count"
-          ],
-          " thread update"
-        ],
-        "other": [
-          [
-            "count"
-          ],
-          " thread updates"
-        ]
-      }
-    ]
-  ],
-  "f521b3734646b316": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          [
-            "count"
-          ],
-          " check-in"
-        ],
-        "other": [
-          [
-            "count"
-          ],
-          " check-ins"
-        ]
-      }
-    ]
-  ],
-  "1516ba01cf2e5de2": [
-    [
-      "checkIns",
-      "plural",
-      {
-        "one": [
-          [
-            "checkIns"
-          ],
-          " check-in"
-        ],
-        "other": [
-          [
-            "checkIns"
-          ],
-          " check-ins"
-        ]
-      }
-    ],
-    ", ",
-    [
-      "updates",
-      "plural",
-      {
-        "one": [
-          [
-            "updates"
-          ],
-          " thread update"
-        ],
-        "other": [
-          [
-            "updates"
-          ],
-          " thread updates"
-        ]
-      }
-    ]
-  ],
-  "c161be8c24975685": [
-    [
-      "name"
-    ],
-    " wants new house rules!"
-  ],
-  "3cc26d354a84a1d1": [
-    [
-      "name"
-    ],
-    " proposes a charter change"
-  ],
+  "b238e184d1ca9b6b": [["name"], " needs you!"],
+  "74dab5b7510a6b80": [["name"], " needs you"],
+  "131997028ee57ed5": [["count", "plural", { "=1": "I woke up once. Nothing for you!", "other": ["I woke up ", ["count"], " times. Nothing for you!"] }]],
+  "f417323b0311d63b": [["count", "plural", { "one": [["count"], " wake with nothing for you"], "other": [["count"], " wakes with nothing for you"] }]],
+  "13d7d30a54f4665a": [["count", "plural", { "one": [["count"], " thread update"], "other": [["count"], " thread updates"] }]],
+  "f521b3734646b316": [["count", "plural", { "one": [["count"], " check-in"], "other": [["count"], " check-ins"] }]],
+  "1516ba01cf2e5de2": [["checkIns", "plural", { "one": [["checkIns"], " check-in"], "other": [["checkIns"], " check-ins"] }], ", ", ["updates", "plural", { "one": [["updates"], " thread update"], "other": [["updates"], " thread updates"] }]],
+  "c161be8c24975685": [["name"], " wants new house rules!"],
+  "3cc26d354a84a1d1": [["name"], " proposes a charter change"],
   "6ca6ccd4a2822309": "Open Tots",
   "ae83f821cd963355": "Edit Tot",
   "93add6efc8be2e05": "Make this thread a Tot",
   "856b2155eb885186": "Make this a Tot",
-  "a0148336cd880094": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          "Tots: ",
-          [
-            "count"
-          ],
-          " waiting on you"
-        ],
-        "other": [
-          "Tots: ",
-          [
-            "count"
-          ],
-          " waiting on you"
-        ]
-      }
-    ]
-  ],
+  "a0148336cd880094": [["count", "plural", { "one": ["Tots: ", ["count"], " waiting on you"], "other": ["Tots: ", ["count"], " waiting on you"] }]],
   "1e7d4d06982e0e14": "Tots: one needs you",
   "ab50ee218c21bf5d": "Tots",
   "62a6b6ab3a5bd24e": "Couldn't save your answer",
-  "4c9223d15f63db43": [
-    "Proposed charter for ",
-    [
-      "name"
-    ]
-  ],
-  "a8f126eb6e4cd0ca": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          [
-            "count"
-          ],
-          " characters over the limit."
-        ],
-        "other": [
-          [
-            "count"
-          ],
-          " characters over the limit."
-        ]
-      }
-    ]
-  ],
+  "4c9223d15f63db43": ["Proposed charter for ", ["name"]],
+  "a8f126eb6e4cd0ca": [["count", "plural", { "one": [["count"], " characters over the limit."], "other": [["count"], " characters over the limit."] }]],
   "ad3b10b6d2e999e7": "Back to editing",
   "e9da112653a59758": "Compare with current",
   "768c693ec7564a90": "Approve with my edits",
   "5f817708e35f2c8c": "Crew role",
   "fc18c417c2a14c11": "Reviews",
-  "9ce30479b4f133ed": [
-    "Remove ",
-    [
-      "role"
-    ]
-  ],
+  "9ce30479b4f133ed": ["Remove ", ["role"]],
   "630998455e1bedcc": "Remove this role",
-  "9e37d435b419882e": [
-    "Actually set to ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    ", which this machine doesn't list."
-  ],
-  "e260df9bcdd76fe2": [
-    "Couldn't settle ",
-    [
-      "failed"
-    ],
-    " of ",
-    [
-      "total"
-    ],
-    " finished threads"
-  ],
-  "8d20432f01f27297": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          [
-            "count"
-          ],
-          " finished"
-        ],
-        "other": [
-          [
-            "count"
-          ],
-          " finished"
-        ]
-      }
-    ]
-  ],
+  "9e37d435b419882e": ["Actually set to ", { "i": 1, "v": "v" }, ", which this machine doesn't list."],
+  "e260df9bcdd76fe2": ["Couldn't settle ", ["failed"], " of ", ["total"], " finished threads"],
+  "8d20432f01f27297": [["count", "plural", { "one": [["count"], " finished"], "other": [["count"], " finished"] }]],
   "88872dd1eaa61b21": "Done",
+  "5b6cf0f5ad72bfa3": "Captain",
+  "7a5a62f8afe7c23f": "Run as a captain",
+  "c469a10757e4aae0": "It only talks to you and runs other threads. Turn this off to go back to a regular Tot.",
+  "e55f69d525dd99cb": "It would only talk to you and run other threads. Its charter, requests and wakes stay, and you can switch back.",
   "26ea1bc60a71e117": "Waiting on you",
   "af053859021c90a6": "Crew",
   "2fea05b5b482d70f": "Charter",
   "aea684a547688960": "Wakes",
   "5c9df02f79cd43fb": "No wake scheduled",
-  "357ac9256141200c": [
-    "Quiet ",
-    [
-      "start"
-    ],
-    " to ",
-    [
-      "end"
-    ]
-  ],
-  "2242562bb5d27394": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          "Watching ",
-          [
-            "count"
-          ],
-          " thread"
-        ],
-        "other": [
-          "Watching ",
-          [
-            "count"
-          ],
-          " threads"
-        ]
-      }
-    ]
-  ],
-  "9d02a7ea9410f755": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          [
-            "count"
-          ],
-          " wake waiting"
-        ],
-        "other": [
-          [
-            "count"
-          ],
-          " wakes waiting"
-        ]
-      }
-    ]
-  ],
-  "02a02847c9250d0f": [
-    "Next wake",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "357ac9256141200c": ["Quiet ", ["start"], " to ", ["end"]],
+  "2242562bb5d27394": [["count", "plural", { "one": ["Watching ", ["count"], " thread"], "other": ["Watching ", ["count"], " threads"] }]],
+  "9d02a7ea9410f755": [["count", "plural", { "one": [["count"], " wake waiting"], "other": [["count"], " wakes waiting"] }]],
+  "02a02847c9250d0f": ["Next wake", " ", { "i": 1, "v": "v" }],
   "11634cae41c81a39": "Choose a recent thread",
   "5e5f57eceb7cf4b9": "Couldn't save the Tot",
   "fdbba0200055eb16": "Couldn't make the Tot",
@@ -6226,121 +5935,25 @@
   "7b07dc4a32976240": "Saving this dismisses the change the Tot proposed.",
   "57d876a3f5574f9a": "Sent to the Tot on every turn, so shorter is better.",
   "3d4237e698b4f686": "Make it a Tot",
-  "09daa64270893f1f": [
-    "\"",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "\" Commits and PRs always stay plain."
-  ],
-  "4154797b1c849db2": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          [
-            "count"
-          ],
-          " waiting"
-        ],
-        "other": [
-          [
-            "count"
-          ],
-          " waiting"
-        ]
-      }
-    ]
-  ],
+  "09daa64270893f1f": ["\"", { "i": 1, "v": "v" }, "\" Commits and PRs always stay plain."],
+  "4154797b1c849db2": [["count", "plural", { "one": [["count"], " waiting"], "other": [["count"], " waiting"] }]],
   "59fa78f0fc11302c": "Show what's waiting",
   "0c03164f7ad43ad4": "Minimize",
-  "4e9f906f2714fbdf": [
-    "blocks ",
-    [
-      "blocks"
-    ]
-  ],
-  "412beb3ebd695256": [
-    "Blocks ",
-    [
-      "blocks"
-    ]
-  ],
+  "4e9f906f2714fbdf": ["blocks ", ["blocks"]],
+  "412beb3ebd695256": ["Blocks ", ["blocks"]],
   "98de30073c63f603": "Couldn't send your answer",
-  "82c7ec60fdaaaea4": [
-    "Your answer to ",
-    [
-      "name"
-    ]
-  ],
+  "82c7ec60fdaaaea4": ["Your answer to ", ["name"]],
   "8af63d968921cce1": "Write your answer",
   "535ee80498fb5455": "Back to the options",
   "a6b02dfa5cdb0226": "Write my own answer",
   "ae7d1125d106187a": "Hide the research",
   "4cdb79627511f23d": "Read the research",
-  "23fb967975b0c13b": [
-    "Asked ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "c89498ec76a7896b": [
-    "This thread is ",
-    [
-      "name"
-    ],
-    ". Open Tots"
-  ],
-  "8493347160aa8e32": [
-    [
-      "name"
-    ],
-    " started this work. Open ",
-    [
-      "name"
-    ]
-  ],
-  "3f27f5a6806b04aa": [
-    [
-      "name"
-    ],
-    " looks after this project. Open ",
-    [
-      "name"
-    ]
-  ],
-  "a3cb5cf340e61512": [
-    [
-      "text"
-    ],
-    ". ",
-    [
-      "state"
-    ]
-  ],
-  "e6e74fbab1197163": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          [
-            "count"
-          ],
-          " scheduled wake is waiting."
-        ],
-        "other": [
-          [
-            "count"
-          ],
-          " scheduled wakes are waiting."
-        ]
-      }
-    ]
-  ],
+  "23fb967975b0c13b": ["Asked ", { "i": 1, "v": "v" }],
+  "c89498ec76a7896b": ["This thread is ", ["name"], ". Open Tots"],
+  "8493347160aa8e32": [["name"], " started this work. Open ", ["name"]],
+  "3f27f5a6806b04aa": [["name"], " looks after this project. Open ", ["name"]],
+  "a3cb5cf340e61512": [["text"], ". ", ["state"]],
+  "e6e74fbab1197163": [["count", "plural", { "one": [["count"], " scheduled wake is waiting."], "other": [["count"], " scheduled wakes are waiting."] }]],
   "613af07c8a76e2ec": "Quiet hours",
   "a319c41e74bb9425": "Quiet hours start",
   "99474203555c6a24": "Quiet hours end",
@@ -6348,92 +5961,17 @@
   "7ac98f3b2e513119": "None post in this Tot's thread.",
   "6c1ea51a3748287f": "Couldn't load schedules.",
   "c6c7a7e7b83e38cd": "paused",
-  "8f538abdea5a3f7c": [
-    "Check before ",
-    [
-      "title"
-    ]
-  ],
-  "4d4ebe14c0681b37": [
-    "Optional check, like: ",
-    [
-      "example"
-    ]
-  ],
-  "7cba1ac7c270b8b2": [
-    "Stop watching ",
-    [
-      "title"
-    ]
-  ],
-  "313a2de384658106": [
-    "From",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    "to",
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
-  "5af1241a2b412db7": [
-    "On ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "'s clock. Scheduled wakes wait and merge into one turn when these end. Heartbeats are skipped instead."
-  ],
-  "fd583910601a6b93": [
-    "next",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "c0a6d03361f67597": [
-    "Watching PR #",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "3f087393311bea0e": [
-    "Crew: ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "e556d22fb6051c14": [
-    "Watching: ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "244d5504890d63dc": [
-    "Open ",
-    [
-      "name"
-    ],
-    ", ",
-    [
-      "state"
-    ]
-  ],
-  "8bb7de43e3860d01": [
-    "Archived: ",
-    [
-      "title"
-    ]
-  ],
+  "8f538abdea5a3f7c": ["Check before ", ["title"]],
+  "4d4ebe14c0681b37": ["Optional check, like: ", ["example"]],
+  "7cba1ac7c270b8b2": ["Stop watching ", ["title"]],
+  "313a2de384658106": ["From", " ", { "i": 1, "v": "v" }, " ", "to", " ", { "i": 2, "v": "v" }],
+  "5af1241a2b412db7": ["On ", { "i": 1, "v": "v" }, "'s clock. Scheduled wakes wait and merge into one turn when these end. Heartbeats are skipped instead."],
+  "fd583910601a6b93": ["next", " ", { "i": 1, "v": "v" }],
+  "c0a6d03361f67597": ["Watching PR #", { "i": 1, "v": "v" }],
+  "3f087393311bea0e": ["Crew: ", { "i": 1, "v": "v" }],
+  "e556d22fb6051c14": ["Watching: ", { "i": 1, "v": "v" }],
+  "244d5504890d63dc": ["Open ", ["name"], ", ", ["state"]],
+  "8bb7de43e3860d01": ["Archived: ", ["title"]],
   "d896d7bf1da8d244": "Open",
   "cdba0f49a3696806": "Eine neue Sitzung starten; frühere Nachrichten bleiben sichtbar",
   "5b64e8bec77304dd": "Anbieterbefehl ausführen",
